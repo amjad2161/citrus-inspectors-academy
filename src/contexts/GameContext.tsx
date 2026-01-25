@@ -3,7 +3,7 @@ import { Language } from './LanguageContext';
 import { achievements, Achievement } from '@/data/achievements';
 
 export type GameMode = 'competition' | 'cooperation' | 'practice';
-export type GameType = 'visualId' | 'matching' | 'letterBox' | 'sorting' | 'memory' | 'bossMode' | 'juiceSqueeze';
+export type GameType = 'visualId' | 'matching' | 'letterBox' | 'sorting' | 'memory' | 'bossMode' | 'juiceSqueeze' | 'trivia';
 
 export interface Fruit {
   id: string;

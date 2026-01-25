@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useGame, GameType } from '@/contexts/GameContext';
-import { Eye, Link, Type, ArrowUpDown, Brain, Skull, Sparkles, Star, Droplets } from 'lucide-react';
+import { Eye, Link, Type, ArrowUpDown, Brain, Skull, Sparkles, Star, Droplets, HelpCircle } from 'lucide-react';
 import { motion, Variants } from 'framer-motion';
 import { AnimatedCard, AnimatedEmoji } from './AnimatedCard';
 
@@ -85,6 +85,16 @@ const gameOptions: GameOption[] = [
     color: '#FF9F43',
     gradient: 'linear-gradient(135deg, #FF9F43 0%, #FECA57 100%)',
     emoji: '🧃',
+    available: true,
+  },
+  {
+    id: 'trivia',
+    nameKey: 'trivia',
+    descKey: 'triviaDesc',
+    icon: <HelpCircle className="w-8 h-8" />,
+    color: '#9B59B6',
+    gradient: 'linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%)',
+    emoji: '🧠',
     available: true,
   },
 ];

@@ -13,6 +13,7 @@ import { SortingGame } from '@/components/games/SortingGame';
 import { MemoryGame } from '@/components/games/MemoryGame';
 import { BossModeGame } from '@/components/games/BossModeGame';
 import { JuiceSqueezeGame } from '@/components/games/JuiceSqueezeGame';
+import { TriviaGame } from '@/components/games/TriviaGame';
 import { Certificate } from '@/components/Certificate';
 import { AchievementPopup } from '@/components/AchievementPopup';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
@@ -80,6 +81,8 @@ function GameContent() {
         return <BossModeGame />;
       case 'juiceSqueeze':
         return <JuiceSqueezeGame />;
+      case 'trivia':
+        return <TriviaGame />;
       default:
         return null;
     }
