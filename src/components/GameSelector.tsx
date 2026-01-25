@@ -51,7 +51,7 @@ const gameOptions: GameOption[] = [
     descKey: 'memoryDesc',
     icon: <Brain className="w-10 h-10" />,
     color: '#ADFF2F',
-    available: false,
+    available: true,
   },
   {
     id: 'bossMode',

@@ -9,6 +9,7 @@ import { VisualIdGame } from '@/components/games/VisualIdGame';
 import { MatchingGame } from '@/components/games/MatchingGame';
 import { LetterBoxGame } from '@/components/games/LetterBoxGame';
 import { SortingGame } from '@/components/games/SortingGame';
+import { MemoryGame } from '@/components/games/MemoryGame';
 import { Certificate } from '@/components/Certificate';
 
 type Screen = 'welcome' | 'select' | 'playing' | 'certificate';
@@ -53,6 +54,8 @@ function GameContent() {
         return <LetterBoxGame />;
       case 'sorting':
         return <SortingGame />;
+      case 'memory':
+        return <MemoryGame />;
       default:
         return null;
     }
