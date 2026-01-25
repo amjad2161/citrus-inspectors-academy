@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
 
 export function VisualIdGame() {
@@ -26,6 +27,8 @@ export function VisualIdGame() {
   const [isCorrect, setIsCorrect] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [isAnswered, setIsAnswered] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showWrong, setShowWrong] = useState(false);
 
   const generateQuestion = useCallback(() => {
     const correctFruit = fruits[Math.floor(Math.random() * fruits.length)];
@@ -58,10 +61,16 @@ export function VisualIdGame() {
       addScore(10);
       incrementStreak();
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 2000);
+      setShowSuccess(true);
+      setTimeout(() => {
+        setShowConfetti(false);
+        setShowSuccess(false);
+      }, 2000);
     } else {
       if (soundEnabled) playSound('incorrect');
       resetStreak();
+      setShowWrong(true);
+      setTimeout(() => setShowWrong(false), 500);
     }
   };
 
@@ -138,6 +147,8 @@ export function VisualIdGame() {
         onHide={handleFeedbackHide}
       />
       <Confetti isActive={showConfetti} />
+      <SuccessEffect show={showSuccess} />
+      <WrongAnswerEffect show={showWrong} />
     </div>
   );
 }

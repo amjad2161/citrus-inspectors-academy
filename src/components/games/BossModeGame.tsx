@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
 import { Heart, Zap, Shield, Crown, Sparkles, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -67,6 +68,8 @@ export function BossModeGame() {
   const [segments, setSegments] = useState<Segment[]>([]);
   const [damageText, setDamageText] = useState<{ value: number; critical: boolean } | null>(null);
   const [shakeScreen, setShakeScreen] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showWrong, setShowWrong] = useState(false);
 
   const generateQuestion = useCallback(() => {
     const correctFruit = fruits[Math.floor(Math.random() * fruits.length)];
@@ -114,6 +117,8 @@ export function BossModeGame() {
 
     if (correct) {
       if (soundEnabled) playSound('correct');
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 1500);
       
       // Calculate damage with streak bonus
       const baseDamage = 10;
@@ -160,6 +165,8 @@ export function BossModeGame() {
     } else {
       if (soundEnabled) playSound('incorrect');
       resetStreak();
+      setShowWrong(true);
+      setTimeout(() => setShowWrong(false), 500);
     }
   };
 
@@ -422,6 +429,8 @@ export function BossModeGame() {
         onHide={handleFeedbackHide}
       />
       <Confetti isActive={showConfetti} pieceCount={100} />
+      <SuccessEffect show={showSuccess} />
+      <WrongAnswerEffect show={showWrong} />
     </div>
   );
 }

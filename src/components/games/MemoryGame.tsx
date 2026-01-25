@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
 import { Button } from '@/components/ui/button';
 import { Layers, Languages } from 'lucide-react';
@@ -49,6 +50,8 @@ export function MemoryGame() {
   const [showFeedback, setShowFeedback] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showWrong, setShowWrong] = useState(false);
 
   const totalPairs = mode === 'pairs' ? 6 : 4; // 6 pairs or 4 triplets
 
@@ -168,6 +171,8 @@ export function MemoryGame() {
           if (soundEnabled) playSound('correct');
           setIsCorrect(true);
           setShowFeedback(true);
+          setShowSuccess(true);
+          setTimeout(() => setShowSuccess(false), 1500);
           
           setCards(prev => prev.map(c => 
             newFlipped.includes(c.id) ? { ...c, isMatched: true } : c
@@ -190,6 +195,8 @@ export function MemoryGame() {
           setIsCorrect(false);
           setShowFeedback(true);
           resetStreak();
+          setShowWrong(true);
+          setTimeout(() => setShowWrong(false), 500);
 
           setCards(prev => prev.map(c => 
             newFlipped.includes(c.id) ? { ...c, isFlipped: false } : c
@@ -396,6 +403,8 @@ export function MemoryGame() {
         onHide={handleFeedbackHide}
       />
       <Confetti isActive={showConfetti} />
+      <SuccessEffect show={showSuccess} />
+      <WrongAnswerEffect show={showWrong} />
     </div>
   );
 }

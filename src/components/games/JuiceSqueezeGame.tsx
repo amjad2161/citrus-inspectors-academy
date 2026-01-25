@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
 import { Droplets, Sparkles } from 'lucide-react';
 
@@ -47,6 +48,8 @@ export function JuiceSqueezeGame() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [isAnswered, setIsAnswered] = useState(false);
   const [fruitScale, setFruitScale] = useState(1);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showWrong, setShowWrong] = useState(false);
   const [fruitRotation, setFruitRotation] = useState(0);
 
   const generateQuestion = useCallback(() => {
@@ -124,12 +127,16 @@ export function JuiceSqueezeGame() {
       if (soundEnabled) playSound('correct');
       addScore(10 + Math.floor(juiceLevel / 10));
       incrementStreak();
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 1500);
       if (currentQuestion >= questionsPerRound) {
         setShowConfetti(true);
       }
     } else {
       if (soundEnabled) playSound('incorrect');
       resetStreak();
+      setShowWrong(true);
+      setTimeout(() => setShowWrong(false), 500);
     }
   };
 
@@ -362,6 +369,8 @@ export function JuiceSqueezeGame() {
         onHide={handleFeedbackHide}
       />
       <Confetti isActive={showConfetti} pieceCount={80} />
+      <SuccessEffect show={showSuccess} />
+      <WrongAnswerEffect show={showWrong} />
     </div>
   );
 }
