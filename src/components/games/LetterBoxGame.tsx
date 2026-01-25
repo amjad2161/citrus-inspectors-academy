@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,8 @@ export function LetterBoxGame() {
   const [isCorrect, setIsCorrect] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showWrong, setShowWrong] = useState(false);
 
   const generateQuestion = useCallback(() => {
     // Filter fruits that have reasonable length for the current language
@@ -120,10 +123,16 @@ export function LetterBoxGame() {
       addScore(20);
       incrementStreak();
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 2000);
+      setShowSuccess(true);
+      setTimeout(() => {
+        setShowConfetti(false);
+        setShowSuccess(false);
+      }, 2000);
     } else {
       if (soundEnabled) playSound('incorrect');
       resetStreak();
+      setShowWrong(true);
+      setTimeout(() => setShowWrong(false), 500);
     }
   };
 
@@ -232,6 +241,8 @@ export function LetterBoxGame() {
         onHide={handleFeedbackHide}
       />
       <Confetti isActive={showConfetti} />
+      <SuccessEffect show={showSuccess} />
+      <WrongAnswerEffect show={showWrong} />
     </div>
   );
 }

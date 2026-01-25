@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
 import { Palette, Droplets, Ruler } from 'lucide-react';
 
@@ -136,6 +137,8 @@ export function SortingGame() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [sortedCount, setSortedCount] = useState(0);
   const [shakeBox, setShakeBox] = useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showWrong, setShowWrong] = useState(false);
 
   const config = sortingConfigs[criteria];
 
@@ -209,6 +212,8 @@ export function SortingGame() {
       setShowFeedback(true);
       addScore(10);
       incrementStreak();
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 1500);
 
       setDraggableFruits(prev => 
         prev.map(f => 
@@ -233,6 +238,8 @@ export function SortingGame() {
       setIsCorrect(false);
       setShowFeedback(true);
       resetStreak();
+      setShowWrong(true);
+      setTimeout(() => setShowWrong(false), 500);
       
       // Shake the box
       setShakeBox(box.id);
@@ -395,6 +402,8 @@ export function SortingGame() {
         onHide={handleFeedbackHide}
       />
       <Confetti isActive={showConfetti} />
+      <SuccessEffect show={showSuccess} />
+      <WrongAnswerEffect show={showWrong} />
     </div>
   );
 }

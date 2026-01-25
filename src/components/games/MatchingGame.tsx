@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage, Language, translations } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
 
 interface MatchItem {
@@ -31,6 +32,8 @@ export function MatchingGame() {
   const [isCorrect, setIsCorrect] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [matchedCount, setMatchedCount] = useState(0);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showWrong, setShowWrong] = useState(false);
 
   const generateQuestion = useCallback(() => {
     // Select 4 random fruits for this round
@@ -93,6 +96,8 @@ export function MatchingGame() {
         addScore(15);
         incrementStreak();
         setMatchedCount(prev => prev + 1);
+        setShowSuccess(true);
+        setTimeout(() => setShowSuccess(false), 1500);
         
         if (matchedCount + 1 >= 4) {
           if (soundEnabled) playSound('complete');
@@ -102,6 +107,8 @@ export function MatchingGame() {
       } else {
         if (soundEnabled) playSound('incorrect');
         resetStreak();
+        setShowWrong(true);
+        setTimeout(() => setShowWrong(false), 500);
       }
       
       setSelectedItem(null);
@@ -199,6 +206,8 @@ export function MatchingGame() {
         onHide={handleFeedbackHide}
       />
       <Confetti isActive={showConfetti} />
+      <SuccessEffect show={showSuccess} />
+      <WrongAnswerEffect show={showWrong} />
     </div>
   );
 }
