@@ -2,13 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@400;500;600;700&display=swap');
 
 @layer base {
   :root {
-    /* Citrus Color Palette */
-    --background: 45 100% 98%;
-    --foreground: 25 80% 15%;
+    /* Warm Citrus Color Palette */
+    --background: 40 100% 98%;
+    --foreground: 25 70% 15%;
 
     --card: 45 100% 99%;
     --card-foreground: 25 80% 15%;
