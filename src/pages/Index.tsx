@@ -11,6 +11,7 @@ import { LetterBoxGame } from '@/components/games/LetterBoxGame';
 import { SortingGame } from '@/components/games/SortingGame';
 import { MemoryGame } from '@/components/games/MemoryGame';
 import { BossModeGame } from '@/components/games/BossModeGame';
+import { JuiceSqueezeGame } from '@/components/games/JuiceSqueezeGame';
 import { Certificate } from '@/components/Certificate';
 import { AchievementPopup } from '@/components/AchievementPopup';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
@@ -74,6 +75,8 @@ function GameContent() {
         return <MemoryGame />;
       case 'bossMode':
         return <BossModeGame />;
+      case 'juiceSqueeze':
+        return <JuiceSqueezeGame />;
       default:
         return null;
     }

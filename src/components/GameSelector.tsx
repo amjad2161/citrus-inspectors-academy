@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useGame, GameType } from '@/contexts/GameContext';
-import { Eye, Link, Type, ArrowUpDown, Brain, Skull, Sparkles, Star } from 'lucide-react';
+import { Eye, Link, Type, ArrowUpDown, Brain, Skull, Sparkles, Star, Droplets } from 'lucide-react';
 import citrusCharacters from '@/assets/citrus-characters.png';
 
 interface GameOption {
@@ -62,7 +62,7 @@ const gameOptions: GameOption[] = [
     descKey: 'memoryDesc',
     icon: <Brain className="w-8 h-8" />,
     color: '#9ACD32',
-    gradient: 'linear-gradient(135deg, #9ACD32 0%, #ADFF2F 100%)',
+    gradient: 'linear-gradient(135deg, #9ACD32 0%, ADFF2F 100%)',
     emoji: '🧠',
     available: true,
   },
@@ -74,6 +74,16 @@ const gameOptions: GameOption[] = [
     color: '#FF6B6B',
     gradient: 'linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%)',
     emoji: '👾',
+    available: true,
+  },
+  {
+    id: 'juiceSqueeze',
+    nameKey: 'juiceSqueeze',
+    descKey: 'juiceSqueezeDesc',
+    icon: <Droplets className="w-8 h-8" />,
+    color: '#FF9F43',
+    gradient: 'linear-gradient(135deg, #FF9F43 0%, #FECA57 100%)',
+    emoji: '🧃',
     available: true,
   },
 ];
