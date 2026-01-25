@@ -399,6 +399,190 @@ export const translations: Translations = {
     ar: 'الحمضيات غنية بفيتامين سي!',
     en: 'Citrus fruits are rich in Vitamin C!',
   },
+
+  // Achievements
+  achievements: {
+    he: 'הישגים',
+    ar: 'الإنجازات',
+    en: 'Achievements',
+  },
+  achievementUnlocked: {
+    he: 'הישג חדש!',
+    ar: 'إنجاز جديد!',
+    en: 'Achievement Unlocked!',
+  },
+  totalScore: {
+    he: 'ניקוד כולל',
+    ar: 'النقاط الكلية',
+    en: 'Total Score',
+  },
+  maxStreak: {
+    he: 'רצף מקסימלי',
+    ar: 'أطول سلسلة',
+    en: 'Max Streak',
+  },
+  perfectGames: {
+    he: 'משחקים מושלמים',
+    ar: 'ألعاب مثالية',
+    en: 'Perfect Games',
+  },
+  bossesDefeated: {
+    he: 'בוסים שהובסו',
+    ar: 'رؤساء مهزومون',
+    en: 'Bosses Defeated',
+  },
+  
+  // Achievement names
+  achievementFirstPoints: {
+    he: 'צעדים ראשונים',
+    ar: 'الخطوات الأولى',
+    en: 'First Steps',
+  },
+  achievementFirstPointsDesc: {
+    he: 'צברו 10 נקודות',
+    ar: 'اجمع 10 نقاط',
+    en: 'Earn 10 points',
+  },
+  achievementScore50: {
+    he: 'אספן נקודות',
+    ar: 'جامع النقاط',
+    en: 'Point Collector',
+  },
+  achievementScore50Desc: {
+    he: 'צברו 50 נקודות',
+    ar: 'اجمع 50 نقطة',
+    en: 'Earn 50 points',
+  },
+  achievementScore100: {
+    he: 'כוכב עולה',
+    ar: 'نجم صاعد',
+    en: 'Rising Star',
+  },
+  achievementScore100Desc: {
+    he: 'צברו 100 נקודות',
+    ar: 'اجمع 100 نقطة',
+    en: 'Earn 100 points',
+  },
+  achievementScore500: {
+    he: 'מאסטר ניקוד',
+    ar: 'سيد النقاط',
+    en: 'Score Master',
+  },
+  achievementScore500Desc: {
+    he: 'צברו 500 נקודות',
+    ar: 'اجمع 500 نقطة',
+    en: 'Earn 500 points',
+  },
+  achievementScore1000: {
+    he: 'מלך ההדרים',
+    ar: 'ملك الحمضيات',
+    en: 'Citrus King',
+  },
+  achievementScore1000Desc: {
+    he: 'צברו 1000 נקודות',
+    ar: 'اجمع 1000 نقطة',
+    en: 'Earn 1000 points',
+  },
+  achievementStreak3: {
+    he: 'רצף חם',
+    ar: 'سلسلة ساخنة',
+    en: 'Hot Streak',
+  },
+  achievementStreak3Desc: {
+    he: '3 תשובות נכונות ברצף',
+    ar: '3 إجابات صحيحة متتالية',
+    en: '3 correct answers in a row',
+  },
+  achievementStreak5: {
+    he: 'על גלגל',
+    ar: 'في قمة الأداء',
+    en: 'On Fire',
+  },
+  achievementStreak5Desc: {
+    he: '5 תשובות נכונות ברצף',
+    ar: '5 إجابات صحيحة متتالية',
+    en: '5 correct answers in a row',
+  },
+  achievementStreak10: {
+    he: 'בלתי ניתן לעצירה',
+    ar: 'لا يمكن إيقافه',
+    en: 'Unstoppable',
+  },
+  achievementStreak10Desc: {
+    he: '10 תשובות נכונות ברצף',
+    ar: '10 إجابات صحيحة متتالية',
+    en: '10 correct answers in a row',
+  },
+  achievementPerfect: {
+    he: 'סבב מושלם',
+    ar: 'جولة مثالية',
+    en: 'Perfect Round',
+  },
+  achievementPerfectDesc: {
+    he: 'סיימו סבב ללא טעויות',
+    ar: 'أنهِ جولة بدون أخطاء',
+    en: 'Complete a round with no mistakes',
+  },
+  achievementPerfectMaster: {
+    he: 'מושלמות מוחלטת',
+    ar: 'الكمال المطلق',
+    en: 'Absolute Perfection',
+  },
+  achievementPerfectMasterDesc: {
+    he: '5 סבבים מושלמים',
+    ar: '5 جولات مثالية',
+    en: '5 perfect rounds',
+  },
+  achievementBossSlayer: {
+    he: 'מכריע בוסים',
+    ar: 'قاتل الرؤساء',
+    en: 'Boss Slayer',
+  },
+  achievementBossSlayerDesc: {
+    he: 'הביסו את בוס ההדרים',
+    ar: 'اهزم رئيس الحمضيات',
+    en: 'Defeat the Citrus Boss',
+  },
+  achievementBossMaster: {
+    he: 'שליט הבוסים',
+    ar: 'سيد الرؤساء',
+    en: 'Boss Master',
+  },
+  achievementBossMasterDesc: {
+    he: 'הביסו 5 בוסים',
+    ar: 'اهزم 5 رؤساء',
+    en: 'Defeat 5 bosses',
+  },
+  achievementGames5: {
+    he: 'שחקן פעיל',
+    ar: 'لاعب نشط',
+    en: 'Active Player',
+  },
+  achievementGames5Desc: {
+    he: 'שחקו 5 משחקים',
+    ar: 'العب 5 ألعاب',
+    en: 'Play 5 games',
+  },
+  achievementGames20: {
+    he: 'שחקן מסור',
+    ar: 'لاعب مخلص',
+    en: 'Dedicated Player',
+  },
+  achievementGames20Desc: {
+    he: 'שחקו 20 משחקים',
+    ar: 'العب 20 لعبة',
+    en: 'Play 20 games',
+  },
+  achievementCitrusMaster: {
+    he: 'מאסטר הדרים',
+    ar: 'سيد الحمضيات',
+    en: 'Citrus Master',
+  },
+  achievementCitrusMasterDesc: {
+    he: 'שחקו 50 משחקים',
+    ar: 'العب 50 لعبة',
+    en: 'Play 50 games',
+  },
 };
 
 interface LanguageContextType {

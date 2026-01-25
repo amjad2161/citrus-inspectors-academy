@@ -45,6 +45,7 @@ export function BossModeGame() {
     streak,
     shuffleArray,
     soundEnabled,
+    defeatBoss,
   } = useGame();
   const { t, language } = useLanguage();
 
@@ -154,6 +155,7 @@ export function BossModeGame() {
       if (boss.currentHealth - damage <= 0) {
         if (soundEnabled) playSound('complete');
         setShowConfetti(true);
+        defeatBoss();
       }
     } else {
       if (soundEnabled) playSound('incorrect');

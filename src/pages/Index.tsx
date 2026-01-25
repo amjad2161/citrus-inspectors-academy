@@ -12,12 +12,25 @@ import { SortingGame } from '@/components/games/SortingGame';
 import { MemoryGame } from '@/components/games/MemoryGame';
 import { BossModeGame } from '@/components/games/BossModeGame';
 import { Certificate } from '@/components/Certificate';
+import { AchievementPopup } from '@/components/AchievementPopup';
+import { AchievementsPanel } from '@/components/AchievementsPanel';
 
 type Screen = 'welcome' | 'select' | 'playing' | 'certificate';
 
 function GameContent() {
   const [screen, setScreen] = useState<Screen>('welcome');
-  const { currentGame, setCurrentGame, currentQuestion, questionsPerRound, resetGame } = useGame();
+  const [showAchievements, setShowAchievements] = useState(false);
+  const { 
+    currentGame, 
+    setCurrentGame, 
+    currentQuestion, 
+    questionsPerRound, 
+    correctAnswers,
+    resetGame,
+    newAchievement,
+    clearNewAchievement,
+    completeGame,
+  } = useGame();
 
   const handleStart = () => {
     setScreen('select');
@@ -41,9 +54,11 @@ function GameContent() {
   // Check if game is complete
   React.useEffect(() => {
     if (screen === 'playing' && currentQuestion > questionsPerRound) {
+      const isPerfect = correctAnswers === questionsPerRound;
+      completeGame(isPerfect);
       setScreen('certificate');
     }
-  }, [currentQuestion, questionsPerRound, screen]);
+  }, [currentQuestion, questionsPerRound, screen, correctAnswers, completeGame]);
 
   const renderGame = () => {
     switch (currentGame) {
@@ -74,14 +89,21 @@ function GameContent() {
 
       {screen === 'select' && (
         <div className="relative z-10">
-          <GameHeader onHomeClick={handleBackToWelcome} showSettings={false} />
+          <GameHeader 
+            onHomeClick={handleBackToWelcome} 
+            showSettings={false} 
+            onAchievementsClick={() => setShowAchievements(true)}
+          />
           <GameSelector onSelectGame={handleSelectGame} />
         </div>
       )}
 
       {screen === 'playing' && (
         <div className="relative z-10">
-          <GameHeader onHomeClick={handleHome} />
+          <GameHeader 
+            onHomeClick={handleHome}
+            onAchievementsClick={() => setShowAchievements(true)}
+          />
           <main className="max-w-5xl mx-auto">
             {renderGame()}
           </main>
@@ -90,6 +112,19 @@ function GameContent() {
 
       {screen === 'certificate' && (
         <Certificate onClose={handleHome} />
+      )}
+
+      {/* Achievement popup */}
+      {newAchievement && (
+        <AchievementPopup 
+          achievement={newAchievement} 
+          onClose={clearNewAchievement} 
+        />
+      )}
+
+      {/* Achievements panel */}
+      {showAchievements && (
+        <AchievementsPanel onClose={() => setShowAchievements(false)} />
       )}
     </div>
   );
