@@ -10,6 +10,7 @@ import { MatchingGame } from '@/components/games/MatchingGame';
 import { LetterBoxGame } from '@/components/games/LetterBoxGame';
 import { SortingGame } from '@/components/games/SortingGame';
 import { MemoryGame } from '@/components/games/MemoryGame';
+import { BossModeGame } from '@/components/games/BossModeGame';
 import { Certificate } from '@/components/Certificate';
 
 type Screen = 'welcome' | 'select' | 'playing' | 'certificate';
@@ -56,6 +57,8 @@ function GameContent() {
         return <SortingGame />;
       case 'memory':
         return <MemoryGame />;
+      case 'bossMode':
+        return <BossModeGame />;
       default:
         return null;
     }

@@ -74,7 +74,7 @@ const gameOptions: GameOption[] = [
     color: '#FF6B6B',
     gradient: 'linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%)',
     emoji: '👾',
-    available: false,
+    available: true,
   },
 ];
 
