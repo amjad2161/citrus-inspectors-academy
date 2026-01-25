@@ -377,6 +377,11 @@
   to { transform: rotate(360deg); }
 }
 
+@keyframes rotate-y-180 {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+
 @layer utilities {
   .animate-bounce-in {
     animation: bounce-in 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
@@ -418,5 +423,9 @@
 
   .backface-hidden {
     backface-visibility: hidden;
+  }
+
+  .rotate-y-180 {
+    transform: rotateY(180deg);
   }
 }
