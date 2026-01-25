@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { playSound, initAudio } from '@/utils/sounds';
 
 export function VisualIdGame() {
   const { 
@@ -14,6 +15,7 @@ export function VisualIdGame() {
     questionsPerRound,
     shuffleArray,
     getRandomFruits,
+    soundEnabled,
   } = useGame();
   const { t, language } = useLanguage();
 
@@ -38,6 +40,7 @@ export function VisualIdGame() {
 
   useEffect(() => {
     generateQuestion();
+    initAudio();
   }, [currentQuestion]);
 
   const handleSelect = (fruitId: string) => {
@@ -51,11 +54,13 @@ export function VisualIdGame() {
     setShowFeedback(true);
 
     if (correct) {
+      if (soundEnabled) playSound('correct');
       addScore(10);
       incrementStreak();
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 2000);
     } else {
+      if (soundEnabled) playSound('incorrect');
       resetStreak();
     }
   };
