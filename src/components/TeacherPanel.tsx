@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useGame, GameMode } from '@/contexts/GameContext';
+import { useGame, GameMode, teamColors } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { 
   Settings, 
@@ -17,16 +17,6 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
-
-interface Team {
-  id: string;
-  name: string;
-  color: string;
-  score: number;
-}
-
-const teamColors = ['#FF8C00', '#32CD32', '#3B82F6', '#EC4899', '#8B5CF6', '#F59E0B'];
 
 const translations = {
   teacherPanel: { he: 'לוח מורה', ar: 'لوحة المعلم', en: 'Teacher Panel' },
@@ -70,45 +60,23 @@ export function TeacherPanel({ isOpen, onClose }: TeacherPanelProps) {
     toggleSound,
     projectorMode,
     toggleProjectorMode,
+    teams,
+    addTeam: addTeamToContext,
+    removeTeam: removeTeamFromContext,
+    updateTeamName: updateTeamNameInContext,
+    resetTeamScores,
   } = useGame();
   const { language } = useLanguage();
 
-  const [teams, setTeams] = useState<Team[]>([
-    { id: '1', name: language === 'he' ? 'קבוצה א' : language === 'ar' ? 'فريق أ' : 'Team A', color: teamColors[0], score: 0 },
-    { id: '2', name: language === 'he' ? 'קבוצה ב' : language === 'ar' ? 'فريق ب' : 'Team B', color: teamColors[1], score: 0 },
-  ]);
-  const [newTeamName, setNewTeamName] = useState('');
-
   const t = (key: keyof typeof translations) => translations[key][language];
 
-  const addTeam = () => {
-    if (teams.length >= 6) return;
+  const handleAddTeam = () => {
     const defaultName = language === 'he' 
       ? `קבוצה ${String.fromCharCode(1488 + teams.length)}` 
       : language === 'ar'
       ? `فريق ${['أ', 'ب', 'ج', 'د', 'هـ', 'و'][teams.length]}`
       : `Team ${String.fromCharCode(65 + teams.length)}`;
-    
-    setTeams([...teams, {
-      id: Date.now().toString(),
-      name: newTeamName || defaultName,
-      color: teamColors[teams.length % teamColors.length],
-      score: 0,
-    }]);
-    setNewTeamName('');
-  };
-
-  const removeTeam = (id: string) => {
-    if (teams.length <= 2) return;
-    setTeams(teams.filter(t => t.id !== id));
-  };
-
-  const updateTeamName = (id: string, name: string) => {
-    setTeams(teams.map(t => t.id === id ? { ...t, name } : t));
-  };
-
-  const resetScores = () => {
-    setTeams(teams.map(t => ({ ...t, score: 0 })));
+    addTeamToContext(defaultName);
   };
 
   if (!isOpen) return null;
@@ -291,7 +259,7 @@ export function TeacherPanel({ isOpen, onClose }: TeacherPanelProps) {
                   {t('teamSettings')}
                 </h3>
                 <Button
-                  onClick={resetScores}
+                  onClick={resetTeamScores}
                   variant="outline"
                   size="sm"
                   className="gap-2 rounded-xl"
@@ -316,7 +284,7 @@ export function TeacherPanel({ isOpen, onClose }: TeacherPanelProps) {
                     <input
                       type="text"
                       value={team.name}
-                      onChange={(e) => updateTeamName(team.id, e.target.value)}
+                      onChange={(e) => updateTeamNameInContext(team.id, e.target.value)}
                       className="flex-1 px-3 py-2 bg-card rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                     <div className="flex items-center gap-2 px-3 py-2 bg-card rounded-lg">
@@ -325,7 +293,7 @@ export function TeacherPanel({ isOpen, onClose }: TeacherPanelProps) {
                     </div>
                     {teams.length > 2 && (
                       <Button
-                        onClick={() => removeTeam(team.id)}
+                        onClick={() => removeTeamFromContext(team.id)}
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:bg-destructive/10 rounded-lg"
@@ -339,7 +307,7 @@ export function TeacherPanel({ isOpen, onClose }: TeacherPanelProps) {
 
               {teams.length < 6 && (
                 <Button
-                  onClick={addTeam}
+                  onClick={handleAddTeam}
                   variant="outline"
                   className="w-full gap-2 rounded-xl"
                 >
