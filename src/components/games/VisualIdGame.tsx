@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
+import { SpeakButton } from '@/components/SpeakButton';
 import { playSound, initAudio } from '@/utils/sounds';
 
 export function VisualIdGame() {
@@ -128,15 +129,18 @@ export function VisualIdGame() {
             onClick={() => handleSelect(option.id)}
             disabled={isAnswered}
             className={`
-              answer-option text-xl md:text-2xl font-semibold py-5 px-6
+              answer-option text-xl md:text-2xl font-semibold py-5 px-6 flex items-center justify-between
               ${getOptionClass(option.id)}
             `}
             style={{
               animationDelay: `${index * 0.1}s`,
             }}
           >
-            <span className="text-3xl mr-2">{option.emoji}</span>
-            {t(option.nameKey)}
+            <div className="flex items-center gap-2">
+              <span className="text-3xl">{option.emoji}</span>
+              {t(option.nameKey)}
+            </div>
+            <SpeakButton text={t(option.nameKey)} size="sm" />
           </button>
         ))}
       </div>
