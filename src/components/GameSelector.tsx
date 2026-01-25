@@ -43,7 +43,7 @@ const gameOptions: GameOption[] = [
     descKey: 'sortingDesc',
     icon: <ArrowUpDown className="w-10 h-10" />,
     color: '#FF7F50',
-    available: false,
+    available: true,
   },
   {
     id: 'memory',

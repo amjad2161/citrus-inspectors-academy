@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage, Language, translations } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { playSound, initAudio } from '@/utils/sounds';
 
 interface MatchItem {
   id: string;
@@ -20,6 +21,7 @@ export function MatchingGame() {
     currentQuestion, 
     questionsPerRound,
     shuffleArray,
+    soundEnabled,
   } = useGame();
   const { t, language } = useLanguage();
 
@@ -57,10 +59,12 @@ export function MatchingGame() {
 
   useEffect(() => {
     generateQuestion();
+    initAudio();
   }, [currentQuestion]);
 
   const handleItemClick = (item: MatchItem) => {
     if (item.matched) return;
+    if (soundEnabled) playSound('click');
 
     if (!selectedItem) {
       // First selection
@@ -79,6 +83,7 @@ export function MatchingGame() {
       setShowFeedback(true);
 
       if (isMatch) {
+        if (soundEnabled) playSound('correct');
         // Mark both as matched
         setItems(prev => prev.map(i => 
           (i.id === selectedItem.id || i.id === item.id) 
@@ -90,10 +95,12 @@ export function MatchingGame() {
         setMatchedCount(prev => prev + 1);
         
         if (matchedCount + 1 >= 4) {
+          if (soundEnabled) playSound('complete');
           setShowConfetti(true);
           setTimeout(() => setShowConfetti(false), 2000);
         }
       } else {
+        if (soundEnabled) playSound('incorrect');
         resetStreak();
       }
       

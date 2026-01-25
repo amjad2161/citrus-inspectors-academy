@@ -3,6 +3,7 @@ import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
+import { playSound, initAudio } from '@/utils/sounds';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -15,6 +16,7 @@ export function LetterBoxGame() {
     currentQuestion, 
     questionsPerRound,
     shuffleArray,
+    soundEnabled,
   } = useGame();
   const { t, language } = useLanguage();
 
@@ -48,6 +50,7 @@ export function LetterBoxGame() {
 
   useEffect(() => {
     generateQuestion();
+    initAudio();
   }, [currentQuestion, language]);
 
   const getExtraLetters = (lang: string, count: number): string[] => {
@@ -63,6 +66,7 @@ export function LetterBoxGame() {
 
   const handleLetterClick = (letter: string, fromIndex: number) => {
     if (isComplete) return;
+    if (soundEnabled) playSound('click');
 
     // Find first empty slot
     const emptyIndex = placedLetters.indexOf(null);
@@ -86,6 +90,7 @@ export function LetterBoxGame() {
 
   const handleSlotClick = (index: number) => {
     if (isComplete) return;
+    if (soundEnabled) playSound('click');
     
     const letter = placedLetters[index];
     if (!letter) return;
@@ -111,11 +116,13 @@ export function LetterBoxGame() {
     setShowFeedback(true);
 
     if (correct) {
+      if (soundEnabled) playSound('correct');
       addScore(20);
       incrementStreak();
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 2000);
     } else {
+      if (soundEnabled) playSound('incorrect');
       resetStreak();
     }
   };
