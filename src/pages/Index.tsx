@@ -17,6 +17,7 @@ import { Certificate } from '@/components/Certificate';
 import { AchievementPopup } from '@/components/AchievementPopup';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
 import { TeamScoreboard } from '@/components/TeamScoreboard';
+import { InstallPWA } from '@/components/InstallPWA';
 
 type Screen = 'welcome' | 'select' | 'playing' | 'certificate';
 
@@ -134,6 +135,9 @@ function GameContent() {
       {showAchievements && (
         <AchievementsPanel onClose={() => setShowAchievements(false)} />
       )}
+
+      {/* PWA Install prompt */}
+      <InstallPWA />
     </div>
   );
 }
