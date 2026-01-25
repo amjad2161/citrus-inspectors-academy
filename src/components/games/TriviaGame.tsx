@@ -7,7 +7,7 @@ import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { SpeakButton } from '@/components/SpeakButton';
 import { playSound, initAudio } from '@/utils/sounds';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lightbulb, Heart, Zap, Apple } from 'lucide-react';
+import { Lightbulb, Heart, Zap, Apple, History, Leaf, ChefHat } from 'lucide-react';
 
 interface TriviaQuestion {
   id: string;
@@ -22,7 +22,7 @@ interface TriviaQuestion {
     en: string[];
   };
   correctIndex: number;
-  category: 'vitamin' | 'nutrition' | 'health' | 'fun';
+  category: 'vitamin' | 'nutrition' | 'health' | 'fun' | 'history' | 'growing' | 'recipes';
   icon: React.ReactNode;
 }
 
@@ -187,6 +187,169 @@ const triviaQuestions: TriviaQuestion[] = [
     category: 'nutrition',
     icon: <Apple className="w-6 h-6" />,
   },
+  // History questions
+  {
+    id: 'history_columbus',
+    question: {
+      he: 'מי הביא תפוזים לאמריקה לראשונה?',
+      ar: 'من أحضر البرتقال إلى أمريكا لأول مرة؟',
+      en: 'Who first brought oranges to America?',
+    },
+    options: {
+      he: ['קולומבוס', 'מגלן', 'קוק', 'דה גאמה'],
+      ar: ['كولومبوس', 'ماجلان', 'كوك', 'دا غاما'],
+      en: ['Columbus', 'Magellan', 'Cook', 'Da Gama'],
+    },
+    correctIndex: 0,
+    category: 'history',
+    icon: <History className="w-6 h-6" />,
+  },
+  {
+    id: 'history_israel',
+    question: {
+      he: 'מתי התחיל גידול הדרים בארץ ישראל?',
+      ar: 'متى بدأت زراعة الحمضيات في فلسطين؟',
+      en: 'When did citrus cultivation begin in Israel?',
+    },
+    options: {
+      he: ['המאה ה-15', 'המאה ה-19', 'המאה ה-20', 'המאה ה-10'],
+      ar: ['القرن 15', 'القرن 19', 'القرن 20', 'القرن 10'],
+      en: ['15th century', '19th century', '20th century', '10th century'],
+    },
+    correctIndex: 1,
+    category: 'history',
+    icon: <History className="w-6 h-6" />,
+  },
+  {
+    id: 'history_jaffa',
+    question: {
+      he: 'באיזו עיר בישראל היו מפורסמים התפוזים?',
+      ar: 'في أي مدينة في إسرائيل اشتهر البرتقال؟',
+      en: 'Which Israeli city was famous for oranges?',
+    },
+    options: {
+      he: ['תל אביב', 'חיפה', 'יפו', 'אילת'],
+      ar: ['تل أبيب', 'حيفا', 'يافا', 'إيلات'],
+      en: ['Tel Aviv', 'Haifa', 'Jaffa', 'Eilat'],
+    },
+    correctIndex: 2,
+    category: 'history',
+    icon: <History className="w-6 h-6" />,
+  },
+  // Growing questions
+  {
+    id: 'growing_season',
+    question: {
+      he: 'באיזו עונה קוטפים תפוזים בישראל?',
+      ar: 'في أي موسم يُقطف البرتقال في إسرائيل؟',
+      en: 'In which season are oranges harvested in Israel?',
+    },
+    options: {
+      he: ['קיץ', 'אביב', 'חורף', 'סתיו'],
+      ar: ['الصيف', 'الربيع', 'الشتاء', 'الخريف'],
+      en: ['Summer', 'Spring', 'Winter', 'Autumn'],
+    },
+    correctIndex: 2,
+    category: 'growing',
+    icon: <Leaf className="w-6 h-6" />,
+  },
+  {
+    id: 'growing_tree_age',
+    question: {
+      he: 'כמה שנים לוקח לעץ תפוז לתת פירות?',
+      ar: 'كم سنة تحتاج شجرة البرتقال لتثمر؟',
+      en: 'How many years until an orange tree bears fruit?',
+    },
+    options: {
+      he: ['שנה אחת', '3-4 שנים', '10 שנים', '15 שנים'],
+      ar: ['سنة واحدة', '3-4 سنوات', '10 سنوات', '15 سنة'],
+      en: ['One year', '3-4 years', '10 years', '15 years'],
+    },
+    correctIndex: 1,
+    category: 'growing',
+    icon: <Leaf className="w-6 h-6" />,
+  },
+  {
+    id: 'growing_climate',
+    question: {
+      he: 'איזה אקלים מתאים לגידול הדרים?',
+      ar: 'أي مناخ مناسب لزراعة الحمضيات؟',
+      en: 'What climate is suitable for growing citrus?',
+    },
+    options: {
+      he: ['קר מאוד', 'חם ויבש', 'ים תיכוני', 'קוטבי'],
+      ar: ['بارد جداً', 'حار وجاف', 'متوسطي', 'قطبي'],
+      en: ['Very cold', 'Hot and dry', 'Mediterranean', 'Polar'],
+    },
+    correctIndex: 2,
+    category: 'growing',
+    icon: <Leaf className="w-6 h-6" />,
+  },
+  {
+    id: 'growing_bees',
+    question: {
+      he: 'מי עוזר להאביק את פרחי ההדרים?',
+      ar: 'من يساعد في تلقيح أزهار الحمضيات؟',
+      en: 'Who helps pollinate citrus flowers?',
+    },
+    options: {
+      he: ['ציפורים', 'דבורים', 'פרפרים', 'רוח'],
+      ar: ['الطيور', 'النحل', 'الفراشات', 'الرياح'],
+      en: ['Birds', 'Bees', 'Butterflies', 'Wind'],
+    },
+    correctIndex: 1,
+    category: 'growing',
+    icon: <Leaf className="w-6 h-6" />,
+  },
+  // Recipe questions
+  {
+    id: 'recipe_lemonade',
+    question: {
+      he: 'מה המרכיב העיקרי בלימונדה?',
+      ar: 'ما المكون الرئيسي في عصير الليمون؟',
+      en: 'What is the main ingredient in lemonade?',
+    },
+    options: {
+      he: ['תפוזים', 'לימונים', 'תפוחים', 'ענבים'],
+      ar: ['البرتقال', 'الليمون', 'التفاح', 'العنب'],
+      en: ['Oranges', 'Lemons', 'Apples', 'Grapes'],
+    },
+    correctIndex: 1,
+    category: 'recipes',
+    icon: <ChefHat className="w-6 h-6" />,
+  },
+  {
+    id: 'recipe_marmalade',
+    question: {
+      he: 'מה זה מרמלדה?',
+      ar: 'ما هو المربى البرتقالي؟',
+      en: 'What is marmalade?',
+    },
+    options: {
+      he: ['מיץ תפוזים', 'ריבה מהדרים עם קליפות', 'עוגה', 'גלידה'],
+      ar: ['عصير برتقال', 'مربى حمضيات بالقشر', 'كعكة', 'آيس كريم'],
+      en: ['Orange juice', 'Citrus jam with peel', 'Cake', 'Ice cream'],
+    },
+    correctIndex: 1,
+    category: 'recipes',
+    icon: <ChefHat className="w-6 h-6" />,
+  },
+  {
+    id: 'recipe_zest',
+    question: {
+      he: 'מה זה "גרידת לימון" במתכונים?',
+      ar: 'ما هو "برش الليمون" في الوصفات؟',
+      en: 'What is "lemon zest" in recipes?',
+    },
+    options: {
+      he: ['מיץ לימון', 'גרידת הקליפה', 'זרעי לימון', 'לימון שלם'],
+      ar: ['عصير الليمون', 'برش القشرة', 'بذور الليمون', 'ليمون كامل'],
+      en: ['Lemon juice', 'Grated peel', 'Lemon seeds', 'Whole lemon'],
+    },
+    correctIndex: 1,
+    category: 'recipes',
+    icon: <ChefHat className="w-6 h-6" />,
+  },
 ];
 
 const categoryColors: Record<string, string> = {
@@ -194,6 +357,9 @@ const categoryColors: Record<string, string> = {
   nutrition: '#32CD32',
   health: '#FF6B6B',
   fun: '#9B59B6',
+  history: '#3498DB',
+  growing: '#27AE60',
+  recipes: '#E67E22',
 };
 
 const categoryEmojis: Record<string, string> = {
@@ -201,6 +367,9 @@ const categoryEmojis: Record<string, string> = {
   nutrition: '🥗',
   health: '❤️',
   fun: '🎉',
+  history: '📜',
+  growing: '🌱',
+  recipes: '👨‍🍳',
 };
 
 export function TriviaGame() {
@@ -320,6 +489,9 @@ export function TriviaGame() {
           {currentTrivia.category === 'nutrition' && (language === 'he' ? 'תזונה' : language === 'ar' ? 'تغذية' : 'Nutrition')}
           {currentTrivia.category === 'health' && (language === 'he' ? 'בריאות' : language === 'ar' ? 'صحة' : 'Health')}
           {currentTrivia.category === 'fun' && (language === 'he' ? 'עובדות מעניינות' : language === 'ar' ? 'حقائق ممتعة' : 'Fun Facts')}
+          {currentTrivia.category === 'history' && (language === 'he' ? 'היסטוריה' : language === 'ar' ? 'تاريخ' : 'History')}
+          {currentTrivia.category === 'growing' && (language === 'he' ? 'גידול' : language === 'ar' ? 'زراعة' : 'Growing')}
+          {currentTrivia.category === 'recipes' && (language === 'he' ? 'מתכונים' : language === 'ar' ? 'وصفات' : 'Recipes')}
         </span>
       </motion.div>
 
