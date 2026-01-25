@@ -1,0 +1,138 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useGame, Fruit, fruits } from '@/contexts/GameContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { FeedbackMessage } from '@/components/FeedbackMessage';
+import { Confetti } from '@/components/Confetti';
+
+export function VisualIdGame() {
+  const { 
+    addScore, 
+    incrementStreak, 
+    resetStreak, 
+    nextQuestion, 
+    currentQuestion, 
+    questionsPerRound,
+    shuffleArray,
+    getRandomFruits,
+  } = useGame();
+  const { t, language } = useLanguage();
+
+  const [currentFruit, setCurrentFruit] = useState<Fruit | null>(null);
+  const [options, setOptions] = useState<Fruit[]>([]);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [isAnswered, setIsAnswered] = useState(false);
+
+  const generateQuestion = useCallback(() => {
+    const correctFruit = fruits[Math.floor(Math.random() * fruits.length)];
+    const wrongOptions = getRandomFruits(3, correctFruit.id);
+    const allOptions = shuffleArray([correctFruit, ...wrongOptions]);
+    
+    setCurrentFruit(correctFruit);
+    setOptions(allOptions);
+    setSelectedOption(null);
+    setIsAnswered(false);
+  }, [shuffleArray, getRandomFruits]);
+
+  useEffect(() => {
+    generateQuestion();
+  }, [currentQuestion]);
+
+  const handleSelect = (fruitId: string) => {
+    if (isAnswered) return;
+    
+    setSelectedOption(fruitId);
+    setIsAnswered(true);
+    
+    const correct = fruitId === currentFruit?.id;
+    setIsCorrect(correct);
+    setShowFeedback(true);
+
+    if (correct) {
+      addScore(10);
+      incrementStreak();
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 2000);
+    } else {
+      resetStreak();
+    }
+  };
+
+  const handleFeedbackHide = () => {
+    setShowFeedback(false);
+    if (currentQuestion < questionsPerRound) {
+      setTimeout(() => nextQuestion(), 300);
+    }
+  };
+
+  const getOptionClass = (fruitId: string) => {
+    if (!isAnswered) {
+      return selectedOption === fruitId ? 'selected' : '';
+    }
+    if (fruitId === currentFruit?.id) {
+      return 'correct';
+    }
+    if (fruitId === selectedOption && fruitId !== currentFruit?.id) {
+      return 'incorrect';
+    }
+    return 'opacity-50';
+  };
+
+  if (!currentFruit) return null;
+
+  return (
+    <div className="flex flex-col items-center gap-8 p-4 md:p-8 animate-slide-up">
+      {/* Question */}
+      <h2 className="text-2xl md:text-3xl font-bold text-center text-foreground">
+        {t('whatFruitIsThis')}
+      </h2>
+
+      {/* Fruit Display */}
+      <div 
+        className="relative w-40 h-40 md:w-56 md:h-56 rounded-full flex items-center justify-center animate-glow-pulse"
+        style={{
+          background: `linear-gradient(135deg, ${currentFruit.color}40 0%, ${currentFruit.color}20 100%)`,
+          boxShadow: `0 20px 60px -20px ${currentFruit.color}80`,
+        }}
+      >
+        <span className="text-7xl md:text-9xl">{currentFruit.emoji}</span>
+        
+        {/* Decorative ring */}
+        <div 
+          className="absolute inset-0 rounded-full border-4 animate-spin-slow"
+          style={{ borderColor: `${currentFruit.color}30` }}
+        />
+      </div>
+
+      {/* Options */}
+      <div className="grid grid-cols-2 gap-4 w-full max-w-lg">
+        {options.map((option, index) => (
+          <button
+            key={option.id}
+            onClick={() => handleSelect(option.id)}
+            disabled={isAnswered}
+            className={`
+              answer-option text-xl md:text-2xl font-semibold py-5 px-6
+              ${getOptionClass(option.id)}
+            `}
+            style={{
+              animationDelay: `${index * 0.1}s`,
+            }}
+          >
+            <span className="text-3xl mr-2">{option.emoji}</span>
+            {t(option.nameKey)}
+          </button>
+        ))}
+      </div>
+
+      <FeedbackMessage 
+        isCorrect={isCorrect} 
+        isVisible={showFeedback} 
+        onHide={handleFeedbackHide}
+      />
+      <Confetti isActive={showConfetti} />
+    </div>
+  );
+}
