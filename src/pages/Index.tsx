@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { GameProvider, useGame, GameType } from '@/contexts/GameContext';
 import { CitrusBackground } from '@/components/CitrusBackground';
+import { FloatingElements } from '@/components/FloatingElements';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
 import { GameSelector } from '@/components/GameSelector';
 import { GameHeader } from '@/components/GameHeader';
@@ -86,6 +87,7 @@ function GameContent() {
   return (
     <div className="min-h-screen relative overflow-hidden">
       <CitrusBackground />
+      <FloatingElements />
 
       {screen === 'welcome' && (
         <WelcomeScreen onStart={handleStart} />
