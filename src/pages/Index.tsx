@@ -15,6 +15,7 @@ import { JuiceSqueezeGame } from '@/components/games/JuiceSqueezeGame';
 import { Certificate } from '@/components/Certificate';
 import { AchievementPopup } from '@/components/AchievementPopup';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
+import { TeamScoreboard } from '@/components/TeamScoreboard';
 
 type Screen = 'welcome' | 'select' | 'playing' | 'certificate';
 
@@ -110,6 +111,8 @@ function GameContent() {
           <main className="max-w-5xl mx-auto">
             {renderGame()}
           </main>
+          {/* Team scoreboard for competition mode */}
+          <TeamScoreboard />
         </div>
       )}
 

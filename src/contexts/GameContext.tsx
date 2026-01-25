@@ -97,6 +97,15 @@ export const fruits: Fruit[] = [
   },
 ];
 
+export interface Team {
+  id: string;
+  name: string;
+  color: string;
+  score: number;
+}
+
+export const teamColors = ['#FF8C00', '#32CD32', '#3B82F6', '#EC4899', '#8B5CF6', '#F59E0B'];
+
 interface GameState {
   currentGame: GameType | null;
   gameMode: GameMode;
@@ -109,6 +118,9 @@ interface GameState {
   streak: number;
   soundEnabled: boolean;
   projectorMode: boolean;
+  // Team tracking
+  teams: Team[];
+  activeTeamIndex: number;
   // Achievement tracking
   totalScore: number;
   maxStreak: number;
@@ -136,6 +148,15 @@ interface GameContextType extends GameState {
   completeGame: (isPerfect: boolean) => void;
   defeatBoss: () => void;
   clearNewAchievement: () => void;
+  // Team management
+  setTeams: (teams: Team[]) => void;
+  addTeam: (name?: string) => void;
+  removeTeam: (id: string) => void;
+  updateTeamName: (id: string, name: string) => void;
+  addTeamScore: (teamId: string, points: number) => void;
+  setActiveTeam: (index: number) => void;
+  nextTeam: () => void;
+  resetTeamScores: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -162,6 +183,11 @@ const loadPersistedStats = () => {
 
 const persistedStats = loadPersistedStats();
 
+const defaultTeams: Team[] = [
+  { id: '1', name: 'Team A', color: teamColors[0], score: 0 },
+  { id: '2', name: 'Team B', color: teamColors[1], score: 0 },
+];
+
 const initialState: GameState = {
   currentGame: null,
   gameMode: 'practice',
@@ -174,6 +200,9 @@ const initialState: GameState = {
   streak: 0,
   soundEnabled: true,
   projectorMode: false,
+  // Team tracking
+  teams: defaultTeams,
+  activeTeamIndex: 0,
   // Persisted stats
   totalScore: persistedStats.totalScore,
   maxStreak: persistedStats.maxStreak,
@@ -352,6 +381,66 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setState(prev => ({ ...prev, newAchievement: null }));
   }, []);
 
+  // Team management functions
+  const setTeams = useCallback((teams: Team[]) => {
+    setState(prev => ({ ...prev, teams }));
+  }, []);
+
+  const addTeam = useCallback((name?: string) => {
+    setState(prev => {
+      if (prev.teams.length >= 6) return prev;
+      const defaultName = `Team ${String.fromCharCode(65 + prev.teams.length)}`;
+      const newTeam: Team = {
+        id: Date.now().toString(),
+        name: name || defaultName,
+        color: teamColors[prev.teams.length % teamColors.length],
+        score: 0,
+      };
+      return { ...prev, teams: [...prev.teams, newTeam] };
+    });
+  }, []);
+
+  const removeTeam = useCallback((id: string) => {
+    setState(prev => {
+      if (prev.teams.length <= 2) return prev;
+      return { ...prev, teams: prev.teams.filter(t => t.id !== id) };
+    });
+  }, []);
+
+  const updateTeamName = useCallback((id: string, name: string) => {
+    setState(prev => ({
+      ...prev,
+      teams: prev.teams.map(t => t.id === id ? { ...t, name } : t)
+    }));
+  }, []);
+
+  const addTeamScore = useCallback((teamId: string, points: number) => {
+    setState(prev => ({
+      ...prev,
+      teams: prev.teams.map(t => 
+        t.id === teamId ? { ...t, score: t.score + points } : t
+      )
+    }));
+  }, []);
+
+  const setActiveTeam = useCallback((index: number) => {
+    setState(prev => ({ ...prev, activeTeamIndex: index }));
+  }, []);
+
+  const nextTeam = useCallback(() => {
+    setState(prev => ({
+      ...prev,
+      activeTeamIndex: (prev.activeTeamIndex + 1) % prev.teams.length
+    }));
+  }, []);
+
+  const resetTeamScores = useCallback(() => {
+    setState(prev => ({
+      ...prev,
+      teams: prev.teams.map(t => ({ ...t, score: 0 }))
+    }));
+  }, []);
+
   const shuffleArray = useCallback(<T,>(array: T[]): T[] => {
     const shuffled = [...array];
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -391,6 +480,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
         completeGame,
         defeatBoss,
         clearNewAchievement,
+        setTeams,
+        addTeam,
+        removeTeam,
+        updateTeamName,
+        addTeamScore,
+        setActiveTeam,
+        nextTeam,
+        resetTeamScores,
       }}
     >
       {children}
