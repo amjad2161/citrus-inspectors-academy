@@ -14,9 +14,14 @@ import {
   Plus,
   Trash2,
   Save,
-  RotateCcw
+  RotateCcw,
+  BarChart3,
+  Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TeacherReports } from './TeacherReports';
+import { PrintableCertificate } from './PrintableCertificate';
 
 const translations = {
   teacherPanel: { he: 'לוח מורה', ar: 'لوحة المعلم', en: 'Teacher Panel' },
@@ -43,6 +48,9 @@ const translations = {
   off: { he: 'כבוי', ar: 'معطّل', en: 'Off' },
   close: { he: 'סגור', ar: 'إغلاق', en: 'Close' },
   apply: { he: 'החל', ar: 'تطبيق', en: 'Apply' },
+  settings: { he: 'הגדרות', ar: 'إعدادات', en: 'Settings' },
+  reports: { he: 'דוחות', ar: 'تقارير', en: 'Reports' },
+  certificates: { he: 'תעודות', ar: 'شهادات', en: 'Certificates' },
 };
 
 interface TeacherPanelProps {
@@ -111,257 +119,280 @@ export function TeacherPanel({ isOpen, onClose }: TeacherPanelProps) {
           </Button>
         </div>
 
-        <div className={`p-6 space-y-8 ${projectorMode ? 'text-lg' : ''}`}>
-          
-          {/* Display Settings */}
-          <section className="space-y-4">
-            <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
-              <Monitor className="w-5 h-5 text-primary" />
-              {t('displaySettings')}
-            </h3>
-            
-            <div 
-              className={`
-                flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all
-                ${projectorMode ? 'bg-primary/20 ring-2 ring-primary' : 'bg-muted hover:bg-muted/80'}
-              `}
-              onClick={toggleProjectorMode}
-            >
-              <div className="flex items-center gap-4">
-                <div 
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center ${projectorMode ? 'bg-primary text-white' : 'bg-card'}`}
-                >
-                  <Monitor className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="font-semibold">{t('projectorMode')}</p>
-                  <p className="text-sm text-muted-foreground">{t('projectorModeDesc')}</p>
-                </div>
-              </div>
-              <div 
-                className={`
-                  w-14 h-8 rounded-full relative transition-all cursor-pointer
-                  ${projectorMode ? 'bg-primary' : 'bg-border'}
-                `}
-              >
-                <div 
-                  className={`
-                    absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all
-                    ${projectorMode ? 'left-7' : 'left-1'}
-                  `}
-                />
-              </div>
-            </div>
-          </section>
+        <Tabs defaultValue="settings" className="w-full">
+          <TabsList className="grid grid-cols-3 mx-6 mt-4">
+            <TabsTrigger value="settings" className="gap-2">
+              <Settings className="w-4 h-4" />
+              {t('settings')}
+            </TabsTrigger>
+            <TabsTrigger value="reports" className="gap-2">
+              <BarChart3 className="w-4 h-4" />
+              {t('reports')}
+            </TabsTrigger>
+            <TabsTrigger value="certificates" className="gap-2">
+              <Award className="w-4 h-4" />
+              {t('certificates')}
+            </TabsTrigger>
+          </TabsList>
 
-          {/* Game Mode */}
-          <section className="space-y-4">
-            <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
-              <Trophy className="w-5 h-5 text-primary" />
-              {t('gameMode')}
-            </h3>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Competition */}
-              <button
-                onClick={() => setGameMode('competition')}
-                className={`
-                  p-4 rounded-2xl text-start transition-all
-                  ${gameMode === 'competition' 
-                    ? 'bg-primary/20 ring-2 ring-primary' 
-                    : 'bg-muted hover:bg-muted/80'
-                  }
-                `}
-              >
-                <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center mb-3">
-                  <Trophy className="w-6 h-6 text-orange-500" />
-                </div>
-                <p className="font-semibold">{t('competition')}</p>
-                <p className="text-sm text-muted-foreground">{t('competitionDesc')}</p>
-              </button>
-
-              {/* Cooperation */}
-              <button
-                onClick={() => setGameMode('cooperation')}
-                className={`
-                  p-4 rounded-2xl text-start transition-all
-                  ${gameMode === 'cooperation' 
-                    ? 'bg-primary/20 ring-2 ring-primary' 
-                    : 'bg-muted hover:bg-muted/80'
-                  }
-                `}
-              >
-                <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center mb-3">
-                  <Handshake className="w-6 h-6 text-green-500" />
-                </div>
-                <p className="font-semibold">{t('cooperation')}</p>
-                <p className="text-sm text-muted-foreground">{t('cooperationDesc')}</p>
-              </button>
-
-              {/* Practice */}
-              <button
-                onClick={() => setGameMode('practice')}
-                className={`
-                  p-4 rounded-2xl text-start transition-all
-                  ${gameMode === 'practice' 
-                    ? 'bg-primary/20 ring-2 ring-primary' 
-                    : 'bg-muted hover:bg-muted/80'
-                  }
-                `}
-              >
-                <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center mb-3">
-                  <GraduationCap className="w-6 h-6 text-blue-500" />
-                </div>
-                <p className="font-semibold">{t('practice')}</p>
-                <p className="text-sm text-muted-foreground">{t('practiceDesc')}</p>
-              </button>
-            </div>
-          </section>
-
-          {/* Questions per Round */}
-          <section className="space-y-4">
-            <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
-              <Settings className="w-5 h-5 text-primary" />
-              {t('gameSettings')}
-            </h3>
-            
-            <div className="p-4 bg-muted rounded-2xl space-y-4">
-              <div className="flex items-center justify-between">
-                <p className="font-medium">{t('questionsPerRound')}</p>
-                <span className="text-2xl font-bold text-primary">{questionsPerRound}</span>
-              </div>
-              <div className="flex gap-2">
-                {[5, 10, 15, 20].map((num) => (
-                  <button
-                    key={num}
-                    onClick={() => setQuestionsPerRound(num)}
-                    className={`
-                      flex-1 py-3 rounded-xl font-bold transition-all
-                      ${questionsPerRound === num 
-                        ? 'bg-primary text-primary-foreground' 
-                        : 'bg-card hover:bg-card/80'
-                      }
-                    `}
-                  >
-                    {num}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Team Settings (only in competition mode) */}
-          {gameMode === 'competition' && (
+          <TabsContent value="settings" className={`p-6 space-y-8 ${projectorMode ? 'text-lg' : ''}`}>
+            {/* Display Settings */}
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
-                  <Users className="w-5 h-5 text-primary" />
-                  {t('teamSettings')}
-                </h3>
-                <Button
-                  onClick={resetTeamScores}
-                  variant="outline"
-                  size="sm"
-                  className="gap-2 rounded-xl"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  {t('resetScores')}
-                </Button>
-              </div>
+              <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
+                <Monitor className="w-5 h-5 text-primary" />
+                {t('displaySettings')}
+              </h3>
               
-              <div className="space-y-3">
-                {teams.map((team, index) => (
-                  <div 
-                    key={team.id}
-                    className="flex items-center gap-3 p-3 bg-muted rounded-xl"
-                  >
-                    <div 
-                      className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
-                      style={{ background: team.color }}
-                    >
-                      {index + 1}
-                    </div>
-                    <input
-                      type="text"
-                      value={team.name}
-                      onChange={(e) => updateTeamNameInContext(team.id, e.target.value)}
-                      className="flex-1 px-3 py-2 bg-card rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                    <div className="flex items-center gap-2 px-3 py-2 bg-card rounded-lg">
-                      <Trophy className="w-4 h-4 text-primary" />
-                      <span className="font-bold">{team.score}</span>
-                    </div>
-                    {teams.length > 2 && (
-                      <Button
-                        onClick={() => removeTeamFromContext(team.id)}
-                        variant="ghost"
-                        size="icon"
-                        className="text-destructive hover:bg-destructive/10 rounded-lg"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {teams.length < 6 && (
-                <Button
-                  onClick={handleAddTeam}
-                  variant="outline"
-                  className="w-full gap-2 rounded-xl"
-                >
-                  <Plus className="w-4 h-4" />
-                  {t('addTeam')}
-                </Button>
-              )}
-            </section>
-          )}
-
-          {/* Sound Settings */}
-          <section className="space-y-4">
-            <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
-              {soundEnabled ? <Volume2 className="w-5 h-5 text-primary" /> : <VolumeX className="w-5 h-5 text-muted-foreground" />}
-              {t('soundSettings')}
-            </h3>
-            
-            <div 
-              className={`
-                flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all
-                ${soundEnabled ? 'bg-primary/20 ring-2 ring-primary' : 'bg-muted hover:bg-muted/80'}
-              `}
-              onClick={toggleSound}
-            >
-              <div className="flex items-center gap-4">
-                <div 
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center ${soundEnabled ? 'bg-primary text-white' : 'bg-card'}`}
-                >
-                  {soundEnabled ? <Volume2 className="w-6 h-6" /> : <VolumeX className="w-6 h-6" />}
-                </div>
-                <div>
-                  <p className="font-semibold">{t('soundEffects')}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {soundEnabled ? t('on') : t('off')}
-                  </p>
-                </div>
-              </div>
               <div 
                 className={`
-                  w-14 h-8 rounded-full relative transition-all
-                  ${soundEnabled ? 'bg-primary' : 'bg-border'}
+                  flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all
+                  ${projectorMode ? 'bg-primary/20 ring-2 ring-primary' : 'bg-muted hover:bg-muted/80'}
                 `}
+                onClick={toggleProjectorMode}
               >
+                <div className="flex items-center gap-4">
+                  <div 
+                    className={`w-12 h-12 rounded-xl flex items-center justify-center ${projectorMode ? 'bg-primary text-white' : 'bg-card'}`}
+                  >
+                    <Monitor className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="font-semibold">{t('projectorMode')}</p>
+                    <p className="text-sm text-muted-foreground">{t('projectorModeDesc')}</p>
+                  </div>
+                </div>
                 <div 
                   className={`
-                    absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all
-                    ${soundEnabled ? 'left-7' : 'left-1'}
+                    w-14 h-8 rounded-full relative transition-all cursor-pointer
+                    ${projectorMode ? 'bg-primary' : 'bg-border'}
                   `}
-                />
+                >
+                  <div 
+                    className={`
+                      absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all
+                      ${projectorMode ? 'left-7' : 'left-1'}
+                    `}
+                  />
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-        </div>
+            {/* Game Mode */}
+            <section className="space-y-4">
+              <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
+                <Trophy className="w-5 h-5 text-primary" />
+                {t('gameMode')}
+              </h3>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* Competition */}
+                <button
+                  onClick={() => setGameMode('competition')}
+                  className={`
+                    p-4 rounded-2xl text-start transition-all
+                    ${gameMode === 'competition' 
+                      ? 'bg-primary/20 ring-2 ring-primary' 
+                      : 'bg-muted hover:bg-muted/80'
+                    }
+                  `}
+                >
+                  <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center mb-3">
+                    <Trophy className="w-6 h-6 text-orange-500" />
+                  </div>
+                  <p className="font-semibold">{t('competition')}</p>
+                  <p className="text-sm text-muted-foreground">{t('competitionDesc')}</p>
+                </button>
+
+                {/* Cooperation */}
+                <button
+                  onClick={() => setGameMode('cooperation')}
+                  className={`
+                    p-4 rounded-2xl text-start transition-all
+                    ${gameMode === 'cooperation' 
+                      ? 'bg-primary/20 ring-2 ring-primary' 
+                      : 'bg-muted hover:bg-muted/80'
+                    }
+                  `}
+                >
+                  <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center mb-3">
+                    <Handshake className="w-6 h-6 text-green-500" />
+                  </div>
+                  <p className="font-semibold">{t('cooperation')}</p>
+                  <p className="text-sm text-muted-foreground">{t('cooperationDesc')}</p>
+                </button>
+
+                {/* Practice */}
+                <button
+                  onClick={() => setGameMode('practice')}
+                  className={`
+                    p-4 rounded-2xl text-start transition-all
+                    ${gameMode === 'practice' 
+                      ? 'bg-primary/20 ring-2 ring-primary' 
+                      : 'bg-muted hover:bg-muted/80'
+                    }
+                  `}
+                >
+                  <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center mb-3">
+                    <GraduationCap className="w-6 h-6 text-blue-500" />
+                  </div>
+                  <p className="font-semibold">{t('practice')}</p>
+                  <p className="text-sm text-muted-foreground">{t('practiceDesc')}</p>
+                </button>
+              </div>
+            </section>
+
+            {/* Questions per Round */}
+            <section className="space-y-4">
+              <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
+                <Settings className="w-5 h-5 text-primary" />
+                {t('gameSettings')}
+              </h3>
+              
+              <div className="p-4 bg-muted rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <p className="font-medium">{t('questionsPerRound')}</p>
+                  <span className="text-2xl font-bold text-primary">{questionsPerRound}</span>
+                </div>
+                <div className="flex gap-2">
+                  {[5, 10, 15, 20].map((num) => (
+                    <button
+                      key={num}
+                      onClick={() => setQuestionsPerRound(num)}
+                      className={`
+                        flex-1 py-3 rounded-xl font-bold transition-all
+                        ${questionsPerRound === num 
+                          ? 'bg-primary text-primary-foreground' 
+                          : 'bg-card hover:bg-card/80'
+                        }
+                      `}
+                    >
+                      {num}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* Team Settings (only in competition mode) */}
+            {gameMode === 'competition' && (
+              <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
+                    <Users className="w-5 h-5 text-primary" />
+                    {t('teamSettings')}
+                  </h3>
+                  <Button
+                    onClick={resetTeamScores}
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 rounded-xl"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    {t('resetScores')}
+                  </Button>
+                </div>
+                
+                <div className="space-y-3">
+                  {teams.map((team, index) => (
+                    <div 
+                      key={team.id}
+                      className="flex items-center gap-3 p-3 bg-muted rounded-xl"
+                    >
+                      <div 
+                        className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
+                        style={{ background: team.color }}
+                      >
+                        {index + 1}
+                      </div>
+                      <input
+                        type="text"
+                        value={team.name}
+                        onChange={(e) => updateTeamNameInContext(team.id, e.target.value)}
+                        className="flex-1 px-3 py-2 bg-card rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
+                      />
+                      <div className="flex items-center gap-2 px-3 py-2 bg-card rounded-lg">
+                        <Trophy className="w-4 h-4 text-primary" />
+                        <span className="font-bold">{team.score}</span>
+                      </div>
+                      {teams.length > 2 && (
+                        <Button
+                          onClick={() => removeTeamFromContext(team.id)}
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive hover:bg-destructive/10 rounded-lg"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {teams.length < 6 && (
+                  <Button
+                    onClick={handleAddTeam}
+                    variant="outline"
+                    className="w-full gap-2 rounded-xl"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {t('addTeam')}
+                  </Button>
+                )}
+              </section>
+            )}
+
+            {/* Sound Settings */}
+            <section className="space-y-4">
+              <h3 className="flex items-center gap-2 text-xl font-bold text-foreground">
+                {soundEnabled ? <Volume2 className="w-5 h-5 text-primary" /> : <VolumeX className="w-5 h-5 text-muted-foreground" />}
+                {t('soundSettings')}
+              </h3>
+              
+              <div 
+                className={`
+                  flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all
+                  ${soundEnabled ? 'bg-primary/20 ring-2 ring-primary' : 'bg-muted hover:bg-muted/80'}
+                `}
+                onClick={toggleSound}
+              >
+                <div className="flex items-center gap-4">
+                  <div 
+                    className={`w-12 h-12 rounded-xl flex items-center justify-center ${soundEnabled ? 'bg-primary text-white' : 'bg-card'}`}
+                  >
+                    {soundEnabled ? <Volume2 className="w-6 h-6" /> : <VolumeX className="w-6 h-6" />}
+                  </div>
+                  <div>
+                    <p className="font-semibold">{t('soundEffects')}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {soundEnabled ? t('on') : t('off')}
+                    </p>
+                  </div>
+                </div>
+                <div 
+                  className={`
+                    w-14 h-8 rounded-full relative transition-all
+                    ${soundEnabled ? 'bg-primary' : 'bg-border'}
+                  `}
+                >
+                  <div 
+                    className={`
+                      absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all
+                      ${soundEnabled ? 'left-7' : 'left-1'}
+                    `}
+                  />
+                </div>
+              </div>
+            </section>
+          </TabsContent>
+
+          <TabsContent value="reports" className="p-6">
+            <TeacherReports />
+          </TabsContent>
+
+          <TabsContent value="certificates" className="p-6">
+            <PrintableCertificate />
+          </TabsContent>
+        </Tabs>
 
         {/* Footer */}
         <div className="sticky bottom-0 p-6 border-t border-border bg-card">

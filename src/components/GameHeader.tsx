@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { ScoreDisplay } from './ScoreDisplay';
 import { LanguageSelector } from './LanguageSelector';
 import { TeacherPanel } from './TeacherPanel';
+import { ThemeToggle } from './ThemeToggle';
 import { Home, Settings, Volume2, VolumeX, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -44,6 +45,9 @@ export function GameHeader({ onHomeClick, showSettings = true, onAchievementsCli
 
           {/* Right: Settings, Language and sound */}
           <div className="flex items-center gap-3">
+            {/* Theme Toggle */}
+            <ThemeToggle />
+
             {/* Achievements Button */}
             {onAchievementsClick && (
               <Button
