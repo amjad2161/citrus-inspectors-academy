@@ -2,95 +2,120 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Hebrew:wght@400;500;600;700&display=swap');
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Citrus Color Palette */
+    --background: 45 100% 98%;
+    --foreground: 25 80% 15%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 45 100% 99%;
+    --card-foreground: 25 80% 15%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 45 100% 99%;
+    --popover-foreground: 25 80% 15%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Orange - Primary citrus color */
+    --primary: 28 100% 55%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Lemon Yellow - Secondary */
+    --secondary: 48 100% 60%;
+    --secondary-foreground: 25 80% 15%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Lime Green - Accent */
+    --accent: 85 70% 45%;
+    --accent-foreground: 0 0% 100%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Grapefruit Pink */
+    --grapefruit: 350 80% 65%;
+    --grapefruit-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Muted/Neutral */
+    --muted: 45 30% 92%;
+    --muted-foreground: 25 30% 40%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --radius: 0.5rem;
+    --border: 45 50% 85%;
+    --input: 45 50% 85%;
+    --ring: 28 100% 55%;
 
-    --sidebar-background: 0 0% 98%;
+    --radius: 1rem;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    /* Game-specific colors */
+    --correct: 140 70% 45%;
+    --correct-foreground: 0 0% 100%;
+    --incorrect: 0 70% 55%;
+    --incorrect-foreground: 0 0% 100%;
+    --bonus: 280 80% 60%;
+    --bonus-foreground: 0 0% 100%;
 
-    --sidebar-primary: 240 5.9% 10%;
+    /* Gradients */
+    --gradient-citrus: linear-gradient(135deg, hsl(28 100% 55%) 0%, hsl(48 100% 60%) 100%);
+    --gradient-lime: linear-gradient(135deg, hsl(85 70% 45%) 0%, hsl(120 60% 50%) 100%);
+    --gradient-grapefruit: linear-gradient(135deg, hsl(350 80% 65%) 0%, hsl(28 100% 55%) 100%);
+    --gradient-sky: linear-gradient(180deg, hsl(200 80% 85%) 0%, hsl(45 100% 98%) 100%);
 
-    --sidebar-primary-foreground: 0 0% 98%;
+    /* Shadows */
+    --shadow-soft: 0 4px 20px -4px hsl(28 100% 55% / 0.25);
+    --shadow-card: 0 8px 30px -8px hsl(25 80% 15% / 0.15);
+    --shadow-button: 0 4px 14px -2px hsl(28 100% 55% / 0.4);
+    --shadow-glow: 0 0 30px hsl(48 100% 60% / 0.5);
 
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Sidebar */
+    --sidebar-background: 45 60% 95%;
+    --sidebar-foreground: 25 80% 15%;
+    --sidebar-primary: 28 100% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 85 70% 45%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 45 50% 85%;
+    --sidebar-ring: 28 100% 55%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 25 40% 8%;
+    --foreground: 45 100% 95%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 25 40% 12%;
+    --card-foreground: 45 100% 95%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 25 40% 12%;
+    --popover-foreground: 45 100% 95%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 28 100% 60%;
+    --primary-foreground: 25 80% 10%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 48 100% 55%;
+    --secondary-foreground: 25 80% 10%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 85 70% 50%;
+    --accent-foreground: 25 80% 10%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --grapefruit: 350 80% 60%;
+    --grapefruit-foreground: 0 0% 100%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --muted: 25 30% 20%;
+    --muted-foreground: 45 30% 70%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 25 30% 25%;
+    --input: 25 30% 25%;
+    --ring: 28 100% 60%;
+
+    --sidebar-background: 25 40% 10%;
+    --sidebar-foreground: 45 100% 95%;
+    --sidebar-primary: 28 100% 60%;
+    --sidebar-primary-foreground: 25 80% 10%;
+    --sidebar-accent: 85 70% 50%;
+    --sidebar-accent-foreground: 25 80% 10%;
+    --sidebar-border: 25 30% 25%;
+    --sidebar-ring: 28 100% 60%;
   }
 }
 
@@ -101,5 +126,297 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    font-family: 'Fredoka', sans-serif;
+  }
+
+  /* RTL Support */
+  [dir="rtl"] {
+    font-family: 'Noto Sans Hebrew', 'Noto Sans Arabic', 'Fredoka', sans-serif;
+  }
+
+  [lang="he"] {
+    font-family: 'Noto Sans Hebrew', 'Fredoka', sans-serif;
+  }
+
+  [lang="ar"] {
+    font-family: 'Noto Sans Arabic', 'Fredoka', sans-serif;
+  }
+}
+
+@layer components {
+  /* Citrus Button Styles */
+  .btn-citrus {
+    @apply relative overflow-hidden rounded-2xl font-semibold text-lg px-8 py-4 transition-all duration-300;
+    background: var(--gradient-citrus);
+    color: hsl(var(--primary-foreground));
+    box-shadow: var(--shadow-button);
+  }
+
+  .btn-citrus:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .btn-citrus:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-lime {
+    @apply relative overflow-hidden rounded-2xl font-semibold text-lg px-8 py-4 transition-all duration-300;
+    background: var(--gradient-lime);
+    color: hsl(var(--accent-foreground));
+    box-shadow: 0 4px 14px -2px hsl(85 70% 45% / 0.4);
+  }
+
+  .btn-lime:hover {
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .btn-grapefruit {
+    @apply relative overflow-hidden rounded-2xl font-semibold text-lg px-8 py-4 transition-all duration-300;
+    background: var(--gradient-grapefruit);
+    color: hsl(var(--grapefruit-foreground));
+    box-shadow: 0 4px 14px -2px hsl(350 80% 65% / 0.4);
+  }
+
+  /* Game Card Styles */
+  .game-card {
+    @apply relative rounded-3xl p-6 transition-all duration-300 cursor-pointer;
+    background: hsl(var(--card));
+    box-shadow: var(--shadow-card);
+  }
+
+  .game-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .game-card::before {
+    content: '';
+    @apply absolute inset-0 rounded-3xl opacity-0 transition-opacity duration-300;
+    background: var(--gradient-citrus);
+  }
+
+  .game-card:hover::before {
+    opacity: 0.05;
+  }
+
+  /* Fruit Card (for games) */
+  .fruit-card {
+    @apply relative rounded-2xl p-4 transition-all duration-300 cursor-pointer;
+    background: hsl(var(--card));
+    box-shadow: var(--shadow-soft);
+    transform-style: preserve-3d;
+    perspective: 1000px;
+  }
+
+  .fruit-card:hover {
+    transform: translateY(-4px) rotateX(5deg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .fruit-card.correct {
+    @apply ring-4;
+    ring-color: hsl(var(--correct));
+    animation: correctPulse 0.5s ease-out;
+  }
+
+  .fruit-card.incorrect {
+    animation: shake 0.5s ease-out;
+  }
+
+  /* Answer Option */
+  .answer-option {
+    @apply relative rounded-xl p-4 font-medium transition-all duration-200 cursor-pointer border-2 border-transparent;
+    background: hsl(var(--muted));
+  }
+
+  .answer-option:hover {
+    @apply border-primary;
+    transform: scale(1.02);
+  }
+
+  .answer-option.selected {
+    @apply border-primary bg-primary/10;
+  }
+
+  .answer-option.correct {
+    background: hsl(var(--correct));
+    color: hsl(var(--correct-foreground));
+    animation: correctPulse 0.5s ease-out;
+  }
+
+  .answer-option.incorrect {
+    background: hsl(var(--incorrect));
+    color: hsl(var(--incorrect-foreground));
+    animation: shake 0.5s ease-out;
+  }
+
+  /* Letter Box */
+  .letter-box {
+    @apply inline-flex items-center justify-center w-14 h-14 rounded-xl font-bold text-2xl transition-all duration-200 cursor-pointer select-none;
+    background: hsl(var(--card));
+    box-shadow: var(--shadow-soft);
+  }
+
+  .letter-box:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: var(--shadow-card);
+  }
+
+  .letter-box.placed {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .letter-box.slot {
+    @apply border-2 border-dashed border-muted-foreground/30;
+    background: hsl(var(--muted) / 0.5);
+  }
+
+  .letter-box.slot.filled {
+    @apply border-solid border-primary bg-primary/20;
+  }
+
+  /* Progress Bar */
+  .progress-citrus {
+    @apply h-4 rounded-full overflow-hidden;
+    background: hsl(var(--muted));
+  }
+
+  .progress-citrus-fill {
+    @apply h-full rounded-full transition-all duration-500 ease-out;
+    background: var(--gradient-citrus);
+  }
+
+  /* Score Display */
+  .score-display {
+    @apply inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-xl;
+    background: var(--gradient-citrus);
+    color: hsl(var(--primary-foreground));
+    box-shadow: var(--shadow-soft);
+  }
+
+  /* Language Switcher */
+  .lang-btn {
+    @apply px-4 py-2 rounded-xl font-medium transition-all duration-200;
+    background: hsl(var(--muted));
+  }
+
+  .lang-btn:hover {
+    background: hsl(var(--muted-foreground) / 0.1);
+  }
+
+  .lang-btn.active {
+    background: var(--gradient-citrus);
+    color: hsl(var(--primary-foreground));
+  }
+
+  /* Citrus Background Pattern */
+  .citrus-pattern {
+    background-image: 
+      radial-gradient(circle at 20% 80%, hsl(28 100% 55% / 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, hsl(48 100% 60% / 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, hsl(85 70% 45% / 0.05) 0%, transparent 70%);
+  }
+
+  /* Floating citrus decorations */
+  .citrus-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .citrus-float-delayed {
+    animation: float 6s ease-in-out infinite 2s;
+  }
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes correctPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bounce-in {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes slide-up {
+  0% { transform: translateY(30px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px hsl(48 100% 60% / 0.3); }
+  50% { box-shadow: 0 0 40px hsl(48 100% 60% / 0.6); }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@layer utilities {
+  .animate-bounce-in {
+    animation: bounce-in 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.4s ease-out;
+  }
+
+  .animate-glow-pulse {
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+
+  .animate-confetti {
+    animation: confetti-fall 3s linear forwards;
+  }
+
+  .animate-spin-slow {
+    animation: spin-slow 20s linear infinite;
+  }
+
+  /* Text shadows for better readability */
+  .text-shadow {
+    text-shadow: 0 2px 4px hsl(25 80% 15% / 0.2);
+  }
+
+  .text-shadow-lg {
+    text-shadow: 0 4px 8px hsl(25 80% 15% / 0.3);
+  }
+
+  /* 3D Transform utilities */
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
   }
 }
