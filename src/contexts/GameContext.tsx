@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import { Language } from './LanguageContext';
+import { achievements, Achievement } from '@/data/achievements';
 
 export type GameMode = 'competition' | 'cooperation' | 'practice';
 export type GameType = 'visualId' | 'matching' | 'letterBox' | 'sorting' | 'memory' | 'bossMode';
@@ -108,6 +109,14 @@ interface GameState {
   streak: number;
   soundEnabled: boolean;
   projectorMode: boolean;
+  // Achievement tracking
+  totalScore: number;
+  maxStreak: number;
+  perfectGames: number;
+  gamesPlayed: number;
+  bossesDefeated: number;
+  unlockedAchievements: string[];
+  newAchievement: Achievement | null;
 }
 
 interface GameContextType extends GameState {
@@ -124,9 +133,34 @@ interface GameContextType extends GameState {
   getRandomFruits: (count: number, exclude?: string) => Fruit[];
   getRandomFruit: () => Fruit;
   shuffleArray: <T>(array: T[]) => T[];
+  completeGame: (isPerfect: boolean) => void;
+  defeatBoss: () => void;
+  clearNewAchievement: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
+
+// Load persisted stats from localStorage
+const loadPersistedStats = () => {
+  try {
+    const saved = localStorage.getItem('citrus-achievements');
+    if (saved) {
+      return JSON.parse(saved);
+    }
+  } catch (e) {
+    console.error('Failed to load achievements:', e);
+  }
+  return {
+    totalScore: 0,
+    maxStreak: 0,
+    perfectGames: 0,
+    gamesPlayed: 0,
+    bossesDefeated: 0,
+    unlockedAchievements: [],
+  };
+};
+
+const persistedStats = loadPersistedStats();
 
 const initialState: GameState = {
   currentGame: null,
@@ -140,10 +174,62 @@ const initialState: GameState = {
   streak: 0,
   soundEnabled: true,
   projectorMode: false,
+  // Persisted stats
+  totalScore: persistedStats.totalScore,
+  maxStreak: persistedStats.maxStreak,
+  perfectGames: persistedStats.perfectGames,
+  gamesPlayed: persistedStats.gamesPlayed,
+  bossesDefeated: persistedStats.bossesDefeated,
+  unlockedAchievements: persistedStats.unlockedAchievements,
+  newAchievement: null,
 };
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GameState>(initialState);
+
+  // Persist achievement data
+  useEffect(() => {
+    const dataToSave = {
+      totalScore: state.totalScore,
+      maxStreak: state.maxStreak,
+      perfectGames: state.perfectGames,
+      gamesPlayed: state.gamesPlayed,
+      bossesDefeated: state.bossesDefeated,
+      unlockedAchievements: state.unlockedAchievements,
+    };
+    localStorage.setItem('citrus-achievements', JSON.stringify(dataToSave));
+  }, [state.totalScore, state.maxStreak, state.perfectGames, state.gamesPlayed, state.bossesDefeated, state.unlockedAchievements]);
+
+  // Check for new achievements
+  const checkAchievements = useCallback((newState: GameState): Achievement | null => {
+    for (const achievement of achievements) {
+      if (newState.unlockedAchievements.includes(achievement.id)) continue;
+
+      let unlocked = false;
+      switch (achievement.requirement.type) {
+        case 'score':
+          unlocked = newState.totalScore >= achievement.requirement.value;
+          break;
+        case 'streak':
+          unlocked = newState.maxStreak >= achievement.requirement.value;
+          break;
+        case 'perfect':
+          unlocked = newState.perfectGames >= achievement.requirement.value;
+          break;
+        case 'games':
+          unlocked = newState.gamesPlayed >= achievement.requirement.value;
+          break;
+        case 'boss':
+          unlocked = newState.bossesDefeated >= achievement.requirement.value;
+          break;
+      }
+
+      if (unlocked) {
+        return achievement;
+      }
+    }
+    return null;
+  }, []);
 
   const setCurrentGame = useCallback((game: GameType | null) => {
     setState(prev => ({ ...prev, currentGame: game, currentQuestion: 1, correctAnswers: 0, streak: 0 }));
@@ -156,13 +242,46 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const addScore = useCallback((points: number) => {
     setState(prev => {
       const streakBonus = prev.streak >= 3 ? Math.floor(prev.streak / 3) * 5 : 0;
-      return { ...prev, score: prev.score + points + streakBonus };
+      const newScore = prev.score + points + streakBonus;
+      const newTotalScore = prev.totalScore + points + streakBonus;
+      
+      const newState = { 
+        ...prev, 
+        score: newScore,
+        totalScore: newTotalScore,
+      };
+      
+      const newAchievement = checkAchievements(newState);
+      if (newAchievement) {
+        newState.unlockedAchievements = [...prev.unlockedAchievements, newAchievement.id];
+        newState.newAchievement = newAchievement;
+      }
+      
+      return newState;
     });
-  }, []);
+  }, [checkAchievements]);
 
   const incrementStreak = useCallback(() => {
-    setState(prev => ({ ...prev, streak: prev.streak + 1, correctAnswers: prev.correctAnswers + 1 }));
-  }, []);
+    setState(prev => {
+      const newStreak = prev.streak + 1;
+      const newMaxStreak = Math.max(prev.maxStreak, newStreak);
+      
+      const newState = { 
+        ...prev, 
+        streak: newStreak, 
+        correctAnswers: prev.correctAnswers + 1,
+        maxStreak: newMaxStreak,
+      };
+      
+      const newAchievement = checkAchievements(newState);
+      if (newAchievement) {
+        newState.unlockedAchievements = [...prev.unlockedAchievements, newAchievement.id];
+        newState.newAchievement = newAchievement;
+      }
+      
+      return newState;
+    });
+  }, [checkAchievements]);
 
   const resetStreak = useCallback(() => {
     setState(prev => ({ ...prev, streak: 0 }));
@@ -192,6 +311,45 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const toggleProjectorMode = useCallback(() => {
     setState(prev => ({ ...prev, projectorMode: !prev.projectorMode }));
+  }, []);
+
+  const completeGame = useCallback((isPerfect: boolean) => {
+    setState(prev => {
+      const newState = {
+        ...prev,
+        gamesPlayed: prev.gamesPlayed + 1,
+        perfectGames: isPerfect ? prev.perfectGames + 1 : prev.perfectGames,
+      };
+      
+      const newAchievement = checkAchievements(newState);
+      if (newAchievement) {
+        newState.unlockedAchievements = [...prev.unlockedAchievements, newAchievement.id];
+        newState.newAchievement = newAchievement;
+      }
+      
+      return newState;
+    });
+  }, [checkAchievements]);
+
+  const defeatBoss = useCallback(() => {
+    setState(prev => {
+      const newState = {
+        ...prev,
+        bossesDefeated: prev.bossesDefeated + 1,
+      };
+      
+      const newAchievement = checkAchievements(newState);
+      if (newAchievement) {
+        newState.unlockedAchievements = [...prev.unlockedAchievements, newAchievement.id];
+        newState.newAchievement = newAchievement;
+      }
+      
+      return newState;
+    });
+  }, [checkAchievements]);
+
+  const clearNewAchievement = useCallback(() => {
+    setState(prev => ({ ...prev, newAchievement: null }));
   }, []);
 
   const shuffleArray = useCallback(<T,>(array: T[]): T[] => {
@@ -230,6 +388,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
         getRandomFruits,
         getRandomFruit,
         shuffleArray,
+        completeGame,
+        defeatBoss,
+        clearNewAchievement,
       }}
     >
       {children}
