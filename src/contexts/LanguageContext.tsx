@@ -104,6 +104,16 @@ export const translations: Translations = {
     ar: 'الصف ضد الحمضيات!',
     en: 'Class vs. the Boss!',
   },
+  trivia: {
+    he: 'חידון הדרים',
+    ar: 'مسابقة الحمضيات',
+    en: 'Citrus Trivia',
+  },
+  triviaDesc: {
+    he: 'שאלות על ויטמינים ותזונה',
+    ar: 'أسئلة عن الفيتامينات والتغذية',
+    en: 'Questions about vitamins & nutrition',
+  },
 
   // Fruits
   orange: {
