@@ -5,7 +5,7 @@ import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { SpeakButton } from '@/components/SpeakButton';
-import { playSound, initAudio } from '@/utils/sounds';
+import { playSound, playCategorySound, initAudio } from '@/utils/sounds';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lightbulb, Heart, Zap, Apple, History, Leaf, ChefHat } from 'lucide-react';
 
@@ -411,6 +411,11 @@ export function TriviaGame() {
     const trivia = questions[questionIndex];
     setCurrentTrivia(trivia);
     
+    // Play category-specific sound when new question appears
+    if (soundEnabled) {
+      playCategorySound(trivia.category);
+    }
+    
     // Shuffle options while tracking original indices
     const optionsWithIndices = trivia.options[language].map((text, index) => ({
       text,
@@ -419,7 +424,7 @@ export function TriviaGame() {
     setShuffledOptions(shuffleArray(optionsWithIndices));
     setSelectedOption(null);
     setIsAnswered(false);
-  }, [currentQuestion, questions, language, shuffleArray]);
+  }, [currentQuestion, questions, language, shuffleArray, soundEnabled]);
 
   const handleSelect = (originalIndex: number, displayIndex: number) => {
     if (isAnswered) return;
