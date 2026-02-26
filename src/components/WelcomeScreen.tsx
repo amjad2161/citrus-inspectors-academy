@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
 import { Sparkles, TreePine, Leaf } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
 import farmerGuide from '@/assets/farmer-guide.png';
 import orchardWorld from '@/assets/orchard-world.jpg';
 import charOrange from '@/assets/char-orange.png';
@@ -17,6 +17,33 @@ interface WelcomeScreenProps {
 export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
   const { t, language } = useLanguage();
   const [phase, setPhase] = useState<'intro' | 'farmer' | 'ready'>('intro');
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Parallax scroll tracking
+  const { scrollY } = useScroll({ container: containerRef });
+  const bgY = useTransform(scrollY, [0, 400], [0, 80]);
+  const farmerY = useTransform(scrollY, [0, 400], [0, -30]);
+  const charLeftY = useTransform(scrollY, [0, 400], [0, -50]);
+  const charRightY = useTransform(scrollY, [0, 400], [0, -40]);
+  const titleY = useTransform(scrollY, [0, 400], [0, 40]);
+  const particlesY = useTransform(scrollY, [0, 400], [0, -60]);
+  
+  // Smooth spring for parallax
+  const smoothBgY = useSpring(bgY, { stiffness: 80, damping: 20 });
+  const smoothFarmerY = useSpring(farmerY, { stiffness: 100, damping: 25 });
+  const smoothCharLeftY = useSpring(charLeftY, { stiffness: 90, damping: 22 });
+  const smoothCharRightY = useSpring(charRightY, { stiffness: 95, damping: 23 });
+  const smoothTitleY = useSpring(titleY, { stiffness: 70, damping: 20 });
+  const smoothParticlesY = useSpring(particlesY, { stiffness: 60, damping: 18 });
+
+  // Mouse-based parallax for non-scrollable scenarios
+  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) / rect.width - 0.5;
+    const cy = (e.clientY - rect.top) / rect.height - 0.5;
+    setMouseOffset({ x: cx * 20, y: cy * 15 });
+  }, []);
 
   useEffect(() => {
     const t1 = setTimeout(() => setPhase('farmer'), 2000);
@@ -25,10 +52,11 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
   }, []);
 
   return (
-    <div className="relative z-10 min-h-screen overflow-hidden">
-      {/* Full-screen orchard background */}
+    <div ref={containerRef} className="relative z-10 min-h-screen overflow-hidden" onMouseMove={handleMouseMove}>
+      {/* Full-screen orchard background with parallax */}
       <motion.div 
         className="absolute inset-0"
+        style={{ y: smoothBgY }}
         initial={{ scale: 1.15 }}
         animate={{ scale: 1 }}
         transition={{ duration: 4, ease: 'easeOut' }}
@@ -43,31 +71,33 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
         }} />
       </motion.div>
 
-      {/* Floating light particles */}
-      {Array.from({ length: 30 }).map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full"
-          style={{
-            width: 2 + Math.random() * 4,
-            height: 2 + Math.random() * 4,
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            background: `hsl(${40 + Math.random() * 30}, 100%, ${70 + Math.random() * 20}%)`,
-          }}
-          animate={{
-            opacity: [0, 0.8, 0],
-            y: [0, -40 - Math.random() * 40],
-            x: [0, (Math.random() - 0.5) * 20],
-          }}
-          transition={{
-            duration: 3 + Math.random() * 4,
-            repeat: Infinity,
-            delay: Math.random() * 6,
-            ease: 'easeInOut',
-          }}
-        />
-      ))}
+      {/* Floating light particles with parallax */}
+      <motion.div className="absolute inset-0 pointer-events-none" style={{ y: smoothParticlesY }}>
+        {Array.from({ length: 30 }).map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              width: 2 + Math.random() * 4,
+              height: 2 + Math.random() * 4,
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              background: `hsl(${40 + Math.random() * 30}, 100%, ${70 + Math.random() * 20}%)`,
+            }}
+            animate={{
+              opacity: [0, 0.8, 0],
+              y: [0, -40 - Math.random() * 40],
+              x: [0, (Math.random() - 0.5) * 20],
+            }}
+            transition={{
+              duration: 3 + Math.random() * 4,
+              repeat: Infinity,
+              delay: Math.random() * 6,
+              ease: 'easeInOut',
+            }}
+          />
+        ))}
+      </motion.div>
 
       {/* Content layer */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen p-4 md:p-6">
@@ -75,9 +105,10 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
         {/* Title with cinematic reveal */}
         <motion.div
           className="text-center mb-6"
-          initial={{ y: -50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 1.2, delay: 0.3, type: 'spring', stiffness: 50 }}
+          style={{ y: smoothTitleY, x: mouseOffset.x * -0.3 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: 0.3 }}
         >
           <motion.div className="flex items-center justify-center gap-3 mb-2">
             <Leaf className="w-8 h-8 text-green-300" />
@@ -148,6 +179,8 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
                 left: `calc(50% + ${char.x}px)`,
                 bottom: 8,
                 transform: 'translateX(-50%)',
+                x: mouseOffset.x * (i < 2 ? -1.5 : 1.5) * (0.8 + i * 0.3),
+                y: mouseOffset.y * (0.5 + i * 0.2),
               }}
               initial={{ scale: 0, opacity: 0, y: 40 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -185,7 +218,7 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
           ))}
 
           {/* Farmer - center, larger, grounded */}
-          <motion.div className="relative z-10" style={{ marginBottom: 4 }}>
+          <motion.div className="relative z-10" style={{ marginBottom: 4, x: mouseOffset.x * -0.5, y: mouseOffset.y * -0.3 }}>
             {/* Farmer shadow on ground */}
             <div 
               className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-[50%]"
