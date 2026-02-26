@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useLanguage, Language } from '@/contexts/LanguageContext';
+import { produceItems } from '@/data/produceData';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
@@ -11,378 +12,63 @@ import { Lightbulb, Heart, Zap, Apple, History, Leaf, ChefHat } from 'lucide-rea
 
 interface TriviaQuestion {
   id: string;
-  question: {
-    he: string;
-    ar: string;
-    en: string;
-  };
-  options: {
-    he: string[];
-    ar: string[];
-    en: string[];
-  };
+  question: { he: string; ar: string; en: string };
+  options: { he: string[]; ar: string[]; en: string[] };
   correctIndex: number;
   category: 'vitamin' | 'nutrition' | 'health' | 'fun' | 'history' | 'growing' | 'recipes';
   icon: React.ReactNode;
+  funFact?: { he: string; ar: string; en: string };
 }
 
 const triviaQuestions: TriviaQuestion[] = [
-  {
-    id: 'vitC_orange',
-    question: {
-      he: 'כמה ויטמין C יש בתפוז אחד?',
-      ar: 'كم فيتامين سي في برتقالة واحدة؟',
-      en: 'How much Vitamin C is in one orange?',
-    },
-    options: {
-      he: ['30 מ"ג', '70 מ"ג', '100 מ"ג', '150 מ"ג'],
-      ar: ['30 ملغ', '70 ملغ', '100 ملغ', '150 ملغ'],
-      en: ['30 mg', '70 mg', '100 mg', '150 mg'],
-    },
-    correctIndex: 1,
-    category: 'vitamin',
-    icon: <Zap className="w-6 h-6" />,
-  },
-  {
-    id: 'vitC_daily',
-    question: {
-      he: 'כמה ויטמין C מומלץ לאכול ביום?',
-      ar: 'كم فيتامين سي يُنصح بتناوله يومياً؟',
-      en: 'How much Vitamin C is recommended daily?',
-    },
-    options: {
-      he: ['30-40 מ"ג', '60-90 מ"ג', '150-200 מ"ג', '300 מ"ג'],
-      ar: ['30-40 ملغ', '60-90 ملغ', '150-200 ملغ', '300 ملغ'],
-      en: ['30-40 mg', '60-90 mg', '150-200 mg', '300 mg'],
-    },
-    correctIndex: 1,
-    category: 'health',
-    icon: <Heart className="w-6 h-6" />,
-  },
-  {
-    id: 'citrus_origin',
-    question: {
-      he: 'מאיפה מגיעים פירות הדר במקור?',
-      ar: 'من أين تأتي الحمضيات أصلاً؟',
-      en: 'Where do citrus fruits originally come from?',
-    },
-    options: {
-      he: ['אירופה', 'דרום אמריקה', 'אסיה', 'אפריקה'],
-      ar: ['أوروبا', 'أمريكا الجنوبية', 'آسيا', 'أفريقيا'],
-      en: ['Europe', 'South America', 'Asia', 'Africa'],
-    },
-    correctIndex: 2,
-    category: 'fun',
-    icon: <Lightbulb className="w-6 h-6" />,
-  },
-  {
-    id: 'vitC_benefit',
-    question: {
-      he: 'מה ויטמין C עוזר לגוף?',
-      ar: 'ما الذي يساعد فيه فيتامين سي الجسم؟',
-      en: 'What does Vitamin C help the body with?',
-    },
-    options: {
-      he: ['לראות בחושך', 'לחזק את המערכת החיסונית', 'לשמוע טוב יותר', 'לרוץ מהר'],
-      ar: ['الرؤية في الظلام', 'تقوية جهاز المناعة', 'السمع بشكل أفضل', 'الجري بسرعة'],
-      en: ['See in the dark', 'Strengthen the immune system', 'Hear better', 'Run faster'],
-    },
-    correctIndex: 1,
-    category: 'health',
-    icon: <Heart className="w-6 h-6" />,
-  },
-  {
-    id: 'lemon_sour',
-    question: {
-      he: 'למה הלימון חמוץ?',
-      ar: 'لماذا الليمون حامض؟',
-      en: 'Why is lemon sour?',
-    },
-    options: {
-      he: ['כי יש בו סוכר', 'כי יש בו חומצת לימון', 'כי הוא צהוב', 'כי הוא קטן'],
-      ar: ['لأنه يحتوي على سكر', 'لأنه يحتوي على حمض الليمون', 'لأنه أصفر', 'لأنه صغير'],
-      en: ['Because it has sugar', 'Because it has citric acid', 'Because it\'s yellow', 'Because it\'s small'],
-    },
-    correctIndex: 1,
-    category: 'nutrition',
-    icon: <Apple className="w-6 h-6" />,
-  },
-  {
-    id: 'grapefruit_name',
-    question: {
-      he: 'למה קוראים לאשכולית "grapefruit" באנגלית?',
-      ar: 'لماذا يُسمى الجريب فروت بهذا الاسم بالإنجليزية؟',
-      en: 'Why is grapefruit called "grapefruit"?',
-    },
-    options: {
-      he: ['כי היא בטעם ענבים', 'כי היא גדלה באשכולות כמו ענבים', 'כי היא סגולה', 'כי היא עגולה'],
-      ar: ['لأن طعمها مثل العنب', 'لأنها تنمو في عناقيد مثل العنب', 'لأنها بنفسجية', 'لأنها مستديرة'],
-      en: ['Because it tastes like grapes', 'Because it grows in clusters like grapes', 'Because it\'s purple', 'Because it\'s round'],
-    },
-    correctIndex: 1,
-    category: 'fun',
-    icon: <Lightbulb className="w-6 h-6" />,
-  },
-  {
-    id: 'orange_color',
-    question: {
-      he: 'באיזה צבע יכול להיות תפוז בשל?',
-      ar: 'ما هو لون البرتقال الناضج؟',
-      en: 'What color can a ripe orange be?',
-    },
-    options: {
-      he: ['רק כתום', 'כתום או ירוק', 'רק צהוב', 'רק אדום'],
-      ar: ['برتقالي فقط', 'برتقالي أو أخضر', 'أصفر فقط', 'أحمر فقط'],
-      en: ['Only orange', 'Orange or green', 'Only yellow', 'Only red'],
-    },
-    correctIndex: 1,
-    category: 'fun',
-    icon: <Lightbulb className="w-6 h-6" />,
-  },
-  {
-    id: 'fiber_benefit',
-    question: {
-      he: 'מה יש בפירות הדר שעוזר לעיכול?',
-      ar: 'ما الذي في الحمضيات يساعد على الهضم؟',
-      en: 'What do citrus fruits have that helps digestion?',
-    },
-    options: {
-      he: ['שומן', 'סיבים תזונתיים', 'מלח', 'שמן'],
-      ar: ['دهون', 'ألياف غذائية', 'ملح', 'زيت'],
-      en: ['Fat', 'Dietary fiber', 'Salt', 'Oil'],
-    },
-    correctIndex: 1,
-    category: 'nutrition',
-    icon: <Apple className="w-6 h-6" />,
-  },
-  {
-    id: 'scurvy',
-    question: {
-      he: 'מפני איזו מחלה הגנו מלחים עם לימונים?',
-      ar: 'من أي مرض حمى البحارة أنفسهم بالليمون؟',
-      en: 'What disease did sailors prevent with lemons?',
-    },
-    options: {
-      he: ['שפעת', 'צפדינה', 'כאב ראש', 'עייפות'],
-      ar: ['الإنفلونزا', 'الإسقربوط', 'الصداع', 'التعب'],
-      en: ['Flu', 'Scurvy', 'Headache', 'Fatigue'],
-    },
-    correctIndex: 1,
-    category: 'health',
-    icon: <Heart className="w-6 h-6" />,
-  },
-  {
-    id: 'water_content',
-    question: {
-      he: 'כמה אחוז מים יש בתפוז?',
-      ar: 'كم نسبة الماء في البرتقال؟',
-      en: 'What percentage of an orange is water?',
-    },
-    options: {
-      he: ['50%', '65%', '87%', '95%'],
-      ar: ['50%', '65%', '87%', '95%'],
-      en: ['50%', '65%', '87%', '95%'],
-    },
-    correctIndex: 2,
-    category: 'nutrition',
-    icon: <Apple className="w-6 h-6" />,
-  },
-  // History questions
-  {
-    id: 'history_columbus',
-    question: {
-      he: 'מי הביא תפוזים לאמריקה לראשונה?',
-      ar: 'من أحضر البرتقال إلى أمريكا لأول مرة؟',
-      en: 'Who first brought oranges to America?',
-    },
-    options: {
-      he: ['קולומבוס', 'מגלן', 'קוק', 'דה גאמה'],
-      ar: ['كولومبوس', 'ماجلان', 'كوك', 'دا غاما'],
-      en: ['Columbus', 'Magellan', 'Cook', 'Da Gama'],
-    },
-    correctIndex: 0,
-    category: 'history',
-    icon: <History className="w-6 h-6" />,
-  },
-  {
-    id: 'history_israel',
-    question: {
-      he: 'מתי התחיל גידול הדרים בארץ ישראל?',
-      ar: 'متى بدأت زراعة الحمضيات في فلسطين؟',
-      en: 'When did citrus cultivation begin in Israel?',
-    },
-    options: {
-      he: ['המאה ה-15', 'המאה ה-19', 'המאה ה-20', 'המאה ה-10'],
-      ar: ['القرن 15', 'القرن 19', 'القرن 20', 'القرن 10'],
-      en: ['15th century', '19th century', '20th century', '10th century'],
-    },
-    correctIndex: 1,
-    category: 'history',
-    icon: <History className="w-6 h-6" />,
-  },
-  {
-    id: 'history_jaffa',
-    question: {
-      he: 'באיזו עיר בישראל היו מפורסמים התפוזים?',
-      ar: 'في أي مدينة في إسرائيل اشتهر البرتقال؟',
-      en: 'Which Israeli city was famous for oranges?',
-    },
-    options: {
-      he: ['תל אביב', 'חיפה', 'יפו', 'אילת'],
-      ar: ['تل أبيب', 'حيفا', 'يافا', 'إيلات'],
-      en: ['Tel Aviv', 'Haifa', 'Jaffa', 'Eilat'],
-    },
-    correctIndex: 2,
-    category: 'history',
-    icon: <History className="w-6 h-6" />,
-  },
-  // Growing questions
-  {
-    id: 'growing_season',
-    question: {
-      he: 'באיזו עונה קוטפים תפוזים בישראל?',
-      ar: 'في أي موسم يُقطف البرتقال في إسرائيل؟',
-      en: 'In which season are oranges harvested in Israel?',
-    },
-    options: {
-      he: ['קיץ', 'אביב', 'חורף', 'סתיו'],
-      ar: ['الصيف', 'الربيع', 'الشتاء', 'الخريف'],
-      en: ['Summer', 'Spring', 'Winter', 'Autumn'],
-    },
-    correctIndex: 2,
-    category: 'growing',
-    icon: <Leaf className="w-6 h-6" />,
-  },
-  {
-    id: 'growing_tree_age',
-    question: {
-      he: 'כמה שנים לוקח לעץ תפוז לתת פירות?',
-      ar: 'كم سنة تحتاج شجرة البرتقال لتثمر؟',
-      en: 'How many years until an orange tree bears fruit?',
-    },
-    options: {
-      he: ['שנה אחת', '3-4 שנים', '10 שנים', '15 שנים'],
-      ar: ['سنة واحدة', '3-4 سنوات', '10 سنوات', '15 سنة'],
-      en: ['One year', '3-4 years', '10 years', '15 years'],
-    },
-    correctIndex: 1,
-    category: 'growing',
-    icon: <Leaf className="w-6 h-6" />,
-  },
-  {
-    id: 'growing_climate',
-    question: {
-      he: 'איזה אקלים מתאים לגידול הדרים?',
-      ar: 'أي مناخ مناسب لزراعة الحمضيات؟',
-      en: 'What climate is suitable for growing citrus?',
-    },
-    options: {
-      he: ['קר מאוד', 'חם ויבש', 'ים תיכוני', 'קוטבי'],
-      ar: ['بارد جداً', 'حار وجاف', 'متوسطي', 'قطبي'],
-      en: ['Very cold', 'Hot and dry', 'Mediterranean', 'Polar'],
-    },
-    correctIndex: 2,
-    category: 'growing',
-    icon: <Leaf className="w-6 h-6" />,
-  },
-  {
-    id: 'growing_bees',
-    question: {
-      he: 'מי עוזר להאביק את פרחי ההדרים?',
-      ar: 'من يساعد في تلقيح أزهار الحمضيات؟',
-      en: 'Who helps pollinate citrus flowers?',
-    },
-    options: {
-      he: ['ציפורים', 'דבורים', 'פרפרים', 'רוח'],
-      ar: ['الطيور', 'النحل', 'الفراشات', 'الرياح'],
-      en: ['Birds', 'Bees', 'Butterflies', 'Wind'],
-    },
-    correctIndex: 1,
-    category: 'growing',
-    icon: <Leaf className="w-6 h-6" />,
-  },
-  // Recipe questions
-  {
-    id: 'recipe_lemonade',
-    question: {
-      he: 'מה המרכיב העיקרי בלימונדה?',
-      ar: 'ما المكون الرئيسي في عصير الليمون؟',
-      en: 'What is the main ingredient in lemonade?',
-    },
-    options: {
-      he: ['תפוזים', 'לימונים', 'תפוחים', 'ענבים'],
-      ar: ['البرتقال', 'الليمون', 'التفاح', 'العنب'],
-      en: ['Oranges', 'Lemons', 'Apples', 'Grapes'],
-    },
-    correctIndex: 1,
-    category: 'recipes',
-    icon: <ChefHat className="w-6 h-6" />,
-  },
-  {
-    id: 'recipe_marmalade',
-    question: {
-      he: 'מה זה מרמלדה?',
-      ar: 'ما هو المربى البرتقالي؟',
-      en: 'What is marmalade?',
-    },
-    options: {
-      he: ['מיץ תפוזים', 'ריבה מהדרים עם קליפות', 'עוגה', 'גלידה'],
-      ar: ['عصير برتقال', 'مربى حمضيات بالقشر', 'كعكة', 'آيس كريم'],
-      en: ['Orange juice', 'Citrus jam with peel', 'Cake', 'Ice cream'],
-    },
-    correctIndex: 1,
-    category: 'recipes',
-    icon: <ChefHat className="w-6 h-6" />,
-  },
-  {
-    id: 'recipe_zest',
-    question: {
-      he: 'מה זה "גרידת לימון" במתכונים?',
-      ar: 'ما هو "برش الليمون" في الوصفات؟',
-      en: 'What is "lemon zest" in recipes?',
-    },
-    options: {
-      he: ['מיץ לימון', 'גרידת הקליפה', 'זרעי לימון', 'לימון שלם'],
-      ar: ['عصير الليمون', 'برش القشرة', 'بذور الليمون', 'ليمون كامل'],
-      en: ['Lemon juice', 'Grated peel', 'Lemon seeds', 'Whole lemon'],
-    },
-    correctIndex: 1,
-    category: 'recipes',
-    icon: <ChefHat className="w-6 h-6" />,
-  },
+  // === CITRUS ===
+  { id: 'vitC_orange', question: { he: 'כמה ויטמין C יש בתפוז אחד?', ar: 'كم فيتامين سي في برتقالة واحدة؟', en: 'How much Vitamin C is in one orange?' }, options: { he: ['30 מ"ג', '70 מ"ג', '100 מ"ג', '150 מ"ג'], ar: ['30 ملغ', '70 ملغ', '100 ملغ', '150 ملغ'], en: ['30 mg', '70 mg', '100 mg', '150 mg'] }, correctIndex: 1, category: 'vitamin', icon: <Zap className="w-6 h-6" />, funFact: { he: 'תפוז אחד מכיל 100% מהמנה היומית של ויטמין C!', ar: 'برتقالة واحدة تحتوي على 100% من الحصة اليومية من فيتامين سي!', en: 'One orange has 100% of your daily vitamin C!' } },
+  { id: 'grapefruit_hybrid', question: { he: 'האשכולית היא הכלאה בין מה למה?', ar: 'الجريب فروت هو تهجين بين ماذا وماذا؟', en: 'Grapefruit is a hybrid of what?' }, options: { he: ['לימון ותפוז', 'תפוז ופומלה', 'ליים ופומלה', 'לימון וליים'], ar: ['ليمون وبرتقال', 'برتقال وبوملي', 'ليم وبوملي', 'ليمون وليم'], en: ['Lemon & orange', 'Orange & pomelo', 'Lime & pomelo', 'Lemon & lime'] }, correctIndex: 1, category: 'fun', icon: <Lightbulb className="w-6 h-6" />, funFact: { he: 'אשכולית היא הכלאה טבעית בין תפוז לפומלה!', ar: 'الجريب فروت هو تهجين طبيعي بين البرتقال والبوملي!', en: 'Grapefruit is a natural hybrid of orange and pomelo!' } },
+  { id: 'lemon_sailors', question: { he: 'מפני איזו מחלה הגנו מלחים עם לימונים?', ar: 'من أي مرض حمى البحارة أنفسهم بالليمون؟', en: 'What disease did sailors prevent with lemons?' }, options: { he: ['שפעת', 'צפדינה', 'כאב ראש', 'עייפות'], ar: ['الإنفلونزا', 'الإسقربوط', 'الصداع', 'التعب'], en: ['Flu', 'Scurvy', 'Headache', 'Fatigue'] }, correctIndex: 1, category: 'health', icon: <Heart className="w-6 h-6" />, funFact: { he: 'לימון שימש ימאים להגנה ממחלת הצפדינה!', ar: 'استخدم البحارة الليمون للحماية من الأسقربوط!', en: 'Sailors used lemons to prevent scurvy!' } },
+  { id: 'pomelo_biggest', question: { he: 'מה פרי ההדר הגדול ביותר בעולם?', ar: 'ما هي أكبر فاكهة حمضية في العالم؟', en: 'What is the largest citrus fruit?' }, options: { he: ['תפוז', 'אשכולית', 'פומלה', 'לימון'], ar: ['برتقال', 'جريب فروت', 'بوملي', 'ليمون'], en: ['Orange', 'Grapefruit', 'Pomelo', 'Lemon'] }, correctIndex: 2, category: 'fun', icon: <Lightbulb className="w-6 h-6" />, funFact: { he: 'פומלה היא פרי ההדר הגדול ביותר בעולם!', ar: 'البوملي هو أكبر فاكهة حمضية في العالم!', en: 'Pomelo is the largest citrus fruit in the world!' } },
+
+  // === TROPICAL ===
+  { id: 'banana_herb', question: { he: 'בננה היא בעצם מה?', ar: 'الموز هو في الواقع ماذا؟', en: 'A banana plant is actually what?' }, options: { he: ['עץ', 'שיח', 'עשב ענק', 'מטפס'], ar: ['شجرة', 'شجيرة', 'عشب عملاق', 'متسلق'], en: ['A tree', 'A bush', 'A giant herb', 'A vine'] }, correctIndex: 2, category: 'fun', icon: <Lightbulb className="w-6 h-6" />, funFact: { he: 'בננה היא למעשה עשב ענק, לא עץ!', ar: 'الموز هو في الواقع عشب عملاق، وليس شجرة!', en: 'A banana is actually a giant herb, not a tree!' } },
+  { id: 'mango_popular', question: { he: 'מהו הפרי הנאכל ביותר בעולם?', ar: 'ما هي الفاكهة الأكثر استهلاكاً في العالم؟', en: 'What is the most eaten fruit in the world?' }, options: { he: ['תפוח', 'בננה', 'מנגו', 'תפוז'], ar: ['تفاح', 'موز', 'مانجو', 'برتقال'], en: ['Apple', 'Banana', 'Mango', 'Orange'] }, correctIndex: 2, category: 'fun', icon: <Lightbulb className="w-6 h-6" />, funFact: { he: 'מנגו הוא הפרי הנאכל ביותר בעולם!', ar: 'المانجو هي الفاكهة الأكثر استهلاكاً في العالم!', en: 'Mango is the most eaten fruit in the world!' } },
+  { id: 'pineapple_years', question: { he: 'כמה שנים לוקח לאננס לגדול?', ar: 'كم سنة يستغرق الأناناس للنمو؟', en: 'How long does a pineapple take to grow?' }, options: { he: ['3 חודשים', '6 חודשים', '1 שנה', '2-3 שנים'], ar: ['3 أشهر', '6 أشهر', 'سنة', '2-3 سنوات'], en: ['3 months', '6 months', '1 year', '2-3 years'] }, correctIndex: 3, category: 'growing', icon: <Leaf className="w-6 h-6" />, funFact: { he: 'אננס לוקח 2-3 שנים לגדול לפרי אחד!', ar: 'يستغرق الأناناس 2-3 سنوات لينمو ثمرة واحدة!', en: 'A pineapple takes 2-3 years to grow just one fruit!' } },
+  { id: 'watermelon_water', question: { he: 'כמה אחוז מים יש באבטיח?', ar: 'كم نسبة الماء في البطيخ؟', en: 'What percentage of watermelon is water?' }, options: { he: ['60%', '75%', '85%', '92%'], ar: ['60%', '75%', '85%', '92%'], en: ['60%', '75%', '85%', '92%'] }, correctIndex: 3, category: 'nutrition', icon: <Apple className="w-6 h-6" />, funFact: { he: 'אבטיח מכיל 92% מים - מושלם לקיץ!', ar: 'البطيخ يحتوي على 92% ماء - مثالي للصيف!', en: 'Watermelon is 92% water - perfect for summer!' } },
+  { id: 'passionfruit_species', question: { he: 'כמה סוגים של פסיפלורה קיימים?', ar: 'كم نوعاً من زهرة الآلام يوجد؟', en: 'How many passion fruit species exist?' }, options: { he: ['50', '100', '300', 'מעל 500'], ar: ['50', '100', '300', 'أكثر من 500'], en: ['50', '100', '300', 'Over 500'] }, correctIndex: 3, category: 'fun', icon: <Lightbulb className="w-6 h-6" />, funFact: { he: 'יש מעל 500 סוגים שונים של פסיפלורה!', ar: 'هناك أكثر من 500 نوع مختلف من زهرة الآلام!', en: 'There are over 500 different species of passion fruit!' } },
+
+  // === VEGETABLES ===
+  { id: 'carrot_color', question: { he: 'מה היה הצבע המקורי של הגזר?', ar: 'ما كان اللون الأصلي للجزر؟', en: 'What was the original color of carrots?' }, options: { he: ['כתום', 'צהוב', 'סגול', 'לבן'], ar: ['برتقالي', 'أصفر', 'بنفسجي', 'أبيض'], en: ['Orange', 'Yellow', 'Purple', 'White'] }, correctIndex: 2, category: 'history', icon: <History className="w-6 h-6" />, funFact: { he: 'גזר היה במקור סגול! הכתום פותח בהולנד', ar: 'كان الجزر بنفسجياً في الأصل! اللون البرتقالي طُوّر في هولندا', en: 'Carrots were originally purple! Orange was bred in Holland' } },
+  { id: 'tomato_fruit', question: { he: 'עגבנייה היא פרי או ירק?', ar: 'هل الطماطم فاكهة أم خضار؟', en: 'Is tomato a fruit or vegetable?' }, options: { he: ['ירק', 'פרי מבחינה בוטנית', 'שניהם', 'אף אחד'], ar: ['خضار', 'فاكهة نباتياً', 'كلاهما', 'لا شيء'], en: ['Vegetable', 'Botanically a fruit', 'Both', 'Neither'] }, correctIndex: 1, category: 'fun', icon: <Lightbulb className="w-6 h-6" />, funFact: { he: 'עגבנייה היא בוטנית פרי אבל נחשבת ירק במטבח!', ar: 'الطماطم هي فاكهة نباتياً ولكنها تعتبر خضار في المطبخ!', en: 'Tomato is botanically a fruit but treated as a vegetable!' } },
+  { id: 'pepper_vitc', question: { he: 'מה מכיל יותר ויטמין C - פלפל אדום או תפוז?', ar: 'ما الذي يحتوي على فيتامين سي أكثر - فلفل أحمر أم برتقال؟', en: 'What has more vitamin C - red pepper or orange?' }, options: { he: ['תפוז', 'פלפל אדום', 'שווים', 'תלוי בגודל'], ar: ['برتقال', 'فلفل أحمر', 'متساويان', 'يعتمد على الحجم'], en: ['Orange', 'Red pepper', 'Equal', 'Depends on size'] }, correctIndex: 1, category: 'vitamin', icon: <Zap className="w-6 h-6" />, funFact: { he: 'פלפל אדום מכיל פי 3 יותר ויטמין C מתפוז!', ar: 'الفلفل الأحمر يحتوي على 3 أضعاف فيتامين سي من البرتقال!', en: 'Red pepper has 3x more vitamin C than an orange!' } },
+  { id: 'cucumber_water', question: { he: 'כמה אחוז מים יש במלפפון?', ar: 'كم نسبة الماء في الخيار؟', en: 'How much water does a cucumber contain?' }, options: { he: ['80%', '88%', '92%', '96%'], ar: ['80%', '88%', '92%', '96%'], en: ['80%', '88%', '92%', '96%'] }, correctIndex: 3, category: 'nutrition', icon: <Apple className="w-6 h-6" />, funFact: { he: 'מלפפון מכיל 96% מים - הירק הכי מרווה!', ar: 'الخيار يحتوي على 96% ماء - الخضار الأكثر إرواءً!', en: 'Cucumber is 96% water - the most hydrating vegetable!' } },
+
+  // === GREENS ===
+  { id: 'broccoli_flower', question: { he: 'ברוקולי הוא בעצם מה?', ar: 'البروكلي هو في الواقع ماذا؟', en: 'Broccoli is actually what?' }, options: { he: ['עלה', 'גבעול', 'פרח שלא נפתח', 'שורש'], ar: ['ورقة', 'ساق', 'زهرة لم تتفتح', 'جذر'], en: ['A leaf', 'A stem', 'An unopened flower', 'A root'] }, correctIndex: 2, category: 'fun', icon: <Lightbulb className="w-6 h-6" />, funFact: { he: 'ברוקולי הוא למעשה פרח שלא נפתח!', ar: 'البروكلي هو في الواقع زهرة لم تتفتح!', en: 'Broccoli is actually an unopened flower!' } },
+  { id: 'spinach_popeye', question: { he: 'מי אכל תרד כדי להיות חזק?', ar: 'من كان يأكل السبانخ ليصبح قوياً؟', en: 'Who ate spinach to be strong?' }, options: { he: ['סופרמן', 'ספיידרמן', 'פופאי', 'באטמן'], ar: ['سوبرمان', 'سبايدرمان', 'باباي', 'باتمان'], en: ['Superman', 'Spiderman', 'Popeye', 'Batman'] }, correctIndex: 2, category: 'fun', icon: <Lightbulb className="w-6 h-6" />, funFact: { he: 'פופאי הימאי אכל תרד כדי להיות חזק - ויש בזה אמת!', ar: 'كان باباي البحار يأكل السبانخ ليصبح قوياً - وهذا صحيح!', en: 'Popeye ate spinach to be strong - and there\'s truth to it!' } },
+  { id: 'avocado_name', question: { he: 'אבוקדו נקרא גם...', ar: 'الأفوكادو يسمى أيضاً...', en: 'Avocado is also called...' }, options: { he: ['חמאת הגינה', 'חמאת היער', 'חמאת הפרדס', 'זהב ירוק'], ar: ['زبدة الحديقة', 'زبدة الغابة', 'زبدة البستان', 'الذهب الأخضر'], en: ['Garden butter', 'Butter of the forest', 'Orchard butter', 'Green gold'] }, correctIndex: 1, category: 'fun', icon: <Lightbulb className="w-6 h-6" />, funFact: { he: 'אבוקדו נקרא גם "חמאת היער" בזכות המרקם החמאתי שלו', ar: 'الأفوكادو يسمى أيضاً "زبدة الغابة" بفضل قوامه الكريمي', en: 'Avocado is called "butter of the forest" thanks to its creamy texture' } },
+  { id: 'spinach_iron', question: { he: 'מה המינרל החשוב ביותר בתרד?', ar: 'ما هو أهم معدن في السبانخ؟', en: 'What is the most important mineral in spinach?' }, options: { he: ['סידן', 'ברזל', 'מגנזיום', 'אבץ'], ar: ['كالسيوم', 'حديد', 'مغنيسيوم', 'زنك'], en: ['Calcium', 'Iron', 'Magnesium', 'Zinc'] }, correctIndex: 1, category: 'nutrition', icon: <Apple className="w-6 h-6" />, funFact: { he: 'תרד עשיר בברזל שמחזק את הדם ובויטמין K לעצמות', ar: 'السبانخ غنية بالحديد الذي يقوي الدم وفيتامين ك للعظام', en: 'Spinach is rich in iron for blood and vitamin K for bones' } },
+
+  // === CROSS-CATEGORY ===
+  { id: 'vitc_most', question: { he: 'איזה ירק מכיל הכי הרבה ויטמין C?', ar: 'أي خضار يحتوي على أكثر فيتامين سي؟', en: 'Which vegetable has the most vitamin C?' }, options: { he: ['עגבנייה', 'גזר', 'פלפל', 'מלפפון'], ar: ['طماطم', 'جزر', 'فلفل', 'خيار'], en: ['Tomato', 'Carrot', 'Pepper', 'Cucumber'] }, correctIndex: 2, category: 'vitamin', icon: <Zap className="w-6 h-6" />, funFact: { he: 'פלפל מכיל הכי הרבה ויטמין C מכל הירקות!', ar: 'يحتوي الفلفل على أكثر فيتامين سي من أي خضار آخر!', en: 'Pepper contains the most vitamin C of any vegetable!' } },
+  { id: 'healthy_fats', question: { he: 'איזה פרי מכיל שומנים בריאים?', ar: 'أي فاكهة تحتوي على دهون صحية؟', en: 'Which fruit contains healthy fats?' }, options: { he: ['תפוז', 'אבוקדו', 'בננה', 'אננס'], ar: ['برتقال', 'أفوكادو', 'موز', 'أناناس'], en: ['Orange', 'Avocado', 'Banana', 'Pineapple'] }, correctIndex: 1, category: 'health', icon: <Heart className="w-6 h-6" />, funFact: { he: 'אבוקדו מכיל שומנים בריאים שמזינים את המוח והלב', ar: 'الأفوكادو يحتوي على دهون صحية تغذي الدماغ والقلب', en: 'Avocado contains healthy fats that nourish brain and heart' } },
+  { id: 'potassium_king', question: { he: 'איזה פרי עשיר באשלגן?', ar: 'أي فاكهة غنية بالبوتاسيوم؟', en: 'Which fruit is rich in potassium?' }, options: { he: ['תפוז', 'לימון', 'בננה', 'ליים'], ar: ['برتقال', 'ليمون', 'موز', 'ليم'], en: ['Orange', 'Lemon', 'Banana', 'Lime'] }, correctIndex: 2, category: 'nutrition', icon: <Apple className="w-6 h-6" />, funFact: { he: 'בננה עשירה באשלגן ששומר על הלב והשרירים', ar: 'الموز غني بالبوتاسيوم الذي يحافظ على القلب والعضلات', en: 'Banana is rich in potassium that keeps heart and muscles healthy' } },
+  { id: 'bromelain', question: { he: 'איזה פרי מכיל אנזים שמעכל חלבונים?', ar: 'أي فاكهة تحتوي على إنزيم يهضم البروتينات؟', en: 'Which fruit has an enzyme that digests proteins?' }, options: { he: ['מנגו', 'אננס', 'אבטיח', 'בננה'], ar: ['مانجو', 'أناناس', 'بطيخ', 'موز'], en: ['Mango', 'Pineapple', 'Watermelon', 'Banana'] }, correctIndex: 1, category: 'nutrition', icon: <Apple className="w-6 h-6" />, funFact: { he: 'אננס מכיל ברומלין - אנזים שמסייע לעיכול חלבונים', ar: 'الأناناس يحتوي على البروميلين - إنزيم يساعد في هضم البروتينات', en: 'Pineapple contains bromelain that helps digest proteins' } },
+  { id: 'lycopene', question: { he: 'איזה חומר בעגבנייה מגן על הלב?', ar: 'أي مادة في الطماطم تحمي القلب؟', en: 'What compound in tomatoes protects the heart?' }, options: { he: ['ויטמין C', 'ליקופן', 'ברזל', 'סידן'], ar: ['فيتامين سي', 'اللايكوبين', 'حديد', 'كالسيوم'], en: ['Vitamin C', 'Lycopene', 'Iron', 'Calcium'] }, correctIndex: 1, category: 'health', icon: <Heart className="w-6 h-6" />, funFact: { he: 'ליקופן בעגבנייה מגן מפני מחלות לב ועור', ar: 'اللايكوبين في الطماطم يحمي من أمراض القلب والجلد', en: 'Lycopene in tomatoes protects against heart and skin disease' } },
+  { id: 'beta_carotene', question: { he: 'מה נותן לגזר את הצבע הכתום?', ar: 'ما الذي يعطي الجزر لونه البرتقالي؟', en: 'What gives carrots their orange color?' }, options: { he: ['ויטמין C', 'בטא-קרוטן', 'ברזל', 'סיבים'], ar: ['فيتامين سي', 'بيتا كاروتين', 'حديد', 'ألياف'], en: ['Vitamin C', 'Beta-carotene', 'Iron', 'Fiber'] }, correctIndex: 1, category: 'vitamin', icon: <Zap className="w-6 h-6" />, funFact: { he: 'בטא-קרוטן בגזר הופך לוויטמין A ומגן על העיניים', ar: 'البيتا كاروتين في الجزر يتحول إلى فيتامين أ ويحمي العيون', en: 'Beta-carotene converts to vitamin A and protects eyes' } },
+
+  // === HISTORY & GROWING ===
+  { id: 'citrus_origin', question: { he: 'מאיפה מגיעים פירות הדר במקור?', ar: 'من أين تأتي الحمضيات أصلاً؟', en: 'Where do citrus fruits originally come from?' }, options: { he: ['אירופה', 'דרום אמריקה', 'דרום-מזרח אסיה', 'אפריקה'], ar: ['أوروبا', 'أمريكا الجنوبية', 'جنوب شرق آسيا', 'أفريقيا'], en: ['Europe', 'South America', 'Southeast Asia', 'Africa'] }, correctIndex: 2, category: 'history', icon: <History className="w-6 h-6" />, funFact: { he: 'פירות הדר מגיעים מדרום-מזרח אסיה!', ar: 'الحمضيات تأتي من جنوب شرق آسيا!', en: 'Citrus fruits come from Southeast Asia!' } },
+  { id: 'watermelon_origin', question: { he: 'מאיפה מגיע האבטיח במקור?', ar: 'من أين يأتي البطيخ أصلاً؟', en: 'Where does watermelon originally come from?' }, options: { he: ['אסיה', 'אמריקה', 'אפריקה', 'אירופה'], ar: ['آسيا', 'أمريكا', 'أفريقيا', 'أوروبا'], en: ['Asia', 'America', 'Africa', 'Europe'] }, correctIndex: 2, category: 'history', icon: <History className="w-6 h-6" />, funFact: { he: 'אבטיח מגיע מאפריקה - שם גדל בר מזה אלפי שנים!', ar: 'البطيخ يأتي من أفريقيا - ينمو هناك منذ آلاف السنين!', en: 'Watermelon comes from Africa - growing wild for thousands of years!' } },
+  { id: 'growing_season_citrus', question: { he: 'באיזו עונה קוטפים תפוזים בישראל?', ar: 'في أي موسم يُقطف البرتقال في إسرائيل؟', en: 'In which season are oranges harvested in Israel?' }, options: { he: ['קיץ', 'אביב', 'חורף', 'סתיו'], ar: ['الصيف', 'الربيع', 'الشتاء', 'الخريف'], en: ['Summer', 'Spring', 'Winter', 'Autumn'] }, correctIndex: 2, category: 'growing', icon: <Leaf className="w-6 h-6" />, funFact: { he: 'תפוזים נקטפים בחורף - העונה המושלמת!', ar: 'يُقطف البرتقال في الشتاء - الموسم المثالي!', en: 'Oranges are harvested in winter - the perfect season!' } },
 ];
 
 const categoryColors: Record<string, string> = {
-  vitamin: '#FFB347',
-  nutrition: '#32CD32',
-  health: '#FF6B6B',
-  fun: '#9B59B6',
-  history: '#3498DB',
-  growing: '#27AE60',
-  recipes: '#E67E22',
+  vitamin: '#FFB347', nutrition: '#32CD32', health: '#FF6B6B', fun: '#9B59B6', history: '#3498DB', growing: '#27AE60', recipes: '#E67E22',
 };
-
 const categoryEmojis: Record<string, string> = {
-  vitamin: '💊',
-  nutrition: '🥗',
-  health: '❤️',
-  fun: '🎉',
-  history: '📜',
-  growing: '🌱',
-  recipes: '👨‍🍳',
+  vitamin: '💊', nutrition: '🥗', health: '❤️', fun: '🎉', history: '📜', growing: '🌱', recipes: '👨‍🍳',
 };
 
 export function TriviaGame() {
-  const { 
-    addScore, 
-    incrementStreak, 
-    resetStreak, 
-    nextQuestion, 
-    currentQuestion, 
-    questionsPerRound,
-    shuffleArray,
-    soundEnabled,
-  } = useGame();
+  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled } = useGame();
   const { t, language } = useLanguage();
 
   const [questions, setQuestions] = useState<TriviaQuestion[]>([]);
@@ -396,31 +82,15 @@ export function TriviaGame() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
 
-  // Initialize shuffled questions
-  useEffect(() => {
-    const shuffled = shuffleArray([...triviaQuestions]);
-    setQuestions(shuffled);
-    initAudio();
-  }, []);
+  useEffect(() => { setQuestions(shuffleArray([...triviaQuestions])); initAudio(); }, []);
 
-  // Set current question
   useEffect(() => {
     if (questions.length === 0) return;
-    
     const questionIndex = (currentQuestion - 1) % questions.length;
     const trivia = questions[questionIndex];
     setCurrentTrivia(trivia);
-    
-    // Play category-specific sound when new question appears
-    if (soundEnabled) {
-      playCategorySound(trivia.category);
-    }
-    
-    // Shuffle options while tracking original indices
-    const optionsWithIndices = trivia.options[language].map((text, index) => ({
-      text,
-      originalIndex: index,
-    }));
+    if (soundEnabled) playCategorySound(trivia.category);
+    const optionsWithIndices = trivia.options[language].map((text, index) => ({ text, originalIndex: index }));
     setShuffledOptions(shuffleArray(optionsWithIndices));
     setSelectedOption(null);
     setIsAnswered(false);
@@ -428,66 +98,44 @@ export function TriviaGame() {
 
   const handleSelect = (originalIndex: number, displayIndex: number) => {
     if (isAnswered) return;
-    
     setSelectedOption(displayIndex);
     setIsAnswered(true);
-    
     const correct = originalIndex === currentTrivia?.correctIndex;
     setIsCorrect(correct);
     setShowFeedback(true);
-
     if (correct) {
       if (soundEnabled) playSound('correct');
-      addScore(15); // Trivia gives more points
-      incrementStreak();
-      setShowConfetti(true);
-      setShowSuccess(true);
-      setTimeout(() => {
-        setShowConfetti(false);
-        setShowSuccess(false);
-      }, 2000);
+      addScore(15); incrementStreak();
+      setShowConfetti(true); setShowSuccess(true);
+      setTimeout(() => { setShowConfetti(false); setShowSuccess(false); }, 2000);
     } else {
       if (soundEnabled) playSound('incorrect');
-      resetStreak();
-      setShowWrong(true);
+      resetStreak(); setShowWrong(true);
       setTimeout(() => setShowWrong(false), 500);
     }
   };
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (currentQuestion < questionsPerRound) {
-      setTimeout(() => nextQuestion(), 300);
-    }
+    if (currentQuestion < questionsPerRound) setTimeout(() => nextQuestion(), 300);
   };
 
   const getOptionClass = (displayIndex: number, originalIndex: number) => {
-    if (!isAnswered) {
-      return selectedOption === displayIndex ? 'ring-2 ring-primary' : '';
-    }
-    if (originalIndex === currentTrivia?.correctIndex) {
-      return 'bg-green-500/20 border-green-500 text-green-700 dark:text-green-300';
-    }
-    if (displayIndex === selectedOption && originalIndex !== currentTrivia?.correctIndex) {
-      return 'bg-red-500/20 border-red-500 text-red-700 dark:text-red-300';
-    }
+    if (!isAnswered) return selectedOption === displayIndex ? 'ring-2 ring-primary' : '';
+    if (originalIndex === currentTrivia?.correctIndex) return 'bg-correct/20 border-correct text-correct';
+    if (displayIndex === selectedOption && originalIndex !== currentTrivia?.correctIndex) return 'bg-incorrect/20 border-incorrect text-incorrect';
     return 'opacity-50';
   };
 
   if (!currentTrivia) return null;
-
   const categoryColor = categoryColors[currentTrivia.category];
   const categoryEmoji = categoryEmojis[currentTrivia.category];
 
   return (
     <div className="flex flex-col items-center gap-6 p-4 md:p-8 animate-slide-up">
       {/* Category Badge */}
-      <motion.div
-        initial={{ scale: 0, rotate: -180 }}
-        animate={{ scale: 1, rotate: 0 }}
-        className="flex items-center gap-2 px-4 py-2 rounded-full text-white font-bold"
-        style={{ backgroundColor: categoryColor }}
-      >
+      <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }}
+        className="flex items-center gap-2 px-4 py-2 rounded-full text-white font-bold" style={{ backgroundColor: categoryColor }}>
         <span className="text-2xl">{categoryEmoji}</span>
         <span>
           {currentTrivia.category === 'vitamin' && (language === 'he' ? 'ויטמינים' : language === 'ar' ? 'فيتامينات' : 'Vitamins')}
@@ -501,133 +149,56 @@ export function TriviaGame() {
       </motion.div>
 
       {/* Question */}
-      <motion.div
-        key={currentTrivia.id}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative w-full max-w-2xl"
-      >
-        <div 
-          className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-3xl p-6 md:p-8 shadow-xl border-2"
-          style={{ borderColor: `${categoryColor}40` }}
-        >
+      <motion.div key={currentTrivia.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative w-full max-w-2xl">
+        <div className="glass-panel p-6 md:p-8 border-2" style={{ borderColor: `${categoryColor}40` }}>
           <div className="flex items-start gap-4">
-            <div 
-              className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-              style={{ backgroundColor: `${categoryColor}20`, color: categoryColor }}
-            >
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: `${categoryColor}20`, color: categoryColor }}>
               {currentTrivia.icon}
             </div>
             <div className="flex-1">
-              <h2 className="text-xl md:text-2xl font-bold text-foreground leading-relaxed">
-                {currentTrivia.question[language]}
-              </h2>
+              <h2 className="text-xl md:text-2xl font-bold text-foreground leading-relaxed">{currentTrivia.question[language]}</h2>
               <SpeakButton text={currentTrivia.question[language]} className="mt-2" />
             </div>
           </div>
         </div>
-        
-        {/* Decorative citrus */}
-        <motion.span 
-          className="absolute -top-4 -right-4 text-4xl"
-          animate={{ rotate: [0, 10, -10, 0] }}
-          transition={{ duration: 3, repeat: Infinity }}
-        >
-          🍊
-        </motion.span>
-        <motion.span 
-          className="absolute -bottom-4 -left-4 text-4xl"
-          animate={{ rotate: [0, -10, 10, 0] }}
-          transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
-        >
-          🍋
-        </motion.span>
       </motion.div>
 
       {/* Options */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl">
         <AnimatePresence>
           {shuffledOptions.map((option, displayIndex) => (
-            <motion.button
-              key={`${currentTrivia.id}-${displayIndex}`}
-              initial={{ opacity: 0, x: displayIndex % 2 === 0 ? -20 : 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: displayIndex * 0.1 }}
-              onClick={() => handleSelect(option.originalIndex, displayIndex)}
-              disabled={isAnswered}
-              className={`
-                relative p-5 rounded-2xl text-lg font-semibold text-start
-                bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm
-                border-2 border-gray-200 dark:border-gray-600
-                transition-all duration-200
-                hover:scale-[1.02] hover:shadow-lg
-                disabled:cursor-default
-                ${getOptionClass(displayIndex, option.originalIndex)}
-              `}
-            >
+            <motion.button key={`${currentTrivia.id}-${displayIndex}`}
+              initial={{ opacity: 0, x: displayIndex % 2 === 0 ? -20 : 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: displayIndex * 0.1 }}
+              onClick={() => handleSelect(option.originalIndex, displayIndex)} disabled={isAnswered}
+              className={`relative p-5 rounded-2xl text-lg font-semibold text-start glass-panel border-2 border-border/50 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg disabled:cursor-default ${getOptionClass(displayIndex, option.originalIndex)}`}>
               <div className="flex items-center gap-3">
-                <span 
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0"
-                  style={{ backgroundColor: categoryColor }}
-                >
+                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0" style={{ backgroundColor: categoryColor }}>
                   {String.fromCharCode(65 + displayIndex)}
                 </span>
                 <span className="flex-1">{option.text}</span>
               </div>
-              
-              {/* Correct/incorrect indicators */}
-              {isAnswered && option.originalIndex === currentTrivia.correctIndex && (
-                <motion.span 
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute top-2 right-2 text-2xl"
-                >
-                  ✅
-                </motion.span>
-              )}
-              {isAnswered && displayIndex === selectedOption && option.originalIndex !== currentTrivia.correctIndex && (
-                <motion.span 
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute top-2 right-2 text-2xl"
-                >
-                  ❌
-                </motion.span>
-              )}
+              {isAnswered && option.originalIndex === currentTrivia.correctIndex && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 right-2 text-2xl">✅</motion.span>}
+              {isAnswered && displayIndex === selectedOption && option.originalIndex !== currentTrivia.correctIndex && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 right-2 text-2xl">❌</motion.span>}
             </motion.button>
           ))}
         </AnimatePresence>
       </div>
 
-      {/* Fun fact after answer */}
+      {/* Fun fact after answer — now uses per-question fun facts */}
       <AnimatePresence>
-        {isAnswered && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="w-full max-w-2xl p-4 rounded-2xl bg-gradient-to-r from-orange-100 to-yellow-100 dark:from-orange-900/30 dark:to-yellow-900/30 border border-orange-200 dark:border-orange-700"
-          >
-            <div className="flex items-center gap-2 text-orange-800 dark:text-orange-200">
+        {isAnswered && currentTrivia.funFact && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
+            className="w-full max-w-2xl p-4 rounded-2xl border border-primary/20" style={{ background: 'hsl(var(--card-warm))' }}>
+            <div className="flex items-center gap-2 text-primary">
               <Lightbulb className="w-5 h-5" />
-              <span className="font-bold">
-                {language === 'he' ? 'ידעת?' : language === 'ar' ? 'هل تعلم؟' : 'Did you know?'}
-              </span>
+              <span className="font-bold">{language === 'he' ? 'ידעת?' : language === 'ar' ? 'هل تعلم؟' : 'Did you know?'}</span>
             </div>
-            <p className="mt-2 text-orange-700 dark:text-orange-300">
-              {language === 'he' && 'פירות הדר מכילים לא רק ויטמין C, אלא גם סיבים, אשלגן וחומרים נוגדי חמצון!'}
-              {language === 'ar' && 'الحمضيات لا تحتوي فقط على فيتامين سي، بل أيضاً على ألياف وبوتاسيوم ومضادات أكسدة!'}
-              {language === 'en' && 'Citrus fruits contain not just Vitamin C, but also fiber, potassium and antioxidants!'}
-            </p>
+            <p className="mt-2 text-foreground/80">{currentTrivia.funFact[language]}</p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <FeedbackMessage 
-        isCorrect={isCorrect} 
-        isVisible={showFeedback} 
-        onHide={handleFeedbackHide}
-      />
+      <FeedbackMessage isCorrect={isCorrect} isVisible={showFeedback} onHide={handleFeedbackHide} />
       <Confetti isActive={showConfetti} />
       <SuccessEffect show={showSuccess} />
       <WrongAnswerEffect show={showWrong} />
