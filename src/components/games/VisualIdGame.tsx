@@ -6,6 +6,7 @@ import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { SpeakButton } from '@/components/SpeakButton';
 import { playSound, initAudio } from '@/utils/sounds';
+import { ProduceImage } from '@/components/ProduceImage';
 
 export function VisualIdGame() {
   const { 
@@ -114,7 +115,7 @@ export function VisualIdGame() {
           boxShadow: `0 20px 60px -20px ${currentFruit.color}80`,
         }}
       >
-        <span className="text-7xl md:text-9xl">{currentFruit.emoji}</span>
+        <ProduceImage id={currentFruit.id} emoji={currentFruit.emoji} size="2xl" />
         
         {/* Decorative ring */}
         <div 
@@ -139,7 +140,7 @@ export function VisualIdGame() {
             }}
           >
             <div className="flex items-center gap-2">
-              <span className="text-3xl">{option.emoji}</span>
+              <ProduceImage id={option.id} emoji={option.emoji} size="sm" />
               {t(option.nameKey)}
             </div>
             <SpeakButton text={t(option.nameKey)} size="sm" />

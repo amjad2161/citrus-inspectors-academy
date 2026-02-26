@@ -5,6 +5,7 @@ import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
+import { ProduceImage } from '@/components/ProduceImage';
 
 interface MatchItem {
   id: string;
@@ -196,7 +197,7 @@ export function MatchingGame() {
                   : `linear-gradient(135deg, ${item.fruit.color}15 0%, ${item.fruit.color}05 100%)`,
               }}
             >
-              {item.fruit.emoji}
+              <ProduceImage id={item.fruit.id} emoji={item.fruit.emoji} size="lg" />
             </button>
           ))}
         </div>

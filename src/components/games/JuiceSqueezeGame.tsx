@@ -6,6 +6,7 @@ import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
 import { Droplets, Sparkles } from 'lucide-react';
+import { ProduceImage } from '@/components/ProduceImage';
 
 interface JuiceDrop {
   id: number;
@@ -264,9 +265,7 @@ export function JuiceSqueezeGame() {
               transform: `scale(${fruitScale}) rotate(${fruitRotation}deg)`,
             }}
           >
-            <span className="text-7xl md:text-8xl drop-shadow-lg">
-              {currentFruit?.emoji || '🍊'}
-            </span>
+            {currentFruit && <ProduceImage id={currentFruit.id} emoji={currentFruit.emoji} size="2xl" className="drop-shadow-lg" />}
             
             {/* Squeeze effect rings */}
             {isSqueezing && (
@@ -357,7 +356,7 @@ export function JuiceSqueezeGame() {
                   animationDelay: `${index * 0.1}s`,
                 }}
               >
-                <span className="text-3xl mr-2">{option.emoji}</span>
+                <ProduceImage id={option.id} emoji={option.emoji} size="sm" className="mr-2" />
                 {t(option.nameKey)}
               </button>
             ))}

@@ -5,6 +5,7 @@ import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
+import { ProduceImage } from '@/components/ProduceImage';
 import { Heart, Zap, Shield, Crown, Sparkles, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import citrusBoss from '@/assets/citrus-boss.png';
@@ -384,7 +385,7 @@ export function BossModeGame() {
                 boxShadow: `0 10px 40px -10px ${currentFruit.color}80`,
               }}
             >
-              <span className="text-6xl">{currentFruit.emoji}</span>
+              <ProduceImage id={currentFruit.id} emoji={currentFruit.emoji} size="xl" />
             </div>
           )}
 
@@ -405,7 +406,7 @@ export function BossModeGame() {
                   animationDelay: `${index * 0.1}s`,
                 }}
               >
-                <span className="text-3xl mr-2">{option.emoji}</span>
+                <ProduceImage id={option.id} emoji={option.emoji} size="sm" className="mr-2" />
                 {t(option.nameKey)}
               </button>
             ))}

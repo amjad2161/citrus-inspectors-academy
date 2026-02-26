@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useGame } from '@/contexts/GameContext';
 import { produceItems, ProduceItem, categoryInfo, ProduceCategory } from '@/data/produceData';
 import { X, Lock, Heart, Sun, Globe, Sparkles, BookOpen, Leaf, ChevronLeft } from 'lucide-react';
+import { ProduceImage } from '@/components/ProduceImage';
 
 interface ProduceDexProps {
   onClose: () => void;
@@ -160,7 +161,7 @@ export default function ProduceDex({ onClose }: ProduceDexProps) {
                     >
                       {discovered ? (
                         <>
-                          <span className="text-2xl sm:text-3xl block mb-1">{item.emoji}</span>
+                          <ProduceImage id={item.id} emoji={item.emoji} size="sm" className="block mb-1" />
                           <span className="text-[10px] sm:text-xs font-bold text-foreground leading-tight block">{t(item.nameKey)}</span>
                           <Sparkles className="absolute top-1 right-1 w-3 h-3 text-gold" />
                         </>
@@ -211,7 +212,7 @@ function ProduceDetail({
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 12 }}
         >
-          {item.emoji}
+          <ProduceImage id={item.id} emoji={item.emoji} size="xl" />
         </motion.div>
         <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">{t(item.nameKey)}</h3>
         <div className="flex items-center justify-center gap-2 mt-1.5">

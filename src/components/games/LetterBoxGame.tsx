@@ -5,6 +5,7 @@ import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
+import { ProduceImage } from '@/components/ProduceImage';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -174,7 +175,7 @@ export function LetterBoxGame() {
           boxShadow: `0 15px 40px -15px ${currentFruit.color}80`,
         }}
       >
-        <span className="text-6xl md:text-7xl">{currentFruit.emoji}</span>
+        <ProduceImage id={currentFruit.id} emoji={currentFruit.emoji} size="2xl" />
       </div>
 
       {/* Letter Slots */}
