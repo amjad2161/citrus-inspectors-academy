@@ -26,8 +26,9 @@ import GameNarrator from '@/components/GameNarrator';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Leaf, BookOpen } from 'lucide-react';
+import OrchardJourney from '@/components/OrchardJourney';
 
-type Screen = 'welcome' | 'select' | 'playing' | 'certificate';
+type Screen = 'welcome' | 'select' | 'journey' | 'playing' | 'certificate';
 
 const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he: string; ar: string; en: string } }[] = [
   { key: 'visualId', emoji: '🔍', gradient: 'from-orange-500 to-amber-400', storyKey: { he: 'זהו את הפרי או הירק לפי התמונה!', ar: 'تعرّف على الفاكهة أو الخضار من الصورة!', en: 'Identify the fruit or veggie by its picture!' } },
@@ -44,6 +45,7 @@ function GameContent() {
   const [screen, setScreen] = useState<Screen>('welcome');
   const [gateOpen, setGateOpen] = useState(false);
   const [showAchievements, setShowAchievements] = useState(false);
+  const [journeyGame, setJourneyGame] = useState<GameType | null>(null);
   const { language, t } = useLanguage();
   const { 
     currentGame, setCurrentGame, currentQuestion, questionsPerRound, correctAnswers,
@@ -51,7 +53,8 @@ function GameContent() {
   } = useGame();
 
   const handleStart = () => setScreen('select');
-  const handleSelectGame = (game: GameType) => { setCurrentGame(game); setScreen('playing'); };
+  const handleSelectGame = (game: GameType) => { setJourneyGame(game); setCurrentGame(game); setScreen('journey'); };
+  const handleJourneyComplete = React.useCallback(() => { setScreen('playing'); setJourneyGame(null); }, []);
   const handleHome = () => { resetGame(); setScreen('select'); };
   const handleBackToWelcome = () => { resetGame(); setScreen('welcome'); setGateOpen(false); };
 
@@ -154,6 +157,10 @@ function GameContent() {
               </div>
             </OrchardGateOpening>
           </motion.div>
+        )}
+
+        {screen === 'journey' && journeyGame && (
+          <OrchardJourney key="journey" game={journeyGame} onComplete={handleJourneyComplete} />
         )}
 
         {screen === 'playing' && (
