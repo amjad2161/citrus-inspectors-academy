@@ -1,12 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { GameType } from '@/contexts/GameContext';
-import { Eye, Link, Type, ArrowUpDown, Brain, Skull, Droplets, HelpCircle, Play } from 'lucide-react';
-import { motion, Variants } from 'framer-motion';
-import charOrange from '@/assets/char-orange.png';
-import charLemon from '@/assets/char-lemon.png';
-import charWatermelon from '@/assets/char-watermelon.png';
-import charGrape from '@/assets/char-grape.png';
+import { Eye, Link, Type, ArrowUpDown, Brain, Skull, Droplets, HelpCircle, Play, ChevronRight, Heart, Leaf, Sun, Globe, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ProduceCategory, categoryInfo, getProduceByCategory, ProduceItem } from '@/data/produceData';
+import orchardWorld from '@/assets/orchard-world.jpg';
+import farmerGuide from '@/assets/farmer-guide.png';
+import zoneCitrus from '@/assets/zone-citrus.png';
+import zoneVegetables from '@/assets/zone-vegetables.png';
+import zoneTropical from '@/assets/zone-tropical.png';
+import zoneGreens from '@/assets/zone-greens.png';
+
+const zoneImages: Record<ProduceCategory, string> = {
+  citrus: zoneCitrus,
+  tropical: zoneTropical,
+  vegetables: zoneVegetables,
+  greens: zoneGreens,
+};
 
 interface GameOption {
   id: GameType;
@@ -16,162 +26,315 @@ interface GameOption {
   color: string;
   gradient: string;
   emoji: string;
-  character?: string;
-  available: boolean;
 }
 
 const gameOptions: GameOption[] = [
-  { id: 'visualId', nameKey: 'visualId', descKey: 'visualIdDesc', icon: <Eye className="w-7 h-7" />, color: '#FF8C00', gradient: 'linear-gradient(135deg, #FF8C00 0%, #FFB347 100%)', emoji: '🔍', available: true },
-  { id: 'matching', nameKey: 'matching', descKey: 'matchingDesc', icon: <Link className="w-7 h-7" />, color: '#FFE135', gradient: 'linear-gradient(135deg, #FFE135 0%, #FFF44F 100%)', emoji: '🔗', available: true },
-  { id: 'letterBox', nameKey: 'letterBox', descKey: 'letterBoxDesc', icon: <Type className="w-7 h-7" />, color: '#32CD32', gradient: 'linear-gradient(135deg, #32CD32 0%, #7CFC00 100%)', emoji: '🔤', available: true },
-  { id: 'sorting', nameKey: 'sorting', descKey: 'sortingDesc', icon: <ArrowUpDown className="w-7 h-7" />, color: '#FF7F50', gradient: 'linear-gradient(135deg, #FF7F50 0%, #FFA07A 100%)', emoji: '📦', available: true },
-  { id: 'memory', nameKey: 'memory', descKey: 'memoryDesc', icon: <Brain className="w-7 h-7" />, color: '#9ACD32', gradient: 'linear-gradient(135deg, #9ACD32 0%, #ADFF2F 100%)', emoji: '🧠', available: true },
-  { id: 'bossMode', nameKey: 'bossMode', descKey: 'bossModeDesc', icon: <Skull className="w-7 h-7" />, color: '#FF6B6B', gradient: 'linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%)', emoji: '👾', available: true },
-  { id: 'juiceSqueeze', nameKey: 'juiceSqueeze', descKey: 'juiceSqueezeDesc', icon: <Droplets className="w-7 h-7" />, color: '#FF9F43', gradient: 'linear-gradient(135deg, #FF9F43 0%, #FECA57 100%)', emoji: '🧃', available: true },
-  { id: 'trivia', nameKey: 'trivia', descKey: 'triviaDesc', icon: <HelpCircle className="w-7 h-7" />, color: '#9B59B6', gradient: 'linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%)', emoji: '🧠', available: true },
+  { id: 'visualId', nameKey: 'visualId', descKey: 'visualIdDesc', icon: <Eye className="w-6 h-6" />, color: '#FF8C00', gradient: 'linear-gradient(135deg, #FF8C00 0%, #FFB347 100%)', emoji: '🔍' },
+  { id: 'matching', nameKey: 'matching', descKey: 'matchingDesc', icon: <Link className="w-6 h-6" />, color: '#FFE135', gradient: 'linear-gradient(135deg, #FFE135 0%, #FFF44F 100%)', emoji: '🔗' },
+  { id: 'letterBox', nameKey: 'letterBox', descKey: 'letterBoxDesc', icon: <Type className="w-6 h-6" />, color: '#32CD32', gradient: 'linear-gradient(135deg, #32CD32 0%, #7CFC00 100%)', emoji: '🔤' },
+  { id: 'sorting', nameKey: 'sorting', descKey: 'sortingDesc', icon: <ArrowUpDown className="w-6 h-6" />, color: '#FF7F50', gradient: 'linear-gradient(135deg, #FF7F50 0%, #FFA07A 100%)', emoji: '📦' },
+  { id: 'memory', nameKey: 'memory', descKey: 'memoryDesc', icon: <Brain className="w-6 h-6" />, color: '#9ACD32', gradient: 'linear-gradient(135deg, #9ACD32 0%, #ADFF2F 100%)', emoji: '🧠' },
+  { id: 'bossMode', nameKey: 'bossMode', descKey: 'bossModeDesc', icon: <Skull className="w-6 h-6" />, color: '#FF6B6B', gradient: 'linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%)', emoji: '👾' },
+  { id: 'juiceSqueeze', nameKey: 'juiceSqueeze', descKey: 'juiceSqueezeDesc', icon: <Droplets className="w-6 h-6" />, color: '#FF9F43', gradient: 'linear-gradient(135deg, #FF9F43 0%, #FECA57 100%)', emoji: '🧃' },
+  { id: 'trivia', nameKey: 'trivia', descKey: 'triviaDesc', icon: <HelpCircle className="w-6 h-6" />, color: '#9B59B6', gradient: 'linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%)', emoji: '🧠' },
 ];
-
-const characterMap: Record<number, string> = {
-  0: charOrange,
-  1: charLemon,
-  2: charWatermelon,
-  3: charGrape,
-};
 
 interface GameSelectorProps {
   onSelectGame: (game: GameType) => void;
 }
 
+function ProduceInfoCard({ item, language }: { item: ProduceItem; language: string }) {
+  const lang = language as 'he' | 'ar' | 'en';
+  const { t } = useLanguage();
+  return (
+    <motion.div
+      className="rounded-xl p-3 backdrop-blur-sm border border-white/10"
+      style={{ background: 'rgba(255,255,255,0.08)' }}
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      layout
+    >
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-2xl">{item.emoji}</span>
+        <span className="font-bold text-white text-sm">{t(item.nameKey)}</span>
+        <div className="flex gap-1 ml-auto">
+          {item.vitamins.map(v => (
+            <span key={v} className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/15 text-white/90">{v}</span>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-1.5 text-[11px] text-white/75 mb-2">
+        <div className="flex items-center gap-1"><Sun className="w-3 h-3" />{item.season[lang]}</div>
+        <div className="flex items-center gap-1"><Globe className="w-3 h-3" />{item.origin[lang]}</div>
+      </div>
+      <p className="text-[11px] text-yellow-200/90 italic">💡 {item.funFact[lang]}</p>
+      <p className="text-[11px] text-green-200/90 mt-1 flex items-start gap-1">
+        <Heart className="w-3 h-3 mt-0.5 flex-shrink-0" />{item.healthBenefit[lang]}
+      </p>
+    </motion.div>
+  );
+}
+
 export function GameSelector({ onSelectGame }: GameSelectorProps) {
   const { t, language } = useLanguage();
+  const [selectedZone, setSelectedZone] = useState<ProduceCategory | null>(null);
+  const [hoveredProduce, setHoveredProduce] = useState<ProduceItem | null>(null);
 
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.06, delayChildren: 0.1 },
-    },
-  };
+  const zones: ProduceCategory[] = ['citrus', 'tropical', 'vegetables', 'greens'];
 
   return (
-    <motion.div 
-      className="w-full max-w-6xl mx-auto p-4 md:p-8"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      {/* Header */}
-      <motion.div 
-        className="text-center mb-10"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 80 }}
-      >
-        <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-2">
-          {t('selectGame')}
-        </h2>
-        <p className="text-muted-foreground text-lg">
-          {language === 'he' ? 'בחרו משחק והתחילו ללמוד!' : 
-           language === 'ar' ? 'اختر لعبة وابدأ التعلم!' : 
-           'Choose a game and start learning!'}
-        </p>
-      </motion.div>
-
-      {/* Game cards grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {gameOptions.map((game, index) => (
-          <motion.button
-            key={game.id}
-            onClick={() => game.available && onSelectGame(game.id)}
-            disabled={!game.available}
-            className="group relative text-start rounded-3xl overflow-hidden transition-all duration-300"
-            style={{
-              background: 'rgba(255,255,255,0.85)',
-              backdropFilter: 'blur(12px)',
-              boxShadow: `0 8px 30px -10px ${game.color}40, 0 2px 10px rgba(0,0,0,0.06)`,
-              border: `1.5px solid ${game.color}20`,
-            }}
-            variants={{
-              hidden: { opacity: 0, y: 30, scale: 0.95 },
-              visible: { opacity: 1, y: 0, scale: 1 },
-            }}
-            whileHover={{ 
-              y: -6, 
-              scale: 1.02,
-              boxShadow: `0 16px 40px -10px ${game.color}60, 0 4px 15px rgba(0,0,0,0.08)`,
-            }}
-            whileTap={{ scale: 0.97 }}
-          >
-            {/* Top gradient bar */}
-            <div 
-              className="h-1.5 w-full transition-all duration-300 group-hover:h-2"
-              style={{ background: game.gradient }}
-            />
-
-            <div className="p-5 relative">
-              {/* Character peek */}
-              {characterMap[index % 4] && (
-                <motion.img
-                  src={characterMap[index % 4]}
-                  alt=""
-                  className="absolute -top-3 -right-2 w-16 h-16 object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.15))' }}
-                  initial={false}
-                  animate={{}}
-                />
-              )}
-
-              {/* Icon */}
-              <motion.div 
-                className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg mb-4"
-                style={{ background: game.gradient, color: 'white' }}
-                whileHover={{ rotate: 8, scale: 1.1 }}
-              >
-                {game.icon}
-              </motion.div>
-
-              {/* Title */}
-              <h3 className="text-lg font-bold mb-1.5 text-foreground">
-                {t(game.nameKey)}
-              </h3>
-
-              {/* Description */}
-              <p className="text-muted-foreground text-sm leading-relaxed mb-4">
-                {t(game.descKey)}
-              </p>
-
-              {/* Play button indicator */}
-              <div 
-                className="flex items-center gap-2 text-sm font-semibold opacity-60 group-hover:opacity-100 transition-opacity"
-                style={{ color: game.color }}
-              >
-                <Play className="w-4 h-4" fill={game.color} />
-                {language === 'he' ? 'שחקו עכשיו' : language === 'ar' ? 'العب الآن' : 'Play now'}
-              </div>
-            </div>
-          </motion.button>
-        ))}
+    <div className="relative min-h-screen overflow-hidden">
+      {/* Full-screen orchard background */}
+      <div className="fixed inset-0 -z-10">
+        <img src={orchardWorld} alt="" className="w-full h-full object-cover" />
+        <div className="absolute inset-0" style={{
+          background: selectedZone
+            ? `linear-gradient(180deg, rgba(0,0,0,0.5) 0%, ${categoryInfo[selectedZone].color}30 50%, rgba(0,0,0,0.7) 100%)`
+            : 'linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.7) 100%)',
+          transition: 'all 0.6s ease',
+        }} />
       </div>
 
-      {/* Character mascots at the bottom */}
-      <motion.div 
-        className="flex justify-center items-end gap-4 mt-10"
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-      >
-        {[charOrange, charLemon, charWatermelon, charGrape].map((char, i) => (
+      <div className="relative z-10 w-full max-w-6xl mx-auto p-4 md:p-6 pt-20 md:pt-24">
+        
+        {/* Farmer guide in corner */}
+        <motion.div 
+          className="fixed bottom-4 left-4 z-50"
+          initial={{ x: -100, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ delay: 0.5, type: 'spring' }}
+        >
           <motion.img
-            key={i}
-            src={char}
-            alt=""
-            className="w-12 h-12 md:w-16 md:h-16 object-contain"
-            style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.15))' }}
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 2 + i * 0.3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
+            src={farmerGuide}
+            alt="Farmer"
+            className="w-20 h-20 md:w-24 md:h-24 object-contain cursor-pointer"
+            style={{ filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.4))' }}
+            animate={{ y: [0, -4, 0] }}
+            transition={{ duration: 3, repeat: Infinity }}
+            whileHover={{ scale: 1.15 }}
           />
-        ))}
-      </motion.div>
-    </motion.div>
+        </motion.div>
+
+        {/* Zone selection - Orchard map style */}
+        <AnimatePresence mode="wait">
+          {!selectedZone ? (
+            <motion.div key="zones" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              {/* Header */}
+              <motion.div 
+                className="text-center mb-8"
+                initial={{ y: -30, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+              >
+                <h2 className="text-3xl md:text-4xl font-bold text-white mb-2" style={{ textShadow: '0 3px 12px rgba(0,0,0,0.5)' }}>
+                  {t('selectGame')}
+                </h2>
+                <p className="text-white/80 text-base" style={{ textShadow: '0 2px 6px rgba(0,0,0,0.4)' }}>
+                  {t('orchardSubtitle')}
+                </p>
+              </motion.div>
+
+              {/* Zone cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                {zones.map((zone, i) => {
+                  const info = categoryInfo[zone];
+                  const items = getProduceByCategory(zone);
+                  return (
+                    <motion.button
+                      key={zone}
+                      onClick={() => setSelectedZone(zone)}
+                      className="group relative rounded-2xl overflow-hidden text-start"
+                      style={{ 
+                        boxShadow: `0 8px 30px -10px ${info.color}60`,
+                        border: `1.5px solid ${info.color}30`,
+                      }}
+                      initial={{ opacity: 0, y: 30 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.1, type: 'spring', stiffness: 100 }}
+                      whileHover={{ y: -6, scale: 1.02 }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      {/* Zone image */}
+                      <div className="relative h-28 md:h-36 overflow-hidden">
+                        <img 
+                          src={zoneImages[zone]} 
+                          alt={t(info.nameKey)} 
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0" style={{
+                          background: `linear-gradient(180deg, transparent 20%, ${info.color}CC 100%)`,
+                        }} />
+                        <div className="absolute bottom-2 left-3 right-3">
+                          <h3 className="text-white font-bold text-sm md:text-base" style={{ textShadow: '0 2px 6px rgba(0,0,0,0.5)' }}>
+                            {info.emoji} {t(info.nameKey)}
+                          </h3>
+                        </div>
+                      </div>
+
+                      {/* Items preview */}
+                      <div className="p-3 backdrop-blur-md" style={{ background: 'rgba(0,0,0,0.4)' }}>
+                        <div className="flex gap-1 flex-wrap">
+                          {items.map(item => (
+                            <span key={item.id} className="text-lg" title={t(item.nameKey)}>{item.emoji}</span>
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-1 mt-2 text-xs text-white/60 font-medium">
+                          <span>{items.length} {language === 'he' ? 'פריטים' : language === 'ar' ? 'عناصر' : 'items'}</span>
+                          <ChevronRight className="w-3 h-3 ml-auto group-hover:translate-x-1 transition-transform" />
+                        </div>
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+
+              {/* Games grid */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+              >
+                <h3 className="text-xl font-bold text-white mb-4 text-center" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
+                  {t('selectGame')}
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {gameOptions.map((game, index) => (
+                    <motion.button
+                      key={game.id}
+                      onClick={() => onSelectGame(game.id)}
+                      className="group p-4 rounded-xl text-start backdrop-blur-md border border-white/10 transition-all"
+                      style={{ background: 'rgba(255,255,255,0.08)' }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.5 + index * 0.05 }}
+                      whileHover={{ 
+                        scale: 1.03, 
+                        background: 'rgba(255,255,255,0.15)',
+                        boxShadow: `0 8px 25px -5px ${game.color}40`,
+                      }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <div 
+                          className="w-9 h-9 rounded-lg flex items-center justify-center text-white"
+                          style={{ background: game.gradient }}
+                        >
+                          {game.icon}
+                        </div>
+                        <span className="text-xl">{game.emoji}</span>
+                      </div>
+                      <h4 className="font-bold text-white text-sm mb-0.5">{t(game.nameKey)}</h4>
+                      <p className="text-white/50 text-xs leading-tight">{t(game.descKey)}</p>
+                      <div className="flex items-center gap-1 mt-2 text-xs font-semibold" style={{ color: game.color }}>
+                        <Play className="w-3 h-3" fill={game.color} />
+                        {language === 'he' ? 'שחקו' : language === 'ar' ? 'العب' : 'Play'}
+                      </div>
+                    </motion.button>
+                  ))}
+                </div>
+              </motion.div>
+            </motion.div>
+          ) : (
+            /* Zone detail view */
+            <motion.div key="zone-detail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              {/* Back button */}
+              <motion.button
+                onClick={() => { setSelectedZone(null); setHoveredProduce(null); }}
+                className="mb-4 px-4 py-2 rounded-xl backdrop-blur-md border border-white/15 text-white font-medium text-sm flex items-center gap-2"
+                style={{ background: 'rgba(255,255,255,0.1)' }}
+                whileHover={{ background: 'rgba(255,255,255,0.2)' }}
+              >
+                ← {t('back')}
+              </motion.button>
+
+              <div className="flex flex-col lg:flex-row gap-6">
+                {/* Zone header + items */}
+                <div className="flex-1">
+                  <motion.div className="flex items-center gap-3 mb-5" initial={{ x: -20 }} animate={{ x: 0 }}>
+                    <img src={zoneImages[selectedZone]} alt="" className="w-16 h-16 rounded-xl object-cover" style={{ boxShadow: `0 4px 15px ${categoryInfo[selectedZone].color}40` }} />
+                    <div>
+                      <h2 className="text-2xl font-bold text-white" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
+                        {categoryInfo[selectedZone].emoji} {t(categoryInfo[selectedZone].nameKey)}
+                      </h2>
+                      <p className="text-white/60 text-sm">{t('exploreZone')}</p>
+                    </div>
+                  </motion.div>
+
+                  {/* Produce grid */}
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-6">
+                    {getProduceByCategory(selectedZone).map((item, i) => (
+                      <motion.button
+                        key={item.id}
+                        onClick={() => setHoveredProduce(hoveredProduce?.id === item.id ? null : item)}
+                        className={`p-3 rounded-xl text-center backdrop-blur-md border transition-all ${
+                          hoveredProduce?.id === item.id ? 'border-white/40' : 'border-white/10'
+                        }`}
+                        style={{ 
+                          background: hoveredProduce?.id === item.id ? `${item.color}30` : 'rgba(255,255,255,0.08)',
+                        }}
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: i * 0.05 }}
+                        whileHover={{ scale: 1.05, background: `${item.color}25` }}
+                      >
+                        <span className="text-3xl block mb-1">{item.emoji}</span>
+                        <span className="text-white text-xs font-medium">{t(item.nameKey)}</span>
+                      </motion.button>
+                    ))}
+                  </div>
+
+                  {/* Games for this zone */}
+                  <h3 className="text-lg font-bold text-white mb-3" style={{ textShadow: '0 2px 6px rgba(0,0,0,0.4)' }}>
+                    <Sparkles className="w-4 h-4 inline mr-1" />
+                    {t('selectGame')}
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {gameOptions.map((game) => (
+                      <motion.button
+                        key={game.id}
+                        onClick={() => onSelectGame(game.id)}
+                        className="p-3 rounded-lg backdrop-blur-md border border-white/10 text-center"
+                        style={{ background: 'rgba(255,255,255,0.08)' }}
+                        whileHover={{ scale: 1.03, background: 'rgba(255,255,255,0.15)' }}
+                        whileTap={{ scale: 0.97 }}
+                      >
+                        <div className="w-8 h-8 rounded-lg mx-auto mb-1 flex items-center justify-center text-white" style={{ background: game.gradient }}>
+                          {game.icon}
+                        </div>
+                        <span className="text-white text-xs font-medium">{t(game.nameKey)}</span>
+                      </motion.button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Info panel */}
+                <div className="lg:w-80">
+                  <AnimatePresence mode="wait">
+                    {hoveredProduce ? (
+                      <ProduceInfoCard key={hoveredProduce.id} item={hoveredProduce} language={language} />
+                    ) : (
+                      <motion.div
+                        key="hint"
+                        className="rounded-xl p-4 backdrop-blur-sm border border-white/10 text-center"
+                        style={{ background: 'rgba(255,255,255,0.05)' }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                      >
+                        <Leaf className="w-8 h-8 mx-auto mb-2 text-green-300/60" />
+                        <p className="text-white/50 text-sm">
+                          {language === 'he' ? 'לחצו על פרי או ירק ללמוד עליו' :
+                           language === 'ar' ? 'اضغط على فاكهة أو خضار لتتعلم عنها' :
+                           'Click on a fruit or vegetable to learn about it'}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
   );
 }
