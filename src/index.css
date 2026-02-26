@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    /* Warm Citrus Color Palette */
+    /* Warm Citrus Orchard Palette */
     --background: 40 100% 98%;
     --foreground: 25 70% 15%;
 
@@ -19,6 +19,7 @@
     /* Orange - Primary citrus color */
     --primary: 28 100% 55%;
     --primary-foreground: 0 0% 100%;
+    --primary-glow: 28 100% 65%;
 
     /* Lemon Yellow - Secondary */
     --secondary: 48 100% 60%;
@@ -53,17 +54,41 @@
     --bonus: 280 80% 60%;
     --bonus-foreground: 0 0% 100%;
 
-    /* Gradients */
-    --gradient-citrus: linear-gradient(135deg, hsl(28 100% 55%) 0%, hsl(48 100% 60%) 100%);
-    --gradient-lime: linear-gradient(135deg, hsl(85 70% 45%) 0%, hsl(120 60% 50%) 100%);
-    --gradient-grapefruit: linear-gradient(135deg, hsl(350 80% 65%) 0%, hsl(28 100% 55%) 100%);
-    --gradient-sky: linear-gradient(180deg, hsl(200 80% 85%) 0%, hsl(45 100% 98%) 100%);
+    /* Extended palette — inspired by winter project */
+    --gold: 42 100% 52%;
+    --gold-foreground: 35 90% 12%;
+    --warm-orange: 30 100% 55%;
+    --warm-orange-foreground: 25 90% 12%;
+    --success: 140 65% 42%;
+    --success-foreground: 0 0% 100%;
+    --orchard-green: 120 40% 35%;
+    --orchard-brown: 25 50% 28%;
+    --tropical-purple: 280 50% 55%;
+    --tropical-purple-foreground: 0 0% 100%;
+    --earth: 30 35% 25%;
+    --leaf: 95 60% 40%;
+    --card-warm: 40 70% 95%;
+    --card-success: 140 45% 95%;
 
-    /* Shadows */
-    --shadow-soft: 0 4px 20px -4px hsl(28 100% 55% / 0.25);
-    --shadow-card: 0 8px 30px -8px hsl(25 80% 15% / 0.15);
-    --shadow-button: 0 4px 14px -2px hsl(28 100% 55% / 0.4);
-    --shadow-glow: 0 0 30px hsl(48 100% 60% / 0.5);
+    /* Premium gradients */
+    --gradient-citrus: linear-gradient(135deg, hsl(28 100% 55%), hsl(48 100% 60%));
+    --gradient-lime: linear-gradient(135deg, hsl(85 70% 45%), hsl(120 60% 50%));
+    --gradient-grapefruit: linear-gradient(135deg, hsl(350 80% 65%), hsl(28 100% 55%));
+    --gradient-sky: linear-gradient(180deg, hsl(200 80% 85%), hsl(45 100% 98%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(45 100% 97%));
+    --gradient-warm: linear-gradient(135deg, hsl(28 100% 55%), hsl(42 100% 62%));
+    --gradient-premium: linear-gradient(135deg, hsl(28 100% 55%), hsl(48 100% 60%), hsl(85 70% 45%));
+    --gradient-gold: linear-gradient(135deg, hsl(38 100% 52%), hsl(42 100% 62%));
+    --gradient-success: linear-gradient(135deg, hsl(140 65% 42%), hsl(150 55% 52%));
+    --gradient-orchard: linear-gradient(180deg, hsl(200 60% 88%) 0%, hsl(85 30% 90%) 40%, hsl(45 80% 95%) 100%);
+
+    /* Crisp shadows */
+    --shadow-soft: 0 4px 20px -4px hsl(28 100% 55% / 0.15);
+    --shadow-card: 0 8px 32px -8px hsl(25 80% 15% / 0.12), 0 2px 8px -2px hsl(25 80% 15% / 0.06);
+    --shadow-glow: 0 0 40px -10px hsl(48 100% 60% / 0.35);
+    --shadow-button: 0 6px 24px -4px hsl(28 100% 55% / 0.3);
+    --shadow-elevated: 0 14px 44px -8px hsl(28 100% 55% / 0.16), 0 4px 14px -4px hsl(28 100% 55% / 0.08);
+    --shadow-inner-glow: inset 0 1px 3px hsl(0 0% 100% / 0.5);
 
     /* Sidebar */
     --sidebar-background: 45 60% 95%;
@@ -88,6 +113,7 @@
 
     --primary: 28 100% 60%;
     --primary-foreground: 25 80% 10%;
+    --primary-glow: 28 100% 70%;
 
     --secondary: 48 100% 55%;
     --secondary-foreground: 25 80% 10%;
@@ -108,6 +134,41 @@
     --input: 25 30% 25%;
     --ring: 28 100% 60%;
 
+    --gold: 45 90% 55%;
+    --gold-foreground: 35 90% 12%;
+    --warm-orange: 25 90% 55%;
+    --warm-orange-foreground: 25 90% 12%;
+    --success: 140 50% 45%;
+    --success-foreground: 0 0% 100%;
+    --orchard-green: 120 30% 40%;
+    --orchard-brown: 25 40% 35%;
+    --tropical-purple: 280 45% 60%;
+    --tropical-purple-foreground: 0 0% 100%;
+    --earth: 30 25% 35%;
+    --leaf: 95 50% 45%;
+    --card-warm: 25 40% 16%;
+    --card-success: 140 20% 16%;
+
+    /* Dark mode gradients */
+    --gradient-citrus: linear-gradient(135deg, hsl(28 100% 60%), hsl(48 100% 55%));
+    --gradient-lime: linear-gradient(135deg, hsl(85 70% 50%), hsl(120 60% 45%));
+    --gradient-grapefruit: linear-gradient(135deg, hsl(350 80% 60%), hsl(28 100% 60%));
+    --gradient-sky: linear-gradient(180deg, hsl(25 40% 14%), hsl(25 40% 8%));
+    --gradient-card: linear-gradient(145deg, hsl(25 40% 12%), hsl(25 30% 15%));
+    --gradient-warm: linear-gradient(135deg, hsl(25 90% 55%), hsl(35 90% 60%));
+    --gradient-premium: linear-gradient(135deg, hsl(28 100% 60%), hsl(48 100% 55%), hsl(85 70% 50%));
+    --gradient-gold: linear-gradient(135deg, hsl(40 90% 55%), hsl(45 90% 65%));
+    --gradient-success: linear-gradient(135deg, hsl(140 50% 45%), hsl(150 45% 55%));
+    --gradient-orchard: linear-gradient(180deg, hsl(25 30% 12%) 0%, hsl(25 40% 10%) 40%, hsl(25 40% 8%) 100%);
+
+    /* Dark mode shadows */
+    --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.3);
+    --shadow-card: 0 8px 30px -8px hsl(0 0% 0% / 0.3);
+    --shadow-glow: 0 0 40px -10px hsl(28 100% 60% / 0.3);
+    --shadow-button: 0 6px 20px -4px hsl(0 0% 0% / 0.4);
+    --shadow-elevated: 0 12px 40px -8px hsl(0 0% 0% / 0.4), 0 4px 12px -4px hsl(0 0% 0% / 0.2);
+    --shadow-inner-glow: inset 0 1px 2px hsl(0 0% 100% / 0.05);
+
     --sidebar-background: 25 40% 10%;
     --sidebar-foreground: 45 100% 95%;
     --sidebar-primary: 28 100% 60%;
@@ -127,9 +188,11 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Fredoka', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
-  /* RTL Support */
   [dir="rtl"] {
     font-family: 'Noto Sans Hebrew', 'Noto Sans Arabic', 'Fredoka', sans-serif;
   }
@@ -140,6 +203,23 @@
 
   [lang="ar"] {
     font-family: 'Noto Sans Arabic', 'Fredoka', sans-serif;
+  }
+
+  .font-display {
+    font-family: 'Fredoka', 'Noto Sans Hebrew', sans-serif;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary rounded-lg;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
+    color: hsl(var(--foreground));
   }
 }
 
@@ -159,6 +239,10 @@
 
   .btn-citrus:active {
     transform: translateY(0) scale(0.98);
+  }
+
+  .btn-citrus:focus-visible {
+    @apply ring-2 ring-ring ring-offset-2;
   }
 
   .btn-lime {
@@ -182,7 +266,7 @@
   /* Game Card Styles */
   .game-card {
     @apply relative rounded-3xl p-6 transition-all duration-300 cursor-pointer;
-    background: hsl(var(--card));
+    background: var(--gradient-card);
     box-shadow: var(--shadow-card);
   }
 
@@ -311,6 +395,25 @@
     color: hsl(var(--primary-foreground));
   }
 
+  /* Glass panel — premium */
+  .glass-panel {
+    @apply rounded-2xl border border-border/50 backdrop-blur-md;
+    background: hsl(var(--card) / 0.7);
+  }
+
+  /* Premium badge styles */
+  .badge-gold {
+    background: var(--gradient-gold);
+    color: hsl(var(--gold-foreground));
+    @apply font-display font-bold text-xs px-2.5 py-0.5 rounded-full shadow-sm;
+  }
+
+  .badge-primary {
+    background: var(--gradient-premium);
+    color: hsl(var(--primary-foreground));
+    @apply font-display font-bold text-xs px-2.5 py-0.5 rounded-full shadow-sm;
+  }
+
   /* Citrus Background Pattern */
   .citrus-pattern {
     background-image: 
@@ -319,13 +422,17 @@
       radial-gradient(circle at 50% 50%, hsl(85 70% 45% / 0.05) 0%, transparent 70%);
   }
 
-  /* Floating citrus decorations */
-  .citrus-float {
-    animation: float 6s ease-in-out infinite;
+  /* Module card — from winter project */
+  .module-card {
+    @apply rounded-3xl p-6 flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 border-2 border-transparent;
+    background: var(--gradient-card);
+    box-shadow: var(--shadow-card);
   }
 
-  .citrus-float-delayed {
-    animation: float 6s ease-in-out infinite 2s;
+  .module-card:hover {
+    @apply border-primary/30;
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-glow);
   }
 }
 
@@ -373,18 +480,9 @@
 }
 
 @keyframes juice-drop {
-  0% {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(80px) scale(0.8);
-    opacity: 0.8;
-  }
-  100% {
-    transform: translateY(160px) scale(0.5);
-    opacity: 0;
-  }
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  50% { transform: translateY(80px) scale(0.8); opacity: 0.8; }
+  100% { transform: translateY(160px) scale(0.5); opacity: 0; }
 }
 
 @keyframes spin-slow {
@@ -392,9 +490,20 @@
   to { transform: rotate(360deg); }
 }
 
-@keyframes rotate-y-180 {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(180deg); }
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px -5px hsl(var(--primary) / 0.3); }
+  50% { box-shadow: 0 0 30px -5px hsl(var(--primary) / 0.5); }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 @layer utilities {
@@ -422,6 +531,24 @@
     animation: spin-slow 20s linear infinite;
   }
 
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-shimmer {
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .animate-gradient {
+    background-size: 200% 200%;
+    animation: gradient-shift 4s ease infinite;
+  }
+
   /* Text shadows for better readability */
   .text-shadow {
     text-shadow: 0 2px 4px hsl(25 80% 15% / 0.2);
@@ -446,5 +573,21 @@
 
   .rotate-y-180 {
     transform: rotateY(180deg);
+  }
+
+  /* Glass morphism utility */
+  .glass {
+    background: hsl(var(--card) / 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--border) / 0.5);
+  }
+
+  /* Text gradient utility */
+  .text-gradient {
+    background: var(--gradient-premium);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 }
