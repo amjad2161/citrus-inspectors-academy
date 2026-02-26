@@ -1,23 +1,30 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { GameType, useGame } from '@/contexts/GameContext';
+import { GameType } from '@/contexts/GameContext';
 import farmerImg from '@/assets/farmer-guide.png';
-import { Sparkles, TreePine, Flower2 } from 'lucide-react';
-import { startFootsteps, startOrchardAmbient, initAudio } from '@/utils/sounds';
 
-const GAME_META: Record<GameType, { emoji: string; color: string; zone: string }> = {
-  visualId: { emoji: '🔍', color: '#FF8C00', zone: 'citrus' },
-  matching: { emoji: '🔗', color: '#10B981', zone: 'greens' },
-  letterBox: { emoji: '🔤', color: '#3B82F6', zone: 'tropical' },
-  sorting: { emoji: '📦', color: '#8B5CF6', zone: 'vegetables' },
-  memory: { emoji: '🧠', color: '#EC4899', zone: 'tropical' },
-  bossMode: { emoji: '👾', color: '#EF4444', zone: 'citrus' },
-  juiceSqueeze: { emoji: '🧃', color: '#F59E0B', zone: 'citrus' },
-  trivia: { emoji: '❓', color: '#14B8A6', zone: 'greens' },
+const GAME_META: Record<GameType, { emoji: string; hue: number; zone: string }> = {
+  visualId: { emoji: '🔍', hue: 28, zone: 'citrus' },
+  matching: { emoji: '🔗', hue: 150, zone: 'greens' },
+  letterBox: { emoji: '🔤', hue: 210, zone: 'tropical' },
+  sorting: { emoji: '📦', hue: 270, zone: 'vegetables' },
+  memory: { emoji: '🧠', hue: 330, zone: 'tropical' },
+  bossMode: { emoji: '👾', hue: 0, zone: 'citrus' },
+  juiceSqueeze: { emoji: '🧃', hue: 40, zone: 'citrus' },
+  trivia: { emoji: '❓', hue: 170, zone: 'greens' },
 };
 
-const ZONE_TREES = ['🌳', '🌴', '🌿', '🍊', '🥕', '🍋', '🍇', '🥬', '🌺', '🪴', '🌻', '🍎'];
+const gameName: Record<GameType, Record<string, string>> = {
+  visualId: { he: 'זיהוי חזותי', ar: 'التعرف البصري', en: 'Visual ID' },
+  matching: { he: 'התאמה', ar: 'مطابقة', en: 'Matching' },
+  letterBox: { he: 'תיבת אותיות', ar: 'صندوق الحروف', en: 'Letter Box' },
+  sorting: { he: 'מיון', ar: 'تصنيف', en: 'Sorting' },
+  memory: { he: 'זיכרון', ar: 'ذاكرة', en: 'Memory' },
+  bossMode: { he: 'מצב בוס', ar: 'وضع الوحش', en: 'Boss Mode' },
+  juiceSqueeze: { he: 'סחיטת מיץ', ar: 'عصر العصير', en: 'Juice Squeeze' },
+  trivia: { he: 'חידון', ar: 'مسابقة', en: 'Trivia' },
+};
 
 interface OrchardJourneyProps {
   game: GameType;
@@ -26,260 +33,209 @@ interface OrchardJourneyProps {
 
 const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete }) => {
   const { language } = useLanguage();
-  const { soundEnabled } = useGame();
   const meta = GAME_META[game];
-  const [phase, setPhase] = useState<'walk' | 'arrive'>('walk');
-  const footstepsRef = useRef<{ stop: () => void } | null>(null);
-  const ambientRef = useRef<{ stop: () => void } | null>(null);
-
-  const gameName: Record<GameType, Record<string, string>> = {
-    visualId: { he: 'זיהוי חזותי', ar: 'التعرف البصري', en: 'Visual ID' },
-    matching: { he: 'התאמה', ar: 'مطابقة', en: 'Matching' },
-    letterBox: { he: 'תיבת אותיות', ar: 'صندوق الحروف', en: 'Letter Box' },
-    sorting: { he: 'מיון', ar: 'تصنيف', en: 'Sorting' },
-    memory: { he: 'זיכרון', ar: 'ذاكرة', en: 'Memory' },
-    bossMode: { he: 'מצב בוס', ar: 'وضع الوحش', en: 'Boss Mode' },
-    juiceSqueeze: { he: 'סחיטת מיץ', ar: 'عصر العصير', en: 'Juice Squeeze' },
-    trivia: { he: 'חידון', ar: 'مسابقة', en: 'Trivia' },
-  };
-
-  // Start audio on mount
-  useEffect(() => {
-    if (soundEnabled) {
-      initAudio();
-      footstepsRef.current = startFootsteps();
-      ambientRef.current = startOrchardAmbient();
-    }
-    return () => {
-      footstepsRef.current?.stop();
-      ambientRef.current?.stop();
-    };
-  }, [soundEnabled]);
-
-  // Stop footsteps on arrive
-  useEffect(() => {
-    if (phase === 'arrive') {
-      footstepsRef.current?.stop();
-    }
-  }, [phase]);
+  const [phase, setPhase] = useState<'enter' | 'bloom' | 'reveal'>('enter');
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase('arrive'), 2200);
-    const t2 = setTimeout(() => {
-      ambientRef.current?.stop();
-      onComplete();
-    }, 3200);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    const t1 = setTimeout(() => setPhase('bloom'), 1000);
+    const t2 = setTimeout(() => setPhase('reveal'), 2200);
+    const t3 = setTimeout(onComplete, 3200);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [onComplete]);
 
-  const walkText = language === 'he'
-    ? `עמוס הולך לאזור ${gameName[game].he}...`
+  const text = language === 'he'
+    ? phase === 'reveal' ? `🎉 הגענו ל${gameName[game].he}!` : `${gameName[game].he}...`
     : language === 'ar'
-    ? `عاموس يمشي إلى منطقة ${gameName[game].ar}...`
-    : `Amos walks to the ${gameName[game].en} zone...`;
+    ? phase === 'reveal' ? `🎉 وصلنا إلى ${gameName[game].ar}!` : `${gameName[game].ar}...`
+    : phase === 'reveal' ? `🎉 Welcome to ${gameName[game].en}!` : `${gameName[game].en}...`;
 
-  const arriveText = language === 'he'
-    ? `הגענו! 🎉 בואו נשחק!`
-    : language === 'ar'
-    ? `وصلنا! 🎉 هيا نلعب!`
-    : `We're here! 🎉 Let's play!`;
+  // Generate organic petal/leaf shapes
+  const petals = React.useMemo(() =>
+    Array.from({ length: 18 }, (_, i) => ({
+      id: i,
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      size: 12 + Math.random() * 30,
+      rotation: Math.random() * 360,
+      delay: Math.random() * 1.5,
+      hueShift: (Math.random() - 0.5) * 40,
+    }))
+  , []);
+
+  const rings = React.useMemo(() =>
+    Array.from({ length: 5 }, (_, i) => ({
+      id: i,
+      delay: i * 0.3,
+      scale: 0.3 + i * 0.4,
+    }))
+  , []);
 
   return (
     <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
+      exit={{ opacity: 0, scale: 1.1 }}
+      transition={{ duration: 0.4 }}
     >
-      {/* Background gradient */}
-      <div className="absolute inset-0" style={{
-        background: `linear-gradient(135deg, hsl(var(--background)) 0%, ${meta.color}15 50%, hsl(var(--background)) 100%)`,
-      }} />
-
-      {/* Scrolling path ground */}
+      {/* Deep gradient background that breathes */}
       <motion.div
-        className="absolute bottom-0 left-0 right-0 h-32"
-        style={{
-          background: `linear-gradient(0deg, hsl(120 30% 25% / 0.4) 0%, transparent 100%)`,
+        className="absolute inset-0"
+        animate={{
+          background: [
+            `radial-gradient(ellipse 80% 60% at 50% 50%, hsl(${meta.hue} 60% 15%) 0%, hsl(${meta.hue} 40% 6%) 100%)`,
+            `radial-gradient(ellipse 90% 70% at 50% 45%, hsl(${meta.hue} 70% 18%) 0%, hsl(${meta.hue} 40% 6%) 100%)`,
+            `radial-gradient(ellipse 80% 60% at 50% 50%, hsl(${meta.hue} 60% 15%) 0%, hsl(${meta.hue} 40% 6%) 100%)`,
+          ],
         }}
-      >
-        {/* Path line */}
+        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+      />
+
+      {/* Expanding concentric rings */}
+      {rings.map(ring => (
         <motion.div
-          className="absolute top-8 left-0 h-3 rounded-full"
+          key={ring.id}
+          className="absolute rounded-full border"
           style={{
-            background: `linear-gradient(90deg, hsl(30 60% 50% / 0.3), hsl(30 60% 50% / 0.6), hsl(30 60% 50% / 0.3))`,
-            width: '200%',
+            borderColor: `hsl(${meta.hue} 50% 40% / 0.15)`,
+            width: '100vmax',
+            height: '100vmax',
           }}
-          animate={{ x: [0, '-50%'] }}
-          transition={{ duration: 2, ease: 'linear', repeat: Infinity }}
+          initial={{ scale: 0, opacity: 0 }}
+          animate={phase !== 'enter' ? {
+            scale: [0, ring.scale, ring.scale + 0.1],
+            opacity: [0, 0.4, 0],
+          } : {}}
+          transition={{ duration: 2, delay: ring.delay, ease: 'easeOut' }}
         />
-      </motion.div>
+      ))}
 
-      {/* Scrolling trees and decorations */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {ZONE_TREES.map((tree, i) => (
-          <motion.div
-            key={i}
-            className="absolute text-3xl md:text-4xl"
-            style={{
-              bottom: `${60 + (i % 3) * 40}px`,
-              filter: i % 3 === 2 ? 'blur(2px) opacity(0.5)' : 'none',
-            }}
-            initial={{ x: `${100 + i * 180}px` }}
-            animate={{ x: '-100px' }}
-            transition={{
-              duration: 2.5 + (i % 3) * 0.5,
-              ease: 'linear',
-              repeat: Infinity,
-              delay: i * 0.25,
-            }}
-          >
-            {tree}
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Farmer walking */}
-      <motion.div
-        className="relative z-10 flex flex-col items-center"
-        animate={phase === 'walk'
-          ? { y: [0, -6, 0] }
-          : { scale: [1, 1.15, 1] }
-        }
-        transition={phase === 'walk'
-          ? { duration: 0.5, repeat: Infinity, ease: 'easeInOut' }
-          : { duration: 0.6, ease: 'easeOut' }
-        }
-      >
-        {/* Sparkles around farmer */}
-        {[0, 1, 2].map(i => (
-          <motion.div
-            key={i}
-            className="absolute pointer-events-none"
-            style={{ top: -10, left: -20 + i * 30 }}
-            animate={{
-              opacity: [0, 0.8, 0],
-              y: [-5, -25],
-              scale: [0.5, 1, 0.5],
-            }}
-            transition={{ duration: 1.2, delay: i * 0.3, repeat: Infinity }}
-          >
-            <Sparkles className="w-4 h-4" style={{ color: meta.color }} />
-          </motion.div>
-        ))}
-
-        {/* Farmer image */}
-        <motion.img
-          src={farmerImg}
-          alt="Amos"
-          className="w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-2xl"
-          style={{ mixBlendMode: 'multiply' }}
-          animate={phase === 'walk'
-            ? { rotate: [0, -3, 0, 3, 0] }
-            : { rotate: 0 }
-          }
-          transition={phase === 'walk'
-            ? { duration: 0.5, repeat: Infinity, ease: 'easeInOut' }
-            : { duration: 0.3 }
-          }
-        />
-
-        {/* Dust particles while walking */}
-        {phase === 'walk' && (
-          <div className="absolute bottom-0 flex gap-2">
-            {[0, 1, 2].map(i => (
-              <motion.div
-                key={i}
-                className="w-2 h-2 rounded-full bg-muted-foreground/30"
-                animate={{
-                  opacity: [0, 0.6, 0],
-                  y: [0, -8],
-                  x: [0, (i - 1) * 10],
-                  scale: [0.5, 1.2, 0],
-                }}
-                transition={{ duration: 0.6, delay: i * 0.15, repeat: Infinity }}
-              />
-            ))}
-          </div>
-        )}
-      </motion.div>
-
-      {/* Game destination icon */}
+      {/* Organic floating petals */}
       <AnimatePresence>
-        {phase === 'arrive' && (
+        {phase !== 'enter' && petals.map(p => (
           <motion.div
-            className="absolute z-10 flex flex-col items-center"
-            initial={{ opacity: 0, scale: 0, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-          >
+            key={p.id}
+            className="absolute rounded-full"
+            style={{
+              left: `${p.x}%`,
+              top: `${p.y}%`,
+              width: p.size,
+              height: p.size * 0.6,
+              borderRadius: '50% 50% 50% 0',
+              background: `hsl(${meta.hue + p.hueShift} 60% 55% / 0.3)`,
+              filter: 'blur(1px)',
+            }}
+            initial={{ scale: 0, opacity: 0, rotate: p.rotation }}
+            animate={{
+              scale: [0, 1.2, 1],
+              opacity: [0, 0.6, 0.3],
+              rotate: [p.rotation, p.rotation + 60],
+              y: [0, -40 - Math.random() * 60],
+            }}
+            exit={{ opacity: 0, scale: 0 }}
+            transition={{ duration: 2, delay: p.delay, ease: 'easeOut' }}
+          />
+        ))}
+      </AnimatePresence>
+
+      {/* Central composition */}
+      <div className="relative z-10 flex flex-col items-center gap-4">
+        {/* Glowing aura behind farmer */}
+        <motion.div
+          className="absolute rounded-full"
+          style={{
+            width: 200,
+            height: 200,
+            background: `radial-gradient(circle, hsl(${meta.hue} 70% 50% / 0.3) 0%, transparent 70%)`,
+            filter: 'blur(30px)',
+          }}
+          animate={phase === 'bloom' || phase === 'reveal' ? {
+            scale: [1, 1.5, 1.3],
+            opacity: [0, 0.8, 0.5],
+          } : { scale: 0, opacity: 0 }}
+          transition={{ duration: 1.2, ease: 'easeOut' }}
+        />
+
+        {/* Farmer - enters with a dramatic drop-in */}
+        <motion.div
+          className="relative"
+          initial={{ y: -100, opacity: 0, scale: 0.5 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.2 }}
+        >
+          <motion.img
+            src={farmerImg}
+            alt="Amos"
+            className="w-28 h-28 md:w-36 md:h-36 object-contain drop-shadow-2xl"
+            style={{ 
+              mixBlendMode: 'multiply',
+              maskImage: 'radial-gradient(ellipse at center, black 60%, transparent 90%)',
+              WebkitMaskImage: 'radial-gradient(ellipse at center, black 60%, transparent 90%)',
+            }}
+            animate={phase === 'reveal' ? {
+              scale: [1, 1.15, 1],
+              rotate: [0, -5, 5, 0],
+            } : {}}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
+          />
+        </motion.div>
+
+        {/* Game emoji - blooms from farmer */}
+        <AnimatePresence>
+          {(phase === 'bloom' || phase === 'reveal') && (
             <motion.div
-              className="text-6xl md:text-7xl mb-2"
-              animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
-              transition={{ duration: 0.8, ease: 'easeOut' }}
+              className="text-5xl md:text-6xl"
+              initial={{ scale: 0, opacity: 0, y: 20, rotate: -180 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotate: 0 }}
+              exit={{ scale: 0, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 12 }}
             >
               {meta.emoji}
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
 
-      {/* Text overlay */}
-      <motion.div
-        className="absolute top-1/4 left-0 right-0 text-center z-20 px-4"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-      >
+        {/* Text - cinematic reveal */}
         <motion.p
-          className="font-display text-xl md:text-2xl font-bold text-foreground"
-          style={{ textShadow: '0 2px 12px hsl(var(--background) / 0.8)' }}
           key={phase}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
+          className="font-display text-xl md:text-2xl font-bold text-center px-6"
+          style={{
+            color: `hsl(${meta.hue} 30% 85%)`,
+            textShadow: `0 0 30px hsl(${meta.hue} 60% 40% / 0.5)`,
+          }}
+          initial={{ opacity: 0, y: 15, filter: 'blur(8px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.5 }}
         >
-          {phase === 'walk' ? walkText : arriveText}
+          {text}
         </motion.p>
 
-        {/* Loading dots */}
-        {phase === 'walk' && (
-          <div className="flex justify-center gap-1.5 mt-3">
+        {/* Loading indicator - organic dots */}
+        {phase !== 'reveal' && (
+          <div className="flex gap-2 mt-2">
             {[0, 1, 2].map(i => (
               <motion.div
                 key={i}
                 className="w-2 h-2 rounded-full"
-                style={{ background: meta.color }}
-                animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.2, 0.8] }}
-                transition={{ duration: 0.8, delay: i * 0.2, repeat: Infinity }}
+                style={{ background: `hsl(${meta.hue} 60% 65%)` }}
+                animate={{
+                  scale: [0.8, 1.4, 0.8],
+                  opacity: [0.4, 1, 0.4],
+                }}
+                transition={{ duration: 0.7, delay: i * 0.15, repeat: Infinity }}
               />
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
 
-      {/* Signpost at arrival */}
-      <AnimatePresence>
-        {phase === 'arrive' && (
-          <motion.div
-            className="absolute bottom-40 right-1/4 z-10"
-            initial={{ opacity: 0, x: 50, rotate: -15 }}
-            animate={{ opacity: 1, x: 0, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 12 }}
-          >
-            <div className="flex flex-col items-center">
-              <div
-                className="px-4 py-2 rounded-xl font-display font-bold text-sm text-white shadow-lg"
-                style={{ background: meta.color }}
-              >
-                {meta.emoji} {gameName[game][language] || gameName[game].en}
-              </div>
-              <div className="w-1.5 h-10 rounded-b" style={{ background: `${meta.color}80` }} />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Corner vignette for depth */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(ellipse at center, transparent 50%, hsl(0 0% 0% / 0.4) 100%)',
+        }}
+      />
     </motion.div>
   );
 };

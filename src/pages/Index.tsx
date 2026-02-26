@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { LanguageProvider } from '@/contexts/LanguageContext';
-import { playSound, initAudio } from '@/utils/sounds';
 import { GameProvider, useGame, GameType } from '@/contexts/GameContext';
 import OrchardAurora from '@/components/OrchardAurora';
 import ProduceFall from '@/components/ProduceFall';
@@ -53,13 +52,11 @@ function GameContent() {
   const { 
     currentGame, setCurrentGame, currentQuestion, questionsPerRound, correctAnswers,
     resetGame, newAchievement, clearNewAchievement, completeGame,
-    newlyDiscoveredProduce, clearNewlyDiscovered, soundEnabled,
+    newlyDiscoveredProduce, clearNewlyDiscovered,
   } = useGame();
 
   const handleStart = () => setScreen('select');
   const handleSelectGame = (game: GameType) => { 
-    initAudio(); 
-    if (soundEnabled) playSound('gameStart'); 
     setJourneyGame(game); setCurrentGame(game); setScreen('journey'); 
   };
   const handleJourneyComplete = React.useCallback(() => { setScreen('playing'); setJourneyGame(null); }, []);
