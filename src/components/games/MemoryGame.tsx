@@ -6,6 +6,7 @@ import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
+import { ProduceImage } from '@/components/ProduceImage';
 import { Button } from '@/components/ui/button';
 import { Layers, Languages } from 'lucide-react';
 
@@ -193,7 +194,7 @@ export function MemoryGame() {
             <div className={`absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-2 ${card.isMatched ? 'ring-4 ring-correct' : ''}`}
               style={{ ...getCardStyle(card), boxShadow: card.isMatched ? '0 0 20px hsl(140 70% 45% / 0.3)' : 'var(--shadow-soft)', backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
               <span className="absolute top-1 right-1 text-xs">{getTypeLabel(card.type)}</span>
-              {card.type === 'image' ? <span className="text-4xl md:text-5xl">{card.content}</span> : <span className="text-lg md:text-xl font-bold text-center" dir={card.type === 'ar' || card.type === 'he' ? 'rtl' : 'ltr'}>{card.content}</span>}
+              {card.type === 'image' ? <ProduceImage id={card.fruit.id} emoji={card.fruit.emoji} size="lg" /> : <span className="text-lg md:text-xl font-bold text-center" dir={card.type === 'ar' || card.type === 'he' ? 'rtl' : 'ltr'}>{card.content}</span>}
             </div>
           </div>
         ))}

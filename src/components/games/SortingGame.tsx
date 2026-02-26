@@ -5,6 +5,7 @@ import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, initAudio } from '@/utils/sounds';
+import { ProduceImage } from '@/components/ProduceImage';
 import { Palette, Droplets, Ruler, Apple, Leaf } from 'lucide-react';
 
 type SortingCriteria = 'category' | 'color' | 'taste' | 'season';
@@ -202,7 +203,7 @@ export function SortingGame() {
                 {box.label[language]}
               </div>
               <div className="flex flex-wrap gap-2 justify-center mt-2">
-                {sortedInBox.map((fruit) => <div key={fruit.visibleId} className="text-3xl animate-bounce-in">{fruit.emoji}</div>)}
+                {sortedInBox.map((fruit) => <div key={fruit.visibleId} className="animate-bounce-in"><ProduceImage id={fruit.id} emoji={fruit.emoji} size="sm" /></div>)}
               </div>
               {sortedInBox.length === 0 && <div className="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none"><span className="text-5xl">📦</span></div>}
             </div>
@@ -216,7 +217,7 @@ export function SortingGame() {
             onTouchStart={() => handleTouchStart(fruit.visibleId)}
             className={`fruit-card flex flex-col items-center gap-2 p-4 cursor-grab active:cursor-grabbing transition-all duration-200 ${draggedFruit === fruit.visibleId ? 'opacity-50 scale-95' : 'hover:scale-110'}`}
             style={{ animationDelay: `${index * 0.1}s`, background: `linear-gradient(135deg, ${fruit.color}20 0%, ${fruit.color}10 100%)` }}>
-            <span className="text-4xl md:text-5xl">{fruit.emoji}</span>
+            <ProduceImage id={fruit.id} emoji={fruit.emoji} size="lg" />
             <span className="text-sm font-medium text-foreground">{t(fruit.nameKey)}</span>
           </div>
         )) : (
