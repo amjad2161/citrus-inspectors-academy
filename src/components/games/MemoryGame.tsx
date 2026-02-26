@@ -85,7 +85,7 @@ export function MemoryGame() {
     if (isChecking) return;
     const card = cards.find(c => c.id === cardId);
     if (!card || card.isFlipped || card.isMatched) return;
-    if (soundEnabled) playSound('click');
+    if (soundEnabled) playSound('cardFlip');
 
     setCards(prev => prev.map(c => c.id === cardId ? { ...c, isFlipped: true } : c));
     const newFlipped = [...flippedCards, cardId];

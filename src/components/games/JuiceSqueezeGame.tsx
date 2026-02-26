@@ -104,7 +104,7 @@ export function JuiceSqueezeGame() {
           // Question revealed at 100%
           if (newProgress >= 100) {
             setQuestionRevealed(true);
-            if (soundEnabled) playSound('correct');
+            if (soundEnabled) playSound('squeeze');
           }
           
           return newProgress;
