@@ -30,7 +30,7 @@ const modeTranslations = {
 };
 
 export function MemoryGame() {
-  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled } = useGame();
+  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled, discoverProduce } = useGame();
   const { t, language } = useLanguage();
 
   const [mode, setMode] = useState<MemoryMode | null>(null);
@@ -105,6 +105,8 @@ export function MemoryGame() {
           setCards(prev => prev.map(c => newFlipped.includes(c.id) ? { ...c, isMatched: true } : c));
           addScore(mode === 'pairs' ? 15 : 25);
           incrementStreak();
+          const matchedCard = cards.find(c => c.id === newFlipped[0]);
+          if (matchedCard) discoverProduce(matchedCard.fruit.id);
           const newMatchedPairs = matchedPairs + 1;
           setMatchedPairs(newMatchedPairs);
           if (newMatchedPairs >= totalPairs) { if (soundEnabled) playSound('complete'); setShowConfetti(true); setTimeout(() => setShowConfetti(false), 2500); }

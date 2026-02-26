@@ -60,6 +60,7 @@ interface GameState {
   bossesDefeated: number;
   unlockedAchievements: string[];
   newAchievement: Achievement | null;
+  discoveredProduce: string[];
 }
 
 interface GameContextType extends GameState {
@@ -87,6 +88,7 @@ interface GameContextType extends GameState {
   setActiveTeam: (index: number) => void;
   nextTeam: () => void;
   resetTeamScores: () => void;
+  discoverProduce: (produceId: string) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -99,7 +101,7 @@ const loadPersistedStats = () => {
     console.error('Failed to load achievements:', e);
   }
   return {
-    totalScore: 0, maxStreak: 0, perfectGames: 0, gamesPlayed: 0, bossesDefeated: 0, unlockedAchievements: [],
+    totalScore: 0, maxStreak: 0, perfectGames: 0, gamesPlayed: 0, bossesDefeated: 0, unlockedAchievements: [], discoveredProduce: [],
   };
 };
 
@@ -131,6 +133,7 @@ const initialState: GameState = {
   bossesDefeated: persistedStats.bossesDefeated,
   unlockedAchievements: persistedStats.unlockedAchievements,
   newAchievement: null,
+  discoveredProduce: persistedStats.discoveredProduce || [],
 };
 
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -140,9 +143,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const dataToSave = {
       totalScore: state.totalScore, maxStreak: state.maxStreak, perfectGames: state.perfectGames,
       gamesPlayed: state.gamesPlayed, bossesDefeated: state.bossesDefeated, unlockedAchievements: state.unlockedAchievements,
+      discoveredProduce: state.discoveredProduce,
     };
     localStorage.setItem('citrus-achievements', JSON.stringify(dataToSave));
-  }, [state.totalScore, state.maxStreak, state.perfectGames, state.gamesPlayed, state.bossesDefeated, state.unlockedAchievements]);
+  }, [state.totalScore, state.maxStreak, state.perfectGames, state.gamesPlayed, state.bossesDefeated, state.unlockedAchievements, state.discoveredProduce]);
 
   const checkAchievements = useCallback((newState: GameState): Achievement | null => {
     for (const achievement of achievements) {
@@ -221,6 +225,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const clearNewAchievement = useCallback(() => setState(prev => ({ ...prev, newAchievement: null })), []);
 
+  const discoverProduce = useCallback((produceId: string) => {
+    setState(prev => {
+      if (prev.discoveredProduce.includes(produceId)) return prev;
+      return { ...prev, discoveredProduce: [...prev.discoveredProduce, produceId] };
+    });
+  }, []);
+
   const setTeams = useCallback((teams: Team[]) => setState(prev => ({ ...prev, teams })), []);
   const addTeam = useCallback((name?: string) => {
     setState(prev => {
@@ -256,7 +267,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ...state, setCurrentGame, setGameMode, addScore, incrementStreak, resetStreak, nextQuestion,
       resetGame, setQuestionsPerRound, toggleSound, toggleProjectorMode, getRandomFruits, getRandomFruit,
       shuffleArray, completeGame, defeatBoss, clearNewAchievement, setTeams, addTeam, removeTeam,
-      updateTeamName, addTeamScore, setActiveTeam, nextTeam, resetTeamScores,
+      updateTeamName, addTeamScore, setActiveTeam, nextTeam, resetTeamScores, discoverProduce,
     }}>
       {children}
     </GameContext.Provider>

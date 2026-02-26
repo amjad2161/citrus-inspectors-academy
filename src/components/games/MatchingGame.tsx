@@ -23,6 +23,7 @@ export function MatchingGame() {
     questionsPerRound,
     shuffleArray,
     soundEnabled,
+    discoverProduce,
   } = useGame();
   const { t, language } = useLanguage();
 
@@ -95,6 +96,7 @@ export function MatchingGame() {
         ));
         addScore(15);
         incrementStreak();
+        discoverProduce(selectedItem.fruit.id);
         setMatchedCount(prev => prev + 1);
         setShowSuccess(true);
         setTimeout(() => setShowSuccess(false), 1500);

@@ -32,6 +32,7 @@ export function JuiceSqueezeGame() {
     questionsPerRound,
     shuffleArray,
     soundEnabled,
+    discoverProduce,
   } = useGame();
   const { t, language } = useLanguage();
 
@@ -127,6 +128,7 @@ export function JuiceSqueezeGame() {
       if (soundEnabled) playSound('correct');
       addScore(10 + Math.floor(juiceLevel / 10));
       incrementStreak();
+      if (currentFruit) discoverProduce(currentFruit.id);
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 1500);
       if (currentQuestion >= questionsPerRound) {

@@ -68,7 +68,7 @@ const categoryEmojis: Record<string, string> = {
 };
 
 export function TriviaGame() {
-  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled } = useGame();
+  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled, discoverProduce } = useGame();
   const { t, language } = useLanguage();
 
   const [questions, setQuestions] = useState<TriviaQuestion[]>([]);
