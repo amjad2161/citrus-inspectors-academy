@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 
-export default {
+const config = {
   darkMode: ["class"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
@@ -22,6 +22,7 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
+          glow: "hsl(var(--primary-glow))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -63,6 +64,22 @@ export default {
           DEFAULT: "hsl(var(--bonus))",
           foreground: "hsl(var(--bonus-foreground))",
         },
+        gold: {
+          DEFAULT: "hsl(var(--gold))",
+          foreground: "hsl(var(--gold-foreground))",
+        },
+        "warm-orange": {
+          DEFAULT: "hsl(var(--warm-orange))",
+          foreground: "hsl(var(--warm-orange-foreground))",
+        },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        "tropical-purple": {
+          DEFAULT: "hsl(var(--tropical-purple))",
+          foreground: "hsl(var(--tropical-purple-foreground))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -76,6 +93,7 @@ export default {
       },
       fontFamily: {
         sans: ['Fredoka', 'sans-serif'],
+        display: ['Fredoka', 'Noto Sans Hebrew', 'sans-serif'],
         hebrew: ['Noto Sans Hebrew', 'Fredoka', 'sans-serif'],
         arabic: ['Noto Sans Arabic', 'Fredoka', 'sans-serif'],
       },
@@ -92,6 +110,7 @@ export default {
         'card': 'var(--shadow-card)',
         'button': 'var(--shadow-button)',
         'glow': 'var(--shadow-glow)',
+        'elevated': 'var(--shadow-elevated)',
       },
       keyframes: {
         "accordion-down": {
@@ -143,3 +162,5 @@ export default {
   },
   plugins: [require("tailwindcss-animate")],
 } satisfies Config;
+
+export default config;

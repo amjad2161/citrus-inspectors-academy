@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { GameProvider, useGame, GameType } from '@/contexts/GameContext';
-import { CitrusBackground } from '@/components/CitrusBackground';
-import { FloatingElements } from '@/components/FloatingElements';
+import OrchardAurora from '@/components/OrchardAurora';
+import ProduceFall from '@/components/ProduceFall';
+import FarmerMascot from '@/components/FarmerMascot';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
-import { GameSelector } from '@/components/GameSelector';
 import { GameHeader } from '@/components/GameHeader';
 import { VisualIdGame } from '@/components/games/VisualIdGame';
 import { MatchingGame } from '@/components/games/MatchingGame';
@@ -19,20 +19,32 @@ import { AchievementPopup } from '@/components/AchievementPopup';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
 import { TeamScoreboard } from '@/components/TeamScoreboard';
 import { InstallPWA } from '@/components/InstallPWA';
+import OrchardGateOpening from '@/components/OrchardGateOpening';
+import OrchardChapterCard from '@/components/OrchardChapterCard';
+import OrchardParticleBurst from '@/components/OrchardParticleBurst';
+import GameNarrator from '@/components/GameNarrator';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Sparkles, Leaf, BookOpen } from 'lucide-react';
 
 type Screen = 'welcome' | 'select' | 'playing' | 'certificate';
 
-const pageTransition = {
-  initial: { opacity: 0, scale: 0.96, y: 20 },
-  animate: { opacity: 1, scale: 1, y: 0 },
-  exit: { opacity: 0, scale: 0.96, y: -20 },
-  transition: { duration: 0.4, ease: 'easeInOut' as const },
-};
+const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he: string; ar: string; en: string } }[] = [
+  { key: 'visualId', emoji: '🔍', gradient: 'from-orange-500 to-amber-400', storyKey: { he: 'זהו את הפרי או הירק לפי התמונה!', ar: 'تعرّف على الفاكهة أو الخضار من الصورة!', en: 'Identify the fruit or veggie by its picture!' } },
+  { key: 'matching', emoji: '🔗', gradient: 'from-green-500 to-emerald-400', storyKey: { he: 'חברו בין השמות לתמונות הנכונות', ar: 'اربط بين الأسماء والصور الصحيحة', en: 'Match the names to the correct pictures' } },
+  { key: 'letterBox', emoji: '🔤', gradient: 'from-blue-500 to-cyan-400', storyKey: { he: 'בנו את שם הפרי אות אחרי אות', ar: 'ابنِ اسم الفاكهة حرفاً بحرف', en: 'Build the fruit name letter by letter' } },
+  { key: 'sorting', emoji: '📦', gradient: 'from-purple-500 to-violet-400', storyKey: { he: 'מיינו פירות וירקות לקטגוריות', ar: 'صنّف الفواكه والخضروات حسب الفئات', en: 'Sort fruits and veggies into categories' } },
+  { key: 'memory', emoji: '🧠', gradient: 'from-pink-500 to-rose-400', storyKey: { he: 'מצאו את הזוגות התואמים בזיכרון', ar: 'اعثر على الأزواج المتطابقة من الذاكرة', en: 'Find matching pairs from memory' } },
+  { key: 'bossMode', emoji: '👾', gradient: 'from-red-500 to-orange-500', storyKey: { he: 'כל הכיתה נגד הבוס! עבודת צוות!', ar: 'كل الصف ضد الوحش! عمل جماعي!', en: 'The whole class vs the Boss! Teamwork!' } },
+  { key: 'juiceSqueeze', emoji: '🧃', gradient: 'from-yellow-500 to-amber-400', storyKey: { he: 'סחטו מיץ וגלו עובדות מפתיעות', ar: 'اعصر العصير واكتشف حقائق مدهشة', en: 'Squeeze juice and discover fun facts' } },
+  { key: 'trivia', emoji: '❓', gradient: 'from-teal-500 to-green-400', storyKey: { he: 'חידון ידע על פירות וירקות', ar: 'مسابقة معرفية عن الفواكه والخضروات', en: 'Trivia quiz about fruits and vegetables' } },
+];
 
 function GameContent() {
   const [screen, setScreen] = useState<Screen>('welcome');
+  const [gateOpen, setGateOpen] = useState(false);
   const [showAchievements, setShowAchievements] = useState(false);
+  const { language, t } = useLanguage();
   const { 
     currentGame, setCurrentGame, currentQuestion, questionsPerRound, correctAnswers,
     resetGame, newAchievement, clearNewAchievement, completeGame,
@@ -41,7 +53,7 @@ function GameContent() {
   const handleStart = () => setScreen('select');
   const handleSelectGame = (game: GameType) => { setCurrentGame(game); setScreen('playing'); };
   const handleHome = () => { resetGame(); setScreen('select'); };
-  const handleBackToWelcome = () => { resetGame(); setScreen('welcome'); };
+  const handleBackToWelcome = () => { resetGame(); setScreen('welcome'); setGateOpen(false); };
 
   React.useEffect(() => {
     if (screen === 'playing' && currentQuestion > questionsPerRound) {
@@ -65,31 +77,93 @@ function GameContent() {
     }
   };
 
+  const introText = language === 'he' 
+    ? 'ברוכים הבאים לפרדס הקסום! כאן תלמדו על פירות, ירקות, הדרים וירוקים דרך משחקים מהנים. בחרו משחק והתחילו את ההרפתקה!' 
+    : language === 'ar' 
+    ? 'مرحباً بكم في البستان السحري! هنا ستتعلمون عن الفواكه والخضروات والحمضيات من خلال ألعاب ممتعة. اختاروا لعبة وابدأوا المغامرة!'
+    : 'Welcome to the Magic Orchard! Learn about fruits, vegetables, citrus and greens through fun games. Pick a game and start the adventure!';
+
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {screen !== 'welcome' && <CitrusBackground />}
-      {screen !== 'welcome' && <FloatingElements />}
+    <div className="min-h-screen relative overflow-hidden bg-background">
+      <OrchardAurora />
+      {screen !== 'welcome' && <ProduceFall />}
 
       <AnimatePresence mode="wait">
         {screen === 'welcome' && (
-          <motion.div key="welcome" {...pageTransition}>
+          <motion.div key="welcome"
+            initial={{ opacity: 0, y: 18, scale: 0.98, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -12, scale: 0.98, filter: 'blur(4px)' }}
+            transition={{ type: 'spring', stiffness: 260, damping: 25, mass: 0.8 }}
+          >
             <WelcomeScreen onStart={handleStart} />
           </motion.div>
         )}
 
         {screen === 'select' && (
-          <motion.div key="select" {...pageTransition} className="relative z-10">
+          <motion.div key="select"
+            initial={{ opacity: 0, y: 18, scale: 0.98, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -12, scale: 0.98, filter: 'blur(4px)' }}
+            transition={{ type: 'spring', stiffness: 260, damping: 25, mass: 0.8 }}
+            className="relative z-10"
+          >
             <GameHeader 
               onHomeClick={handleBackToWelcome} 
               showSettings={false} 
               onAchievementsClick={() => setShowAchievements(true)}
             />
-            <GameSelector onSelectGame={handleSelectGame} />
+
+            <OrchardGateOpening isOpen={gateOpen} onOpen={() => setGateOpen(true)}>
+              <div className="max-w-6xl mx-auto px-4 pb-10">
+                {/* Narrator */}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-8">
+                  <GameNarrator text={introText} autoPlay delay={600} />
+                </motion.div>
+
+                {/* Section heading */}
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex items-center gap-3 mb-6">
+                  <div className="h-px flex-1" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--primary) / 0.2), transparent)' }} />
+                  <div className="flex items-center gap-2 text-muted-foreground font-display text-sm">
+                    <BookOpen className="w-4 h-4" />
+                    <span>{language === 'he' ? '8 משחקי הרפתקאות' : language === 'ar' ? '8 ألعاب مغامرات' : '8 Adventure Games'}</span>
+                  </div>
+                  <div className="h-px flex-1" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--primary) / 0.2), transparent)' }} />
+                </motion.div>
+
+                {/* Chapter grid with particle burst */}
+                <OrchardParticleBurst>
+                  {(triggerBurst) => (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5" role="navigation" aria-label="Game chapters">
+                      {chapters.map((ch, i) => (
+                        <OrchardChapterCard
+                          key={ch.key}
+                          index={i}
+                          emoji={ch.emoji}
+                          title={t(ch.key)}
+                          storySnippet={ch.storyKey[language]}
+                          gameType={ch.key}
+                          gradient={ch.gradient}
+                          onSelect={handleSelectGame}
+                          onParticleBurst={triggerBurst}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </OrchardParticleBurst>
+              </div>
+            </OrchardGateOpening>
           </motion.div>
         )}
 
         {screen === 'playing' && (
-          <motion.div key="playing" {...pageTransition} className="relative z-10">
+          <motion.div key="playing"
+            initial={{ opacity: 0, y: 18, scale: 0.98, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -12, scale: 0.98, filter: 'blur(4px)' }}
+            transition={{ type: 'spring', stiffness: 260, damping: 25, mass: 0.8 }}
+            className="relative z-10"
+          >
             <GameHeader 
               onHomeClick={handleHome}
               onAchievementsClick={() => setShowAchievements(true)}
@@ -102,11 +176,19 @@ function GameContent() {
         )}
 
         {screen === 'certificate' && (
-          <motion.div key="certificate" {...pageTransition}>
+          <motion.div key="certificate"
+            initial={{ opacity: 0, y: 18, scale: 0.98, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -12, scale: 0.98, filter: 'blur(4px)' }}
+            transition={{ type: 'spring', stiffness: 260, damping: 25, mass: 0.8 }}
+          >
             <Certificate onClose={handleHome} />
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Farmer Mascot — always visible except welcome */}
+      {screen !== 'welcome' && <FarmerMascot visible />}
 
       {newAchievement && (
         <AchievementPopup achievement={newAchievement} onClose={clearNewAchievement} />
@@ -115,16 +197,32 @@ function GameContent() {
         <AchievementsPanel onClose={() => setShowAchievements(false)} />
       )}
       <InstallPWA />
+
+      {/* Footer */}
+      {screen === 'select' && (
+        <footer className="relative z-20 text-center py-8 px-4">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }} className="flex flex-col items-center gap-2">
+            <div className="h-px w-24 mx-auto mb-2" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--muted-foreground) / 0.2), transparent)' }} />
+            <p className="text-muted-foreground text-xs font-display">
+              🌳 {language === 'he' ? 'הפרדס הקסום' : language === 'ar' ? 'البستان السحري' : 'The Magic Orchard'} • עברית • العربية • English
+            </p>
+          </motion.div>
+        </footer>
+      )}
     </div>
   );
 }
 
-const Index = () => (
-  <LanguageProvider>
-    <GameProvider>
-      <GameContent />
-    </GameProvider>
-  </LanguageProvider>
-);
+function GameContentWrapper() {
+  return (
+    <LanguageProvider>
+      <GameProvider>
+        <GameContent />
+      </GameProvider>
+    </LanguageProvider>
+  );
+}
+
+const Index = () => <GameContentWrapper />;
 
 export default Index;
