@@ -157,6 +157,38 @@ export const translations: Translations = {
     en: 'Kumquat',
   },
 
+  // New produce
+  mango: { he: 'מנגו', ar: 'مانجو', en: 'Mango' },
+  pineapple: { he: 'אננס', ar: 'أناناس', en: 'Pineapple' },
+  banana: { he: 'בננה', ar: 'موز', en: 'Banana' },
+  passionfruit: { he: 'פסיפלורה', ar: 'ماراكويا', en: 'Passion Fruit' },
+  watermelon: { he: 'אבטיח', ar: 'بطيخ', en: 'Watermelon' },
+  tomato: { he: 'עגבנייה', ar: 'طماطم', en: 'Tomato' },
+  carrot: { he: 'גזר', ar: 'جزر', en: 'Carrot' },
+  pepper: { he: 'פלפל', ar: 'فلفل', en: 'Pepper' },
+  cucumber: { he: 'מלפפון', ar: 'خيار', en: 'Cucumber' },
+  spinach: { he: 'תרד', ar: 'سبانخ', en: 'Spinach' },
+  broccoli: { he: 'ברוקולי', ar: 'بروكلي', en: 'Broccoli' },
+  avocado: { he: 'אבוקדו', ar: 'أفوكادو', en: 'Avocado' },
+
+  // Orchard zones
+  zoneCitrus: { he: 'מטע ההדרים', ar: 'بستان الحمضيات', en: 'Citrus Grove' },
+  zoneTropical: { he: 'החממה הטרופית', ar: 'الدفيئة الاستوائية', en: 'Tropical Greenhouse' },
+  zoneVegetables: { he: 'גינת הירקות', ar: 'حديقة الخضروات', en: 'Vegetable Garden' },
+  zoneGreens: { he: 'פינת הירוקים', ar: 'ركن الخضراوات الورقية', en: 'Greens Corner' },
+
+  // Orchard UI
+  orchardTitle: { he: 'הפרדס הקסום', ar: 'البستان السحري', en: 'The Magic Orchard' },
+  orchardSubtitle: { he: 'צאו למסע בין הפירות והירקות!', ar: 'انطلقوا في رحلة بين الفواكه والخضروات!', en: 'Explore the world of fruits and vegetables!' },
+  farmerWelcome: { he: 'שלום! אני עמוס האיכר. בואו ללמוד על פירות וירקות!', ar: 'مرحباً! أنا عاموس المزارع. تعالوا نتعلم عن الفواكه والخضروات!', en: "Hello! I'm Amos the Farmer. Let's learn about fruits and vegetables!" },
+  exploreZone: { he: 'חקרו את האזור', ar: 'استكشفوا المنطقة', en: 'Explore the zone' },
+  learnMore: { he: 'למדו עוד', ar: 'تعلم المزيد', en: 'Learn more' },
+  enterOrchard: { he: 'כנסו לפרדס', ar: 'ادخلوا البستان', en: 'Enter the Orchard' },
+
+  // Juice Squeeze game
+  juiceSqueeze: { he: 'סחיטת מיצים', ar: 'عصر العصير', en: 'Juice Squeeze' },
+  juiceSqueezeDesc: { he: 'סחטו פרי וגלו מה בפנים', ar: 'اعصر الفاكهة واكتشف ما بداخلها', en: 'Squeeze fruit and discover what\'s inside' },
+
   // Colors
   colorOrange: {
     he: 'כתום',

@@ -1,275 +1,238 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, TreePine, Leaf } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import farmerGuide from '@/assets/farmer-guide.png';
+import orchardWorld from '@/assets/orchard-world.jpg';
 import charOrange from '@/assets/char-orange.png';
 import charLemon from '@/assets/char-lemon.png';
 import charWatermelon from '@/assets/char-watermelon.png';
 import charGrape from '@/assets/char-grape.png';
-import heroBanner from '@/assets/hero-banner.jpg';
 
 interface WelcomeScreenProps {
   onStart: () => void;
 }
 
-const characters = [
-  { src: charOrange, name: 'Orange', delay: 0.5 },
-  { src: charLemon, name: 'Lemon', delay: 0.7 },
-  { src: charWatermelon, name: 'Watermelon', delay: 0.9 },
-  { src: charGrape, name: 'Grape', delay: 1.1 },
-];
-
 export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
   const { t, language } = useLanguage();
-  const [showContent, setShowContent] = useState(false);
-  const [activeChatBubble, setActiveChatBubble] = useState(-1);
+  const [phase, setPhase] = useState<'intro' | 'farmer' | 'ready'>('intro');
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowContent(true), 600);
-    return () => clearTimeout(timer);
+    const t1 = setTimeout(() => setPhase('farmer'), 2000);
+    const t2 = setTimeout(() => setPhase('ready'), 4500);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
-  useEffect(() => {
-    if (!showContent) return;
-    const interval = setInterval(() => {
-      setActiveChatBubble(prev => (prev + 1) % 4);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [showContent]);
-
-  const chatMessages = [
-    { he: '!בואו נשחק', ar: '!هيا نلعب', en: "Let's play!" },
-    { he: '!אני אלמד אתכם', ar: '!سأعلمكم', en: "I'll teach you!" },
-    { he: '?מי מוכן', ar: '؟من مستعد', en: 'Who\'s ready?' },
-    { he: '!יאללה', ar: '!يلا', en: "Let's go!" },
-  ];
-
   return (
-    <div className="relative z-10 flex flex-col items-center min-h-screen overflow-hidden">
-      {/* Cinematic hero background */}
+    <div className="relative z-10 min-h-screen overflow-hidden">
+      {/* Full-screen orchard background */}
       <motion.div 
-        className="absolute inset-0 z-0"
-        initial={{ scale: 1.1, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 2, ease: 'easeOut' }}
+        className="absolute inset-0"
+        initial={{ scale: 1.15 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 4, ease: 'easeOut' }}
       >
-        <img 
-          src={heroBanner} 
-          alt="" 
-          className="w-full h-full object-cover"
-        />
-        <div 
-          className="absolute inset-0"
-          style={{
-            background: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0.7) 100%)',
-          }}
-        />
+        <img src={orchardWorld} alt="" className="w-full h-full object-cover" />
+        {/* Cinematic vignette */}
+        <div className="absolute inset-0" style={{
+          background: 'radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.4) 100%)',
+        }} />
+        <div className="absolute inset-0" style={{
+          background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 30%, transparent 60%, rgba(0,0,0,0.5) 100%)',
+        }} />
       </motion.div>
 
-      {/* Floating sparkle particles */}
-      {Array.from({ length: 20 }).map((_, i) => (
+      {/* Floating light particles */}
+      {Array.from({ length: 30 }).map((_, i) => (
         <motion.div
           key={i}
-          className="absolute w-1 h-1 rounded-full bg-yellow-300"
+          className="absolute rounded-full"
           style={{
+            width: 2 + Math.random() * 4,
+            height: 2 + Math.random() * 4,
             left: `${Math.random() * 100}%`,
             top: `${Math.random() * 100}%`,
+            background: `hsl(${40 + Math.random() * 30}, 100%, ${70 + Math.random() * 20}%)`,
           }}
           animate={{
-            opacity: [0, 1, 0],
-            scale: [0, 1.5, 0],
-            y: [0, -30],
+            opacity: [0, 0.8, 0],
+            y: [0, -40 - Math.random() * 40],
+            x: [0, (Math.random() - 0.5) * 20],
           }}
           transition={{
-            duration: 2 + Math.random() * 3,
+            duration: 3 + Math.random() * 4,
             repeat: Infinity,
-            delay: Math.random() * 5,
+            delay: Math.random() * 6,
             ease: 'easeInOut',
           }}
         />
       ))}
 
-      {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen p-6 text-center">
+      {/* Content layer */}
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen p-4 md:p-6">
         
-        {/* Logo / Title */}
+        {/* Title with cinematic reveal */}
         <motion.div
-          initial={{ y: -60, opacity: 0 }}
+          className="text-center mb-6"
+          initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 1, delay: 0.3, type: 'spring', stiffness: 60 }}
-          className="mb-4"
+          transition={{ duration: 1.2, delay: 0.3, type: 'spring', stiffness: 50 }}
         >
-          <h1 
-            className="text-5xl md:text-7xl lg:text-8xl font-bold drop-shadow-2xl"
-            style={{
-              background: 'linear-gradient(135deg, #FFD700 0%, #FF8C00 30%, #FF6B00 60%, #FFD700 100%)',
-              backgroundSize: '200% 200%',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-              filter: 'drop-shadow(0 4px 20px rgba(255,140,0,0.5))',
-            }}
+          <motion.div className="flex items-center justify-center gap-3 mb-2">
+            <Leaf className="w-8 h-8 text-green-300" />
+            <h1 
+              className="text-4xl md:text-6xl lg:text-7xl font-bold"
+              style={{
+                background: 'linear-gradient(135deg, #FFD700 0%, #FF8C00 40%, #FF6B00 70%, #FFD700 100%)',
+                backgroundSize: '200% 200%',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                filter: 'drop-shadow(0 3px 15px rgba(255,140,0,0.6))',
+              }}
+            >
+              {t('orchardTitle')}
+            </h1>
+            <TreePine className="w-8 h-8 text-green-300" />
+          </motion.div>
+          <motion.p 
+            className="text-white/90 text-lg md:text-xl font-medium"
+            style={{ textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1 }}
           >
-            {t('appTitle')}
-          </h1>
-          
-          {/* Animated underline */}
-          <motion.div
-            className="h-1.5 rounded-full mx-auto mt-3"
-            style={{
-              width: '50%',
-              background: 'linear-gradient(90deg, transparent, #FFD700, #FF8C00, #FFD700, transparent)',
-            }}
-            animate={{ opacity: [0.5, 1, 0.5], scaleX: [0.8, 1, 0.8] }}
+            {t('orchardSubtitle')}
+          </motion.p>
+        </motion.div>
+
+        {/* Farmer + Characters composition */}
+        <motion.div 
+          className="relative flex items-end justify-center mb-6"
+          initial={{ y: 80, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.6, type: 'spring', stiffness: 50 }}
+        >
+          {/* Characters flanking farmer */}
+          {[
+            { src: charOrange, x: -110, y: 10, size: 'w-16 h-16 md:w-20 md:h-20', delay: 1.5 },
+            { src: charLemon, x: -65, y: -5, size: 'w-14 h-14 md:w-18 md:h-18', delay: 1.7 },
+            { src: charGrape, x: 65, y: -5, size: 'w-14 h-14 md:w-18 md:h-18', delay: 1.9 },
+            { src: charWatermelon, x: 110, y: 10, size: 'w-16 h-16 md:w-20 md:h-20', delay: 2.1 },
+          ].map((char, i) => (
+            <motion.img
+              key={i}
+              src={char.src}
+              alt=""
+              className={`absolute ${char.size} object-contain`}
+              style={{
+                left: `calc(50% + ${char.x}px)`,
+                bottom: char.y,
+                transform: 'translateX(-50%)',
+                filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.3))',
+              }}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1, y: [0, -6, 0] }}
+              transition={{
+                scale: { delay: char.delay, type: 'spring', stiffness: 200 },
+                opacity: { delay: char.delay },
+                y: { duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 },
+              }}
+            />
+          ))}
+
+          {/* Farmer */}
+          <motion.img
+            src={farmerGuide}
+            alt="Farmer guide"
+            className="w-36 h-36 md:w-48 md:h-48 object-contain relative z-10"
+            style={{ filter: 'drop-shadow(0 8px 20px rgba(0,0,0,0.35))' }}
+            animate={{ y: [0, -5, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           />
         </motion.div>
 
-        {/* Subtitle badges */}
-        <motion.div
-          className="flex flex-wrap justify-center gap-3 mb-8"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-        >
-          {[
-            { flag: '🇮🇱', text: 'מפקחי ההדרים' },
-            { flag: '🇸🇦', text: 'مُفَتِّش الحمضيات' },
-            { flag: '🇬🇧', text: 'Citrus Inspectors' },
-          ].map((lang, i) => (
+        {/* Farmer speech bubble */}
+        <AnimatePresence>
+          {(phase === 'farmer' || phase === 'ready') && (
             <motion.div
-              key={i}
-              className="flex items-center gap-2 px-4 py-2 rounded-full backdrop-blur-md border border-white/20"
-              style={{ background: 'rgba(255,255,255,0.15)' }}
-              initial={{ x: i === 0 ? -30 : i === 2 ? 30 : 0, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.9 + i * 0.15 }}
-              whileHover={{ scale: 1.05, background: 'rgba(255,255,255,0.25)' }}
+              className="max-w-md mx-auto mb-6 px-6 py-4 rounded-2xl backdrop-blur-md border border-white/20 relative"
+              style={{ background: 'rgba(255,255,255,0.2)' }}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 200 }}
             >
-              <span className="text-lg">{lang.flag}</span>
-              <span className="text-white font-medium text-sm">{lang.text}</span>
+              <p className="text-white font-medium text-center text-base md:text-lg" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}>
+                {t('farmerWelcome')}
+              </p>
+              {/* Speech bubble tail */}
+              <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 rotate-45 backdrop-blur-md border-l border-t border-white/20" style={{ background: 'rgba(255,255,255,0.2)' }} />
             </motion.div>
-          ))}
-        </motion.div>
-
-        {/* 3D Characters row with chat bubbles */}
-        <motion.div 
-          className="flex items-end justify-center gap-2 md:gap-6 mb-8"
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.5, type: 'spring', stiffness: 50 }}
-        >
-          {characters.map((char, i) => (
-            <motion.div
-              key={char.name}
-              className="relative"
-              initial={{ y: 80, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: char.delay, type: 'spring', stiffness: 80 }}
-            >
-              {/* Chat bubble */}
-              <AnimatePresence>
-                {activeChatBubble === i && (
-                  <motion.div
-                    className="absolute -top-14 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1.5 rounded-xl text-sm font-bold z-20"
-                    style={{
-                      background: 'rgba(255,255,255,0.95)',
-                      color: '#333',
-                      boxShadow: '0 4px 15px rgba(0,0,0,0.15)',
-                    }}
-                    initial={{ scale: 0, y: 10 }}
-                    animate={{ scale: 1, y: 0 }}
-                    exit={{ scale: 0, y: 10 }}
-                    transition={{ type: 'spring', stiffness: 300 }}
-                  >
-                    {chatMessages[i][language]}
-                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white rotate-45" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <motion.img
-                src={char.src}
-                alt={char.name}
-                className="w-20 h-20 md:w-32 md:h-32 lg:w-40 lg:h-40 object-contain drop-shadow-2xl"
-                animate={{
-                  y: [0, -8, 0],
-                  rotate: [0, i % 2 === 0 ? 3 : -3, 0],
-                }}
-                transition={{
-                  duration: 2.5 + i * 0.3,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                  delay: i * 0.4,
-                }}
-                whileHover={{ 
-                  scale: 1.2, 
-                  rotate: i % 2 === 0 ? 10 : -10,
-                  transition: { type: 'spring', stiffness: 300 },
-                }}
-              />
-            </motion.div>
-          ))}
-        </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Language selector */}
         <motion.div
-          className="mb-6 p-4 rounded-2xl backdrop-blur-md border border-white/20"
-          style={{ background: 'rgba(255,255,255,0.12)' }}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 1.2 }}
+          className="mb-5 p-3 rounded-xl backdrop-blur-md border border-white/15"
+          style={{ background: 'rgba(255,255,255,0.1)' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5 }}
         >
-          <p className="text-white/80 mb-3 text-sm font-medium">{t('chooseLanguage')}</p>
           <LanguageSelector size="lg" />
         </motion.div>
 
-        {/* Epic Start button */}
-        <motion.button
-          onClick={onStart}
-          className="relative group px-12 py-5 rounded-2xl text-xl md:text-2xl font-bold text-white overflow-hidden"
-          style={{
-            background: 'linear-gradient(135deg, #FF6B00 0%, #FF8C00 50%, #FFB347 100%)',
-            boxShadow: '0 8px 30px -5px rgba(255,107,0,0.6), inset 0 1px 0 rgba(255,255,255,0.3)',
-          }}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 1.4, type: 'spring', stiffness: 200 }}
-          whileHover={{ 
-            scale: 1.05, 
-            boxShadow: '0 12px 40px -5px rgba(255,107,0,0.8), inset 0 1px 0 rgba(255,255,255,0.3)',
-          }}
-          whileTap={{ scale: 0.95 }}
-        >
-          {/* Shine effect */}
-          <motion.div
-            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
-            style={{
-              background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.3) 50%, transparent 60%)',
-            }}
-            animate={{ x: ['-100%', '200%'] }}
-            transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
-          />
-          
-          <span className="relative flex items-center gap-3">
-            <Sparkles className="w-7 h-7" />
-            {t('startGame')}
-            <Sparkles className="w-7 h-7" />
-          </span>
-        </motion.button>
+        {/* Enter orchard button */}
+        <AnimatePresence>
+          {phase === 'ready' && (
+            <motion.button
+              onClick={onStart}
+              className="group relative px-10 py-4 md:px-14 md:py-5 rounded-2xl text-lg md:text-xl font-bold text-white overflow-hidden"
+              style={{
+                background: 'linear-gradient(135deg, #2D8B2D 0%, #3CB043 50%, #5DBB63 100%)',
+                boxShadow: '0 8px 30px -5px rgba(45,139,45,0.6), inset 0 1px 0 rgba(255,255,255,0.2)',
+              }}
+              initial={{ scale: 0, y: 30 }}
+              animate={{ scale: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 200 }}
+              whileHover={{ scale: 1.05, boxShadow: '0 12px 40px -5px rgba(45,139,45,0.8)' }}
+              whileTap={{ scale: 0.95 }}
+            >
+              {/* Shine */}
+              <motion.div
+                className="absolute inset-0"
+                style={{ background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%)' }}
+                animate={{ x: ['-100%', '200%'] }}
+                transition={{ duration: 2, repeat: Infinity, repeatDelay: 2 }}
+              />
+              <span className="relative flex items-center gap-3">
+                <Sparkles className="w-6 h-6" />
+                {t('enterOrchard')}
+                <Sparkles className="w-6 h-6" />
+              </span>
+            </motion.button>
+          )}
+        </AnimatePresence>
 
-        {/* Fun fact */}
+        {/* Zone previews at bottom */}
         <motion.div
-          className="mt-10 flex items-center gap-3 px-5 py-3 rounded-xl backdrop-blur-md border border-white/10"
-          style={{ background: 'rgba(255,255,255,0.1)' }}
+          className="flex gap-3 mt-8"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.8 }}
+          transition={{ delay: 2.5 }}
         >
-          <span className="text-xl">💡</span>
-          <p className="text-white/80 text-sm font-medium">{t('vitaminCFact')}</p>
-          <span className="text-xl">🍋</span>
+          {['🍊', '🌴', '🥕', '🥬'].map((emoji, i) => (
+            <motion.div
+              key={i}
+              className="w-12 h-12 md:w-14 md:h-14 rounded-full backdrop-blur-md border border-white/20 flex items-center justify-center text-2xl"
+              style={{ background: 'rgba(255,255,255,0.15)' }}
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
+              whileHover={{ scale: 1.2, background: 'rgba(255,255,255,0.3)' }}
+            >
+              {emoji}
+            </motion.div>
+          ))}
         </motion.div>
       </div>
     </div>
