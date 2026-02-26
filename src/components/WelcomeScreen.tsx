@@ -109,16 +109,25 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
         {/* Farmer + Characters composition */}
         <motion.div 
           className="relative flex items-end justify-center mb-6"
+          style={{ height: '200px' }}
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.6, type: 'spring', stiffness: 50 }}
         >
+          {/* Warm glow behind farmer */}
+          <div 
+            className="absolute inset-0 z-0"
+            style={{
+              background: 'radial-gradient(ellipse at center 60%, rgba(255,200,50,0.25) 0%, transparent 60%)',
+            }}
+          />
+
           {/* Characters flanking farmer */}
           {[
-            { src: charOrange, x: -110, y: 10, size: 'w-16 h-16 md:w-20 md:h-20', delay: 1.5 },
-            { src: charLemon, x: -65, y: -5, size: 'w-14 h-14 md:w-18 md:h-18', delay: 1.7 },
-            { src: charGrape, x: 65, y: -5, size: 'w-14 h-14 md:w-18 md:h-18', delay: 1.9 },
-            { src: charWatermelon, x: 110, y: 10, size: 'w-16 h-16 md:w-20 md:h-20', delay: 2.1 },
+            { src: charOrange, x: -120, y: 20, size: 'w-16 h-16 md:w-20 md:h-20', delay: 1.5 },
+            { src: charLemon, x: -70, y: 5, size: 'w-14 h-14 md:w-18 md:h-18', delay: 1.7 },
+            { src: charGrape, x: 70, y: 5, size: 'w-14 h-14 md:w-18 md:h-18', delay: 1.9 },
+            { src: charWatermelon, x: 120, y: 20, size: 'w-16 h-16 md:w-20 md:h-20', delay: 2.1 },
           ].map((char, i) => (
             <motion.img
               key={i}
@@ -129,7 +138,10 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
                 left: `calc(50% + ${char.x}px)`,
                 bottom: char.y,
                 transform: 'translateX(-50%)',
-                filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.3))',
+                filter: 'drop-shadow(0 6px 15px rgba(0,0,0,0.4))',
+                mixBlendMode: 'multiply',
+                WebkitMaskImage: 'radial-gradient(ellipse at center, black 50%, transparent 80%)',
+                maskImage: 'radial-gradient(ellipse at center, black 50%, transparent 80%)',
               }}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1, y: [0, -6, 0] }}
@@ -146,7 +158,12 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
             src={farmerGuide}
             alt="Farmer guide"
             className="w-36 h-36 md:w-48 md:h-48 object-contain relative z-10"
-            style={{ filter: 'drop-shadow(0 8px 20px rgba(0,0,0,0.35))' }}
+            style={{ 
+              filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.4))',
+              mixBlendMode: 'multiply',
+              WebkitMaskImage: 'radial-gradient(ellipse at center, black 60%, transparent 85%)',
+              maskImage: 'radial-gradient(ellipse at center, black 60%, transparent 85%)',
+            }}
             animate={{ y: [0, -5, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           />

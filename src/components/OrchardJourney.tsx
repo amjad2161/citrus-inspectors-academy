@@ -174,6 +174,7 @@ const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete }) => 
           src={farmerImg}
           alt="Amos"
           className="w-24 h-24 md:w-32 md:h-32 object-contain drop-shadow-2xl"
+          style={{ mixBlendMode: 'multiply' }}
           animate={phase === 'walk'
             ? { rotate: [0, -3, 0, 3, 0] }
             : { rotate: 0 }
