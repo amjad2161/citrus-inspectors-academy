@@ -1,7 +1,7 @@
 // Simple sound effects using Web Audio API - no backend required
 const audioContext = typeof window !== 'undefined' ? new (window.AudioContext || (window as any).webkitAudioContext)() : null;
 
-export type SoundType = 'correct' | 'incorrect' | 'drop' | 'pickup' | 'complete' | 'click';
+export type SoundType = 'correct' | 'incorrect' | 'drop' | 'pickup' | 'complete' | 'click' | 'gameStart' | 'timerWarning' | 'combo' | 'levelUp' | 'cardFlip' | 'squeeze' | 'whoosh' | 'starCollect';
 export type CategorySound = 'vitamin' | 'nutrition' | 'health' | 'fun' | 'history' | 'growing' | 'recipes';
 
 export const playSound = (type: SoundType) => {
@@ -88,6 +88,177 @@ export const playSound = (type: SoundType) => {
       oscillator.start(now);
       oscillator.stop(now + 0.05);
       break;
+
+    case 'gameStart': {
+      // Epic rising sweep + fanfare
+      oscillator.type = 'sawtooth';
+      oscillator.frequency.setValueAtTime(100, now);
+      oscillator.frequency.exponentialRampToValueAtTime(800, now + 0.4);
+      gainNode.gain.setValueAtTime(0.12, now);
+      gainNode.gain.linearRampToValueAtTime(0.01, now + 0.5);
+      oscillator.start(now);
+      oscillator.stop(now + 0.5);
+      // Fanfare notes
+      const fanfare = [523, 659, 784, 1047, 784, 1047];
+      fanfare.forEach((freq, i) => {
+        const o = audioContext.createOscillator();
+        const g = audioContext.createGain();
+        o.connect(g); g.connect(audioContext.destination);
+        o.type = 'sine';
+        const t = now + 0.35 + i * 0.1;
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.18 - i * 0.02, t);
+        g.gain.linearRampToValueAtTime(0.01, t + 0.18);
+        o.start(t); o.stop(t + 0.2);
+      });
+      return;
+    }
+
+    case 'timerWarning': {
+      // Urgent ticking - two short beeps
+      oscillator.type = 'square';
+      oscillator.frequency.setValueAtTime(880, now);
+      gainNode.gain.setValueAtTime(0.08, now);
+      gainNode.gain.setValueAtTime(0.01, now + 0.05);
+      oscillator.start(now);
+      oscillator.stop(now + 0.05);
+      const tick2 = audioContext.createOscillator();
+      const tg2 = audioContext.createGain();
+      tick2.connect(tg2); tg2.connect(audioContext.destination);
+      tick2.type = 'square';
+      tick2.frequency.setValueAtTime(880, now + 0.12);
+      tg2.gain.setValueAtTime(0.08, now + 0.12);
+      tg2.gain.setValueAtTime(0.01, now + 0.17);
+      tick2.start(now + 0.12); tick2.stop(now + 0.17);
+      return;
+    }
+
+    case 'combo': {
+      // Rising sparkle cascade - pitch depends on nothing external, just sounds exciting
+      const comboNotes = [660, 880, 1100, 1320, 1540];
+      comboNotes.forEach((freq, i) => {
+        const o = audioContext.createOscillator();
+        const g = audioContext.createGain();
+        o.connect(g); g.connect(audioContext.destination);
+        o.type = 'sine';
+        const t = now + i * 0.05;
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.linearRampToValueAtTime(0.01, t + 0.1);
+        o.start(t); o.stop(t + 0.12);
+      });
+      return;
+    }
+
+    case 'levelUp': {
+      // Triumphant chord progression
+      const chords = [
+        [262, 330, 392],   // C major
+        [294, 370, 440],   // D major
+        [330, 415, 494],   // E major
+      ];
+      chords.forEach((chord, ci) => {
+        chord.forEach(freq => {
+          const o = audioContext.createOscillator();
+          const g = audioContext.createGain();
+          o.connect(g); g.connect(audioContext.destination);
+          o.type = 'sine';
+          const t = now + ci * 0.25;
+          o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.linearRampToValueAtTime(0.01, t + 0.35);
+          o.start(t); o.stop(t + 0.4);
+        });
+      });
+      // Final high sparkle
+      const sparkle = audioContext.createOscillator();
+      const sg = audioContext.createGain();
+      sparkle.connect(sg); sg.connect(audioContext.destination);
+      sparkle.type = 'sine';
+      sparkle.frequency.setValueAtTime(1568, now + 0.7);
+      sg.gain.setValueAtTime(0.15, now + 0.7);
+      sg.gain.linearRampToValueAtTime(0.01, now + 1.0);
+      sparkle.start(now + 0.7); sparkle.stop(now + 1.0);
+      return;
+    }
+
+    case 'cardFlip': {
+      // Quick swoosh + tap
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(300, now);
+      oscillator.frequency.exponentialRampToValueAtTime(1200, now + 0.06);
+      gainNode.gain.setValueAtTime(0.1, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+      oscillator.start(now);
+      oscillator.stop(now + 0.08);
+      break;
+    }
+
+    case 'squeeze': {
+      // Juicy squish sound
+      const buf = audioContext.createBuffer(1, audioContext.sampleRate * 0.1, audioContext.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.3;
+      const n = audioContext.createBufferSource();
+      const ng = audioContext.createGain();
+      const f = audioContext.createBiquadFilter();
+      n.buffer = buf; f.type = 'lowpass'; f.frequency.setValueAtTime(600, now);
+      n.connect(f); f.connect(ng); ng.connect(audioContext.destination);
+      ng.gain.setValueAtTime(0.15, now);
+      ng.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+      n.start(now); n.stop(now + 0.1);
+      // Bubble pop
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(500, now + 0.03);
+      oscillator.frequency.exponentialRampToValueAtTime(200, now + 0.1);
+      gainNode.gain.setValueAtTime(0.1, now + 0.03);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+      oscillator.start(now + 0.03);
+      oscillator.stop(now + 0.1);
+      return;
+    }
+
+    case 'whoosh': {
+      // Swoosh for transitions
+      const wBuf = audioContext.createBuffer(1, audioContext.sampleRate * 0.2, audioContext.sampleRate);
+      const wD = wBuf.getChannelData(0);
+      for (let i = 0; i < wD.length; i++) wD[i] = (Math.random() * 2 - 1);
+      const wN = audioContext.createBufferSource();
+      const wG = audioContext.createGain();
+      const wF = audioContext.createBiquadFilter();
+      wN.buffer = wBuf; wF.type = 'bandpass';
+      wF.frequency.setValueAtTime(300, now);
+      wF.frequency.exponentialRampToValueAtTime(2000, now + 0.1);
+      wF.frequency.exponentialRampToValueAtTime(300, now + 0.2);
+      wN.connect(wF); wF.connect(wG); wG.connect(audioContext.destination);
+      wG.gain.setValueAtTime(0.01, now);
+      wG.gain.linearRampToValueAtTime(0.12, now + 0.08);
+      wG.gain.linearRampToValueAtTime(0.01, now + 0.2);
+      wN.start(now); wN.stop(now + 0.2);
+      return;
+    }
+
+    case 'starCollect': {
+      // Magical star pickup - ding + shimmer
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(1200, now);
+      oscillator.frequency.setValueAtTime(1600, now + 0.05);
+      oscillator.frequency.setValueAtTime(2000, now + 0.1);
+      gainNode.gain.setValueAtTime(0.15, now);
+      gainNode.gain.linearRampToValueAtTime(0.01, now + 0.2);
+      oscillator.start(now);
+      oscillator.stop(now + 0.2);
+      // Shimmer trail
+      const sh = audioContext.createOscillator();
+      const shg = audioContext.createGain();
+      sh.connect(shg); shg.connect(audioContext.destination);
+      sh.type = 'triangle';
+      sh.frequency.setValueAtTime(2400, now + 0.1);
+      shg.gain.setValueAtTime(0.08, now + 0.1);
+      shg.gain.linearRampToValueAtTime(0.01, now + 0.3);
+      sh.start(now + 0.1); sh.stop(now + 0.3);
+      return;
+    }
   }
 };
 
