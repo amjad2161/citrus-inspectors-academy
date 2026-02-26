@@ -1,303 +1,290 @@
-// Simple sound effects using Web Audio API - no backend required
-const audioContext = typeof window !== 'undefined' ? new (window.AudioContext || (window as any).webkitAudioContext)() : null;
+// Professional sound effects using Web Audio API with warm, musical tones
+let audioContext: AudioContext | null = null;
 
-export type SoundType = 'correct' | 'incorrect' | 'drop' | 'pickup' | 'complete' | 'click';
+const getCtx = (): AudioContext | null => {
+  if (!audioContext && typeof window !== 'undefined') {
+    audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+  }
+  return audioContext;
+};
+
+export type SoundType = 'correct' | 'incorrect' | 'drop' | 'pickup' | 'complete' | 'click' | 'cardHover' | 'cardSelect' | 'transition' | 'gateOpen';
 export type CategorySound = 'vitamin' | 'nutrition' | 'health' | 'fun' | 'history' | 'growing' | 'recipes';
 
+// Create a soft reverb-like tail using delay nodes
+const addWarmth = (ctx: AudioContext, source: AudioNode, volume = 0.08) => {
+  const delay = ctx.createDelay();
+  const feedback = ctx.createGain();
+  const wetGain = ctx.createGain();
+  delay.delayTime.value = 0.06;
+  feedback.gain.value = 0.25;
+  wetGain.gain.value = volume;
+  source.connect(delay);
+  delay.connect(feedback);
+  feedback.connect(delay);
+  delay.connect(wetGain);
+  wetGain.connect(ctx.destination);
+};
+
+// Play a warm note with harmonics
+const warmNote = (ctx: AudioContext, freq: number, time: number, duration: number, vol: number) => {
+  // Fundamental
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, time);
+  gain.gain.setValueAtTime(vol, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  addWarmth(ctx, gain, vol * 0.3);
+  osc.start(time);
+  osc.stop(time + duration + 0.1);
+
+  // Soft octave harmonic
+  const harm = ctx.createOscillator();
+  const harmGain = ctx.createGain();
+  harm.type = 'sine';
+  harm.frequency.setValueAtTime(freq * 2, time);
+  harmGain.gain.setValueAtTime(vol * 0.15, time);
+  harmGain.gain.exponentialRampToValueAtTime(0.001, time + duration * 0.7);
+  harm.connect(harmGain);
+  harmGain.connect(ctx.destination);
+  harm.start(time);
+  harm.stop(time + duration + 0.1);
+};
+
 export const playSound = (type: SoundType) => {
-  if (!audioContext) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
   
-  const oscillator = audioContext.createOscillator();
-  const gainNode = audioContext.createGain();
-  
-  oscillator.connect(gainNode);
-  gainNode.connect(audioContext.destination);
-  
-  const now = audioContext.currentTime;
+  const now = ctx.currentTime;
   
   switch (type) {
-    case 'correct':
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(523.25, now);
-      oscillator.frequency.setValueAtTime(659.25, now + 0.1);
-      oscillator.frequency.setValueAtTime(783.99, now + 0.2);
-      gainNode.gain.setValueAtTime(0.3, now);
-      gainNode.gain.exponentialDecayTo?.(0.01, now + 0.4) || gainNode.gain.setValueAtTime(0.01, now + 0.4);
-      oscillator.start(now);
-      oscillator.stop(now + 0.4);
+    case 'correct': {
+      // Warm major triad arpeggio (C-E-G)
+      warmNote(ctx, 523.25, now, 0.35, 0.18);
+      warmNote(ctx, 659.25, now + 0.08, 0.3, 0.16);
+      warmNote(ctx, 783.99, now + 0.16, 0.35, 0.2);
       break;
+    }
       
-    case 'incorrect':
-      oscillator.type = 'square';
-      oscillator.frequency.setValueAtTime(200, now);
-      oscillator.frequency.setValueAtTime(150, now + 0.15);
-      gainNode.gain.setValueAtTime(0.15, now);
-      gainNode.gain.setValueAtTime(0.01, now + 0.3);
-      oscillator.start(now);
-      oscillator.stop(now + 0.3);
+    case 'incorrect': {
+      // Gentle descending minor second
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(330, now);
+      osc.frequency.exponentialRampToValueAtTime(260, now + 0.25);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.35);
       break;
+    }
       
-    case 'drop':
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(150, now);
-      oscillator.frequency.setValueAtTime(80, now + 0.1);
-      gainNode.gain.setValueAtTime(0.2, now);
-      gainNode.gain.setValueAtTime(0.01, now + 0.15);
-      oscillator.start(now);
-      oscillator.stop(now + 0.15);
+    case 'drop': {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(120, now + 0.12);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
       break;
+    }
       
-    case 'pickup':
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(400, now);
-      oscillator.frequency.setValueAtTime(600, now + 0.05);
-      gainNode.gain.setValueAtTime(0.2, now);
-      gainNode.gain.setValueAtTime(0.01, now + 0.1);
-      oscillator.start(now);
-      oscillator.stop(now + 0.1);
+    case 'pickup': {
+      warmNote(ctx, 440, now, 0.12, 0.12);
+      warmNote(ctx, 660, now + 0.04, 0.1, 0.1);
       break;
+    }
+
+    case 'click': {
+      // Soft tap - very short sine blip
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(900, now);
+      osc.frequency.exponentialRampToValueAtTime(600, now + 0.03);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+      break;
+    }
+
+    case 'cardHover': {
+      // Subtle crystalline ping
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1200, now);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      addWarmth(ctx, gain, 0.02);
+      osc.start(now);
+      osc.stop(now + 0.12);
+      break;
+    }
+
+    case 'cardSelect': {
+      // Musical chime - ascending fifth with shimmer
+      warmNote(ctx, 587.33, now, 0.25, 0.14); // D5
+      warmNote(ctx, 880, now + 0.06, 0.3, 0.16); // A5
+
+      // Tiny shimmer sparkle
+      const shimmer = ctx.createOscillator();
+      const shimmerGain = ctx.createGain();
+      shimmer.type = 'sine';
+      shimmer.frequency.setValueAtTime(2400, now + 0.12);
+      shimmerGain.gain.setValueAtTime(0.03, now + 0.12);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      shimmer.connect(shimmerGain);
+      shimmerGain.connect(ctx.destination);
+      shimmer.start(now + 0.12);
+      shimmer.stop(now + 0.3);
+      break;
+    }
+
+    case 'transition': {
+      // Swoosh + warm chord — cinematic but brief
+      // White noise swoosh
+      const bufferSize = ctx.sampleRate * 0.2;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      }
+      const noise = ctx.createBufferSource();
+      const noiseGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      noise.buffer = buffer;
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2000, now);
+      filter.frequency.exponentialRampToValueAtTime(400, now + 0.2);
+      filter.Q.value = 0.5;
+      noiseGain.gain.setValueAtTime(0.06, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 0.25);
+
+      // Warm landing chord
+      warmNote(ctx, 392, now + 0.1, 0.4, 0.1);  // G4
+      warmNote(ctx, 493.88, now + 0.13, 0.38, 0.08); // B4
+      warmNote(ctx, 587.33, now + 0.16, 0.35, 0.1); // D5
+      break;
+    }
+
+    case 'gateOpen': {
+      // Rising magical sweep
+      const sweep = ctx.createOscillator();
+      const sweepGain = ctx.createGain();
+      sweep.type = 'sine';
+      sweep.frequency.setValueAtTime(200, now);
+      sweep.frequency.exponentialRampToValueAtTime(800, now + 0.5);
+      sweepGain.gain.setValueAtTime(0.08, now);
+      sweepGain.gain.setValueAtTime(0.12, now + 0.25);
+      sweepGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      sweep.connect(sweepGain);
+      sweepGain.connect(ctx.destination);
+      addWarmth(ctx, sweepGain, 0.05);
+      sweep.start(now);
+      sweep.stop(now + 0.65);
+
+      // Resolution chord
+      warmNote(ctx, 523.25, now + 0.4, 0.5, 0.12);
+      warmNote(ctx, 659.25, now + 0.45, 0.45, 0.1);
+      warmNote(ctx, 783.99, now + 0.5, 0.4, 0.12);
+      break;
+    }
       
-    case 'complete':
-      oscillator.type = 'sine';
+    case 'complete': {
+      // Celebratory arpeggio with warm harmonics
       const notes = [523.25, 659.25, 783.99, 1046.50];
       notes.forEach((freq, i) => {
-        const noteOsc = audioContext.createOscillator();
-        const noteGain = audioContext.createGain();
-        noteOsc.connect(noteGain);
-        noteGain.connect(audioContext.destination);
-        noteOsc.type = 'sine';
-        noteOsc.frequency.setValueAtTime(freq, now + i * 0.15);
-        noteGain.gain.setValueAtTime(0.25, now + i * 0.15);
-        noteGain.gain.setValueAtTime(0.01, now + i * 0.15 + 0.2);
-        noteOsc.start(now + i * 0.15);
-        noteOsc.stop(now + i * 0.15 + 0.25);
+        warmNote(ctx, freq, now + i * 0.12, 0.4, 0.15 + i * 0.02);
       });
-      return;
-      
-    case 'click':
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(800, now);
-      gainNode.gain.setValueAtTime(0.1, now);
-      gainNode.gain.setValueAtTime(0.01, now + 0.05);
-      oscillator.start(now);
-      oscillator.stop(now + 0.05);
+      // Final shimmer
+      const shimmer = ctx.createOscillator();
+      const shimmerGain = ctx.createGain();
+      shimmer.type = 'sine';
+      shimmer.frequency.setValueAtTime(2093, now + 0.5);
+      shimmerGain.gain.setValueAtTime(0.04, now + 0.5);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+      shimmer.connect(shimmerGain);
+      shimmerGain.connect(ctx.destination);
+      shimmer.start(now + 0.5);
+      shimmer.stop(now + 1);
       break;
+    }
   }
 };
 
 // Category-specific sound effects for trivia
 export const playCategorySound = (category: CategorySound) => {
-  if (!audioContext) return;
-  
-  const now = audioContext.currentTime;
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
   
   switch (category) {
     case 'vitamin':
-      playArpeggio([523.25, 659.25, 783.99, 1046.50], 'sine', 0.08, 0.25);
+      playSound('correct');
       break;
     case 'nutrition':
-      playChord([440, 554.37, 659.25], 'sine', 0.15, 0.2);
+      playSound('pickup');
       break;
     case 'health':
-      playHeartbeat();
+      playSound('complete');
       break;
     case 'fun':
-      playBounce();
+      playSound('cardSelect');
       break;
     case 'history':
-      playMystical();
+      playSound('transition');
       break;
     case 'growing':
-      playGrowth();
+      playSound('gateOpen');
       break;
     case 'recipes':
-      playKitchen();
+      playSound('click');
       break;
   }
 };
 
-// Helper functions for complex sounds
-const playArpeggio = (notes: number[], type: OscillatorType, delay: number, volume: number) => {
-  if (!audioContext) return;
-  const now = audioContext.currentTime;
-  notes.forEach((freq, i) => {
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    osc.connect(gain);
-    gain.connect(audioContext.destination);
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now + i * delay);
-    gain.gain.setValueAtTime(volume, now + i * delay);
-    gain.gain.setValueAtTime(0.01, now + i * delay + 0.15);
-    osc.start(now + i * delay);
-    osc.stop(now + i * delay + 0.2);
-  });
-};
-
-const playChord = (notes: number[], type: OscillatorType, duration: number, volume: number) => {
-  if (!audioContext) return;
-  const now = audioContext.currentTime;
-  notes.forEach((freq) => {
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    osc.connect(gain);
-    gain.connect(audioContext.destination);
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(volume, now);
-    gain.gain.linearRampToValueAtTime(0.01, now + duration);
-    osc.start(now);
-    osc.stop(now + duration);
-  });
-};
-
-const playHeartbeat = () => {
-  if (!audioContext) return;
-  const now = audioContext.currentTime;
-  const osc1 = audioContext.createOscillator();
-  const gain1 = audioContext.createGain();
-  osc1.connect(gain1); gain1.connect(audioContext.destination);
-  osc1.type = 'sine';
-  osc1.frequency.setValueAtTime(80, now);
-  osc1.frequency.setValueAtTime(60, now + 0.1);
-  gain1.gain.setValueAtTime(0.3, now);
-  gain1.gain.setValueAtTime(0.01, now + 0.15);
-  osc1.start(now); osc1.stop(now + 0.15);
-  const osc2 = audioContext.createOscillator();
-  const gain2 = audioContext.createGain();
-  osc2.connect(gain2); gain2.connect(audioContext.destination);
-  osc2.type = 'sine';
-  osc2.frequency.setValueAtTime(70, now + 0.2);
-  osc2.frequency.setValueAtTime(50, now + 0.3);
-  gain2.gain.setValueAtTime(0.2, now + 0.2);
-  gain2.gain.setValueAtTime(0.01, now + 0.35);
-  osc2.start(now + 0.2); osc2.stop(now + 0.35);
-};
-
-const playBounce = () => {
-  if (!audioContext) return;
-  const now = audioContext.currentTime;
-  [300, 450, 350, 500, 400].forEach((freq, i) => {
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    osc.connect(gain); gain.connect(audioContext.destination);
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now + i * 0.06);
-    gain.gain.setValueAtTime(0.2 - i * 0.03, now + i * 0.06);
-    gain.gain.setValueAtTime(0.01, now + i * 0.06 + 0.08);
-    osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.1);
-  });
-};
-
-const playMystical = () => {
-  if (!audioContext) return;
-  const now = audioContext.currentTime;
-  const osc1 = audioContext.createOscillator();
-  const gain1 = audioContext.createGain();
-  osc1.connect(gain1); gain1.connect(audioContext.destination);
-  osc1.type = 'sine';
-  osc1.frequency.setValueAtTime(110, now);
-  gain1.gain.setValueAtTime(0.2, now);
-  gain1.gain.linearRampToValueAtTime(0.01, now + 0.5);
-  osc1.start(now); osc1.stop(now + 0.5);
-  const osc2 = audioContext.createOscillator();
-  const gain2 = audioContext.createGain();
-  osc2.connect(gain2); gain2.connect(audioContext.destination);
-  osc2.type = 'triangle';
-  osc2.frequency.setValueAtTime(330, now + 0.1);
-  gain2.gain.setValueAtTime(0.1, now + 0.1);
-  gain2.gain.linearRampToValueAtTime(0.01, now + 0.4);
-  osc2.start(now + 0.1); osc2.stop(now + 0.4);
-};
-
-const playGrowth = () => {
-  if (!audioContext) return;
-  const now = audioContext.currentTime;
-  const osc = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  osc.connect(gain); gain.connect(audioContext.destination);
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(200, now);
-  osc.frequency.exponentialRampToValueAtTime(600, now + 0.3);
-  gain.gain.setValueAtTime(0.15, now);
-  gain.gain.linearRampToValueAtTime(0.25, now + 0.15);
-  gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
-  osc.start(now); osc.stop(now + 0.4);
-  setTimeout(() => {
-    if (!audioContext) return;
-    const sparkle = audioContext.createOscillator();
-    const sparkleGain = audioContext.createGain();
-    sparkle.connect(sparkleGain); sparkleGain.connect(audioContext.destination);
-    sparkle.type = 'sine';
-    sparkle.frequency.setValueAtTime(1200, audioContext.currentTime);
-    sparkleGain.gain.setValueAtTime(0.1, audioContext.currentTime);
-    sparkleGain.gain.setValueAtTime(0.01, audioContext.currentTime + 0.1);
-    sparkle.start(audioContext.currentTime); sparkle.stop(audioContext.currentTime + 0.1);
-  }, 250);
-};
-
-const playKitchen = () => {
-  if (!audioContext) return;
-  const now = audioContext.currentTime;
-  const bufferSize = audioContext.sampleRate * 0.15;
-  const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
-  const noise = audioContext.createBufferSource();
-  const noiseGain = audioContext.createGain();
-  const filter = audioContext.createBiquadFilter();
-  noise.buffer = buffer; filter.type = 'highpass'; filter.frequency.setValueAtTime(3000, now);
-  noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(audioContext.destination);
-  noiseGain.gain.setValueAtTime(0.15, now);
-  noiseGain.gain.linearRampToValueAtTime(0.01, now + 0.15);
-  noise.start(now); noise.stop(now + 0.15);
-  const chime = audioContext.createOscillator();
-  const chimeGain = audioContext.createGain();
-  chime.connect(chimeGain); chimeGain.connect(audioContext.destination);
-  chime.type = 'sine';
-  chime.frequency.setValueAtTime(880, now + 0.1);
-  chimeGain.gain.setValueAtTime(0.15, now + 0.1);
-  chimeGain.gain.linearRampToValueAtTime(0.01, now + 0.3);
-  chime.start(now + 0.1); chime.stop(now + 0.3);
-};
-
 // Discovery sound
 export const playDiscoverySound = () => {
-  if (!audioContext) return;
-  const now = audioContext.currentTime;
-  const sweep = audioContext.createOscillator();
-  const sweepGain = audioContext.createGain();
-  sweep.connect(sweepGain); sweepGain.connect(audioContext.destination);
-  sweep.type = 'sine';
-  sweep.frequency.setValueAtTime(300, now);
-  sweep.frequency.exponentialRampToValueAtTime(900, now + 0.3);
-  sweepGain.gain.setValueAtTime(0.2, now);
-  sweepGain.gain.linearRampToValueAtTime(0.01, now + 0.4);
-  sweep.start(now); sweep.stop(now + 0.4);
-  [1047, 1319, 1568, 2093, 1568, 2093].forEach((freq, i) => {
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    osc.connect(gain); gain.connect(audioContext.destination);
-    osc.type = 'sine';
-    const t = now + 0.25 + i * 0.07;
-    osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(0.15 - i * 0.02, t);
-    gain.gain.linearRampToValueAtTime(0.01, t + 0.12);
-    osc.start(t); osc.stop(t + 0.15);
-  });
-  const confirm = audioContext.createOscillator();
-  const confirmGain = audioContext.createGain();
-  confirm.connect(confirmGain); confirmGain.connect(audioContext.destination);
-  confirm.type = 'triangle';
-  confirm.frequency.setValueAtTime(262, now + 0.5);
-  confirmGain.gain.setValueAtTime(0.2, now + 0.5);
-  confirmGain.gain.linearRampToValueAtTime(0.01, now + 0.9);
-  confirm.start(now + 0.5); confirm.stop(now + 0.9);
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  
+  const now = ctx.currentTime;
+  // Rising sweep
+  warmNote(ctx, 392, now, 0.3, 0.12);
+  warmNote(ctx, 523.25, now + 0.1, 0.3, 0.14);
+  warmNote(ctx, 659.25, now + 0.2, 0.3, 0.16);
+  warmNote(ctx, 783.99, now + 0.3, 0.4, 0.18);
+  warmNote(ctx, 1046.50, now + 0.4, 0.5, 0.2);
 };
 
 // Resume audio context on user interaction (required by browsers)
 export const initAudio = () => {
-  if (audioContext?.state === 'suspended') {
-    audioContext.resume();
+  const ctx = getCtx();
+  if (ctx?.state === 'suspended') {
+    ctx.resume();
   }
 };

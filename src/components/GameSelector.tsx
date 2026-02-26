@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { playSound, initAudio } from '@/utils/sounds';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { GameType } from '@/contexts/GameContext';
 import { Eye, Link, Type, ArrowUpDown, Brain, Skull, Droplets, HelpCircle, Play, ChevronRight, Heart, Leaf, Sun, Globe, Sparkles } from 'lucide-react';
@@ -96,7 +97,7 @@ function GameCard({ game, index, onSelect, language }: { game: GameOption; index
 
   return (
     <motion.button
-      onClick={() => onSelect(game.id)}
+      onClick={() => { playSound('cardSelect'); onSelect(game.id); }}
       className="group relative p-4 rounded-2xl text-start overflow-hidden"
       style={{
         perspective: '800px',
@@ -106,7 +107,7 @@ function GameCard({ game, index, onSelect, language }: { game: GameOption; index
       animate={{ opacity: 1, y: 0, rotateX: 0 }}
       transition={{ delay: 0.5 + index * 0.08, type: 'spring', stiffness: 80, damping: 14 }}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
+      onMouseEnter={() => { setIsHovered(true); playSound('cardHover'); }}
       onMouseLeave={handleMouseLeave}
       whileTap={{ scale: 0.95 }}
     >

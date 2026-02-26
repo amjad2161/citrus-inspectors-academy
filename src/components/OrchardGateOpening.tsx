@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { playSound } from '@/utils/sounds';
 import { Sparkles, Leaf } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -16,6 +17,7 @@ const OrchardGateOpening: React.FC<OrchardGateOpeningProps> = ({ isOpen, onOpen,
   const handleOpen = () => {
     if (flipping) return;
     setFlipping(true);
+    playSound('gateOpen');
     setTimeout(() => onOpen(), 900);
   };
 

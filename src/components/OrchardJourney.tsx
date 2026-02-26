@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { playSound } from '@/utils/sounds';
 import { GameType } from '@/contexts/GameContext';
 import farmerImg from '@/assets/farmer-guide.png';
 
@@ -37,6 +38,7 @@ const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete }) => 
   const [phase, setPhase] = useState<'enter' | 'bloom' | 'reveal'>('enter');
 
   useEffect(() => {
+    playSound('transition');
     const t1 = setTimeout(() => setPhase('bloom'), 1000);
     const t2 = setTimeout(() => setPhase('reveal'), 2200);
     const t3 = setTimeout(onComplete, 3200);
