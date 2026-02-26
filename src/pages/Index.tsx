@@ -19,44 +19,30 @@ import { AchievementPopup } from '@/components/AchievementPopup';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
 import { TeamScoreboard } from '@/components/TeamScoreboard';
 import { InstallPWA } from '@/components/InstallPWA';
+import { motion, AnimatePresence } from 'framer-motion';
 
 type Screen = 'welcome' | 'select' | 'playing' | 'certificate';
+
+const pageTransition = {
+  initial: { opacity: 0, scale: 0.96, y: 20 },
+  animate: { opacity: 1, scale: 1, y: 0 },
+  exit: { opacity: 0, scale: 0.96, y: -20 },
+  transition: { duration: 0.4, ease: 'easeInOut' as const },
+};
 
 function GameContent() {
   const [screen, setScreen] = useState<Screen>('welcome');
   const [showAchievements, setShowAchievements] = useState(false);
   const { 
-    currentGame, 
-    setCurrentGame, 
-    currentQuestion, 
-    questionsPerRound, 
-    correctAnswers,
-    resetGame,
-    newAchievement,
-    clearNewAchievement,
-    completeGame,
+    currentGame, setCurrentGame, currentQuestion, questionsPerRound, correctAnswers,
+    resetGame, newAchievement, clearNewAchievement, completeGame,
   } = useGame();
 
-  const handleStart = () => {
-    setScreen('select');
-  };
+  const handleStart = () => setScreen('select');
+  const handleSelectGame = (game: GameType) => { setCurrentGame(game); setScreen('playing'); };
+  const handleHome = () => { resetGame(); setScreen('select'); };
+  const handleBackToWelcome = () => { resetGame(); setScreen('welcome'); };
 
-  const handleSelectGame = (game: GameType) => {
-    setCurrentGame(game);
-    setScreen('playing');
-  };
-
-  const handleHome = () => {
-    resetGame();
-    setScreen('select');
-  };
-
-  const handleBackToWelcome = () => {
-    resetGame();
-    setScreen('welcome');
-  };
-
-  // Check if game is complete
   React.useEffect(() => {
     if (screen === 'playing' && currentQuestion > questionsPerRound) {
       const isPerfect = correctAnswers === questionsPerRound;
@@ -67,92 +53,78 @@ function GameContent() {
 
   const renderGame = () => {
     switch (currentGame) {
-      case 'visualId':
-        return <VisualIdGame />;
-      case 'matching':
-        return <MatchingGame />;
-      case 'letterBox':
-        return <LetterBoxGame />;
-      case 'sorting':
-        return <SortingGame />;
-      case 'memory':
-        return <MemoryGame />;
-      case 'bossMode':
-        return <BossModeGame />;
-      case 'juiceSqueeze':
-        return <JuiceSqueezeGame />;
-      case 'trivia':
-        return <TriviaGame />;
-      default:
-        return null;
+      case 'visualId': return <VisualIdGame />;
+      case 'matching': return <MatchingGame />;
+      case 'letterBox': return <LetterBoxGame />;
+      case 'sorting': return <SortingGame />;
+      case 'memory': return <MemoryGame />;
+      case 'bossMode': return <BossModeGame />;
+      case 'juiceSqueeze': return <JuiceSqueezeGame />;
+      case 'trivia': return <TriviaGame />;
+      default: return null;
     }
   };
 
   return (
     <div className="min-h-screen relative overflow-hidden">
-      <CitrusBackground />
-      <FloatingElements />
+      {screen !== 'welcome' && <CitrusBackground />}
+      {screen !== 'welcome' && <FloatingElements />}
 
-      {screen === 'welcome' && (
-        <WelcomeScreen onStart={handleStart} />
-      )}
+      <AnimatePresence mode="wait">
+        {screen === 'welcome' && (
+          <motion.div key="welcome" {...pageTransition}>
+            <WelcomeScreen onStart={handleStart} />
+          </motion.div>
+        )}
 
-      {screen === 'select' && (
-        <div className="relative z-10">
-          <GameHeader 
-            onHomeClick={handleBackToWelcome} 
-            showSettings={false} 
-            onAchievementsClick={() => setShowAchievements(true)}
-          />
-          <GameSelector onSelectGame={handleSelectGame} />
-        </div>
-      )}
+        {screen === 'select' && (
+          <motion.div key="select" {...pageTransition} className="relative z-10">
+            <GameHeader 
+              onHomeClick={handleBackToWelcome} 
+              showSettings={false} 
+              onAchievementsClick={() => setShowAchievements(true)}
+            />
+            <GameSelector onSelectGame={handleSelectGame} />
+          </motion.div>
+        )}
 
-      {screen === 'playing' && (
-        <div className="relative z-10">
-          <GameHeader 
-            onHomeClick={handleHome}
-            onAchievementsClick={() => setShowAchievements(true)}
-          />
-          <main className="max-w-5xl mx-auto">
-            {renderGame()}
-          </main>
-          {/* Team scoreboard for competition mode */}
-          <TeamScoreboard />
-        </div>
-      )}
+        {screen === 'playing' && (
+          <motion.div key="playing" {...pageTransition} className="relative z-10">
+            <GameHeader 
+              onHomeClick={handleHome}
+              onAchievementsClick={() => setShowAchievements(true)}
+            />
+            <main className="max-w-5xl mx-auto">
+              {renderGame()}
+            </main>
+            <TeamScoreboard />
+          </motion.div>
+        )}
 
-      {screen === 'certificate' && (
-        <Certificate onClose={handleHome} />
-      )}
+        {screen === 'certificate' && (
+          <motion.div key="certificate" {...pageTransition}>
+            <Certificate onClose={handleHome} />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Achievement popup */}
       {newAchievement && (
-        <AchievementPopup 
-          achievement={newAchievement} 
-          onClose={clearNewAchievement} 
-        />
+        <AchievementPopup achievement={newAchievement} onClose={clearNewAchievement} />
       )}
-
-      {/* Achievements panel */}
       {showAchievements && (
         <AchievementsPanel onClose={() => setShowAchievements(false)} />
       )}
-
-      {/* PWA Install prompt */}
       <InstallPWA />
     </div>
   );
 }
 
-const Index = () => {
-  return (
-    <LanguageProvider>
-      <GameProvider>
-        <GameContent />
-      </GameProvider>
-    </LanguageProvider>
-  );
-};
+const Index = () => (
+  <LanguageProvider>
+    <GameProvider>
+      <GameContent />
+    </GameProvider>
+  </LanguageProvider>
+);
 
 export default Index;
