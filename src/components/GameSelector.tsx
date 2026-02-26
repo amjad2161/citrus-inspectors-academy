@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { GameType } from '@/contexts/GameContext';
 import { Eye, Link, Type, ArrowUpDown, Brain, Skull, Droplets, HelpCircle, Play, ChevronRight, Heart, Leaf, Sun, Globe, Sparkles } from 'lucide-react';
@@ -73,6 +73,122 @@ function ProduceInfoCard({ item, language }: { item: ProduceItem; language: stri
         <Heart className="w-3 h-3 mt-0.5 flex-shrink-0" />{item.healthBenefit[lang]}
       </p>
     </motion.div>
+  );
+}
+
+// 3D tilt card component
+function GameCard({ game, index, onSelect, language }: { game: GameOption; index: number; onSelect: (id: GameType) => void; language: string }) {
+  const { t } = useLanguage();
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -20;
+    setTilt({ x, y });
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    setTilt({ x: 0, y: 0 });
+    setIsHovered(false);
+  }, []);
+
+  return (
+    <motion.button
+      onClick={() => onSelect(game.id)}
+      className="group relative p-4 rounded-2xl text-start overflow-hidden"
+      style={{
+        perspective: '800px',
+        transformStyle: 'preserve-3d',
+      }}
+      initial={{ opacity: 0, y: 40, rotateX: 15 }}
+      animate={{ opacity: 1, y: 0, rotateX: 0 }}
+      transition={{ delay: 0.5 + index * 0.08, type: 'spring', stiffness: 80, damping: 14 }}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={handleMouseLeave}
+      whileTap={{ scale: 0.95 }}
+    >
+      {/* Animated background layers */}
+      <motion.div
+        className="absolute inset-0 rounded-2xl"
+        style={{
+          background: `linear-gradient(135deg, ${game.color}15 0%, rgba(255,255,255,0.05) 50%, ${game.color}10 100%)`,
+          backdropFilter: 'blur(12px)',
+          border: `1.5px solid ${game.color}25`,
+        }}
+        animate={{
+          rotateX: tilt.y * 0.5,
+          rotateY: tilt.x * 0.5,
+          borderColor: isHovered ? `${game.color}60` : `${game.color}25`,
+          boxShadow: isHovered
+            ? `0 15px 40px -10px ${game.color}40, inset 0 1px 0 rgba(255,255,255,0.15)`
+            : `0 4px 15px -5px ${game.color}20`,
+        }}
+        transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+      />
+
+      {/* Glowing orb on hover */}
+      <motion.div
+        className="absolute rounded-full pointer-events-none"
+        style={{
+          width: 120,
+          height: 120,
+          background: `radial-gradient(circle, ${game.color}30 0%, transparent 70%)`,
+          filter: 'blur(20px)',
+          left: `calc(50% + ${tilt.x * 2}px)`,
+          top: `calc(50% + ${tilt.y * -2}px)`,
+          transform: 'translate(-50%, -50%)',
+        }}
+        animate={{ opacity: isHovered ? 1 : 0, scale: isHovered ? 1 : 0.5 }}
+        transition={{ duration: 0.3 }}
+      />
+
+      {/* Content */}
+      <div className="relative z-10">
+        <div className="flex items-center gap-2 mb-3">
+          <motion.div
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-white"
+            style={{ background: game.gradient, boxShadow: `0 4px 12px ${game.color}40` }}
+            animate={{
+              rotate: isHovered ? [0, -8, 8, 0] : 0,
+              scale: isHovered ? 1.1 : 1,
+            }}
+            transition={{ duration: 0.5 }}
+          >
+            {game.icon}
+          </motion.div>
+          <motion.span
+            className="text-2xl"
+            animate={{
+              y: isHovered ? [0, -8, 0] : 0,
+              rotate: isHovered ? [0, 15, -10, 0] : 0,
+            }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
+          >
+            {game.emoji}
+          </motion.span>
+        </div>
+        <h4 className="font-bold text-white text-sm mb-1">{t(game.nameKey)}</h4>
+        <p className="text-white/50 text-xs leading-tight mb-2">{t(game.descKey)}</p>
+        <motion.div
+          className="flex items-center gap-1.5 text-xs font-semibold"
+          style={{ color: game.color }}
+          animate={{ x: isHovered ? 4 : 0 }}
+          transition={{ type: 'spring', stiffness: 300 }}
+        >
+          <Play className="w-3.5 h-3.5" fill={game.color} />
+          {language === 'he' ? 'שחקו' : language === 'ar' ? 'العب' : 'Play'}
+          <motion.span
+            animate={{ x: isHovered ? 3 : 0, opacity: isHovered ? 1 : 0 }}
+            transition={{ type: 'spring', stiffness: 300 }}
+          >
+            →
+          </motion.span>
+        </motion.div>
+      </div>
+    </motion.button>
   );
 }
 
@@ -197,39 +313,9 @@ export function GameSelector({ onSelectGame }: GameSelectorProps) {
                 <h3 className="text-xl font-bold text-white mb-4 text-center" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
                   {t('selectGame')}
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {gameOptions.map((game, index) => (
-                    <motion.button
-                      key={game.id}
-                      onClick={() => onSelectGame(game.id)}
-                      className="group p-4 rounded-xl text-start backdrop-blur-md border border-white/10 transition-all"
-                      style={{ background: 'rgba(255,255,255,0.08)' }}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.5 + index * 0.05 }}
-                      whileHover={{ 
-                        scale: 1.03, 
-                        background: 'rgba(255,255,255,0.15)',
-                        boxShadow: `0 8px 25px -5px ${game.color}40`,
-                      }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        <div 
-                          className="w-9 h-9 rounded-lg flex items-center justify-center text-white"
-                          style={{ background: game.gradient }}
-                        >
-                          {game.icon}
-                        </div>
-                        <span className="text-xl">{game.emoji}</span>
-                      </div>
-                      <h4 className="font-bold text-white text-sm mb-0.5">{t(game.nameKey)}</h4>
-                      <p className="text-white/50 text-xs leading-tight">{t(game.descKey)}</p>
-                      <div className="flex items-center gap-1 mt-2 text-xs font-semibold" style={{ color: game.color }}>
-                        <Play className="w-3 h-3" fill={game.color} />
-                        {language === 'he' ? 'שחקו' : language === 'ar' ? 'العب' : 'Play'}
-                      </div>
-                    </motion.button>
+                    <GameCard key={game.id} game={game} index={index} onSelect={onSelectGame} language={language} />
                   ))}
                 </div>
               </motion.div>
@@ -288,21 +374,9 @@ export function GameSelector({ onSelectGame }: GameSelectorProps) {
                     <Sparkles className="w-4 h-4 inline mr-1" />
                     {t('selectGame')}
                   </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {gameOptions.map((game) => (
-                      <motion.button
-                        key={game.id}
-                        onClick={() => onSelectGame(game.id)}
-                        className="p-3 rounded-lg backdrop-blur-md border border-white/10 text-center"
-                        style={{ background: 'rgba(255,255,255,0.08)' }}
-                        whileHover={{ scale: 1.03, background: 'rgba(255,255,255,0.15)' }}
-                        whileTap={{ scale: 0.97 }}
-                      >
-                        <div className="w-8 h-8 rounded-lg mx-auto mb-1 flex items-center justify-center text-white" style={{ background: game.gradient }}>
-                          {game.icon}
-                        </div>
-                        <span className="text-white text-xs font-medium">{t(game.nameKey)}</span>
-                      </motion.button>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {gameOptions.map((game, i) => (
+                      <GameCard key={game.id} game={game} index={i} onSelect={onSelectGame} language={language} />
                     ))}
                   </div>
                 </div>
