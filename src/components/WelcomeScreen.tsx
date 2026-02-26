@@ -106,67 +106,109 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
           </motion.p>
         </motion.div>
 
-        {/* Farmer + Characters composition */}
+        {/* Farmer + Characters composition - standing on the orchard path */}
         <motion.div 
           className="relative flex items-end justify-center mb-6"
-          style={{ height: '200px' }}
+          style={{ height: '280px', width: '100%', maxWidth: '600px' }}
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.6, type: 'spring', stiffness: 50 }}
         >
-          {/* Warm glow behind farmer */}
+          {/* Ground/path shadow beneath characters */}
           <div 
-            className="absolute inset-0 z-0"
+            className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[90%] h-8 rounded-[50%]"
             style={{
-              background: 'radial-gradient(ellipse at center 60%, rgba(255,200,50,0.25) 0%, transparent 60%)',
+              background: 'radial-gradient(ellipse, rgba(0,0,0,0.35) 0%, transparent 70%)',
+              filter: 'blur(4px)',
             }}
           />
 
-          {/* Characters flanking farmer */}
+          {/* Warm golden light behind the group */}
+          <div 
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 z-0"
+            style={{
+              width: '320px',
+              height: '200px',
+              background: 'radial-gradient(ellipse at center 70%, rgba(255,200,50,0.3) 0%, rgba(255,140,0,0.1) 40%, transparent 70%)',
+              filter: 'blur(10px)',
+            }}
+          />
+
+          {/* Characters - positioned as if standing on ground, flanking farmer */}
           {[
-            { src: charOrange, x: -120, y: 20, size: 'w-16 h-16 md:w-20 md:h-20', delay: 1.5 },
-            { src: charLemon, x: -70, y: 5, size: 'w-14 h-14 md:w-18 md:h-18', delay: 1.7 },
-            { src: charGrape, x: 70, y: 5, size: 'w-14 h-14 md:w-18 md:h-18', delay: 1.9 },
-            { src: charWatermelon, x: 120, y: 20, size: 'w-16 h-16 md:w-20 md:h-20', delay: 2.1 },
+            { src: charOrange, x: -140, size: 72, mdSize: 90, delay: 1.5, bobDelay: 0 },
+            { src: charLemon, x: -75, size: 60, mdSize: 76, delay: 1.7, bobDelay: 0.6 },
+            { src: charGrape, x: 75, size: 60, mdSize: 76, delay: 1.9, bobDelay: 1.2 },
+            { src: charWatermelon, x: 140, size: 72, mdSize: 90, delay: 2.1, bobDelay: 1.8 },
           ].map((char, i) => (
-            <motion.img
+            <motion.div
               key={i}
-              src={char.src}
-              alt=""
-              className={`absolute ${char.size} object-contain`}
+              className="absolute z-20"
               style={{
                 left: `calc(50% + ${char.x}px)`,
-                bottom: char.y,
+                bottom: 8,
                 transform: 'translateX(-50%)',
-                filter: 'drop-shadow(0 6px 15px rgba(0,0,0,0.4))',
-                mixBlendMode: 'multiply',
-                WebkitMaskImage: 'radial-gradient(ellipse at center, black 50%, transparent 80%)',
-                maskImage: 'radial-gradient(ellipse at center, black 50%, transparent 80%)',
               }}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1, y: [0, -6, 0] }}
+              initial={{ scale: 0, opacity: 0, y: 40 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
               transition={{
-                scale: { delay: char.delay, type: 'spring', stiffness: 200 },
-                opacity: { delay: char.delay },
-                y: { duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 },
+                scale: { delay: char.delay, type: 'spring', stiffness: 250, damping: 12 },
+                opacity: { delay: char.delay, duration: 0.3 },
+                y: { delay: char.delay, type: 'spring', stiffness: 250, damping: 12 },
               }}
-            />
+            >
+              {/* Character shadow on ground */}
+              <div 
+                className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-[50%]"
+                style={{
+                  width: char.size * 0.7,
+                  height: char.size * 0.18,
+                  background: 'radial-gradient(ellipse, rgba(0,0,0,0.3) 0%, transparent 70%)',
+                }}
+              />
+              <motion.img
+                src={char.src}
+                alt=""
+                className="object-contain"
+                style={{
+                  width: char.size,
+                  height: char.size,
+                  filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.35))',
+                  mixBlendMode: 'multiply',
+                  maskImage: 'radial-gradient(ellipse at center, black 65%, transparent 90%)',
+                  WebkitMaskImage: 'radial-gradient(ellipse at center, black 65%, transparent 90%)',
+                }}
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: char.bobDelay }}
+              />
+            </motion.div>
           ))}
 
-          {/* Farmer */}
-          <motion.img
-            src={farmerGuide}
-            alt="Farmer guide"
-            className="w-36 h-36 md:w-48 md:h-48 object-contain relative z-10"
-            style={{ 
-              filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.4))',
-              mixBlendMode: 'multiply',
-              WebkitMaskImage: 'radial-gradient(ellipse at center, black 60%, transparent 85%)',
-              maskImage: 'radial-gradient(ellipse at center, black 60%, transparent 85%)',
-            }}
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          />
+          {/* Farmer - center, larger, grounded */}
+          <motion.div className="relative z-10" style={{ marginBottom: 4 }}>
+            {/* Farmer shadow on ground */}
+            <div 
+              className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-[50%]"
+              style={{
+                width: 100,
+                height: 20,
+                background: 'radial-gradient(ellipse, rgba(0,0,0,0.35) 0%, transparent 70%)',
+              }}
+            />
+            <motion.img
+              src={farmerGuide}
+              alt="Farmer guide"
+              className="w-40 h-40 md:w-52 md:h-52 object-contain"
+              style={{ 
+                filter: 'drop-shadow(0 8px 20px rgba(0,0,0,0.4))',
+                mixBlendMode: 'multiply',
+                maskImage: 'radial-gradient(ellipse at center, black 65%, transparent 88%)',
+                WebkitMaskImage: 'radial-gradient(ellipse at center, black 65%, transparent 88%)',
+              }}
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          </motion.div>
         </motion.div>
 
         {/* Farmer speech bubble */}
