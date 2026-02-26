@@ -328,6 +328,53 @@ const playKitchen = () => {
   chime.stop(now + 0.3);
 };
 
+// Discovery sound - magical reveal with sparkle cascade
+export const playDiscoverySound = () => {
+  if (!audioContext) return;
+  const now = audioContext.currentTime;
+
+  // Magical rising sweep
+  const sweep = audioContext.createOscillator();
+  const sweepGain = audioContext.createGain();
+  sweep.connect(sweepGain);
+  sweepGain.connect(audioContext.destination);
+  sweep.type = 'sine';
+  sweep.frequency.setValueAtTime(300, now);
+  sweep.frequency.exponentialRampToValueAtTime(900, now + 0.3);
+  sweepGain.gain.setValueAtTime(0.2, now);
+  sweepGain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+  sweep.start(now);
+  sweep.stop(now + 0.4);
+
+  // Sparkle cascade
+  const sparkleNotes = [1047, 1319, 1568, 2093, 1568, 2093];
+  sparkleNotes.forEach((freq, i) => {
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.type = 'sine';
+    const t = now + 0.25 + i * 0.07;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.15 - i * 0.02, t);
+    gain.gain.linearRampToValueAtTime(0.01, t + 0.12);
+    osc.start(t);
+    osc.stop(t + 0.15);
+  });
+
+  // Deep confirmation tone
+  const confirm = audioContext.createOscillator();
+  const confirmGain = audioContext.createGain();
+  confirm.connect(confirmGain);
+  confirmGain.connect(audioContext.destination);
+  confirm.type = 'triangle';
+  confirm.frequency.setValueAtTime(262, now + 0.5);
+  confirmGain.gain.setValueAtTime(0.2, now + 0.5);
+  confirmGain.gain.linearRampToValueAtTime(0.01, now + 0.9);
+  confirm.start(now + 0.5);
+  confirm.stop(now + 0.9);
+};
+
 // Resume audio context on user interaction (required by browsers)
 export const initAudio = () => {
   if (audioContext?.state === 'suspended') {

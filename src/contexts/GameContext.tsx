@@ -61,6 +61,7 @@ interface GameState {
   unlockedAchievements: string[];
   newAchievement: Achievement | null;
   discoveredProduce: string[];
+  newlyDiscoveredProduce: ProduceItem | null;
 }
 
 interface GameContextType extends GameState {
@@ -89,6 +90,7 @@ interface GameContextType extends GameState {
   nextTeam: () => void;
   resetTeamScores: () => void;
   discoverProduce: (produceId: string) => void;
+  clearNewlyDiscovered: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -134,6 +136,7 @@ const initialState: GameState = {
   unlockedAchievements: persistedStats.unlockedAchievements,
   newAchievement: null,
   discoveredProduce: persistedStats.discoveredProduce || [],
+  newlyDiscoveredProduce: null,
 };
 
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -228,9 +231,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const discoverProduce = useCallback((produceId: string) => {
     setState(prev => {
       if (prev.discoveredProduce.includes(produceId)) return prev;
-      return { ...prev, discoveredProduce: [...prev.discoveredProduce, produceId] };
+      const item = produceItems.find(p => p.id === produceId) || null;
+      return { ...prev, discoveredProduce: [...prev.discoveredProduce, produceId], newlyDiscoveredProduce: item };
     });
   }, []);
+
+  const clearNewlyDiscovered = useCallback(() => setState(prev => ({ ...prev, newlyDiscoveredProduce: null })), []);
 
   const setTeams = useCallback((teams: Team[]) => setState(prev => ({ ...prev, teams })), []);
   const addTeam = useCallback((name?: string) => {
@@ -267,7 +273,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ...state, setCurrentGame, setGameMode, addScore, incrementStreak, resetStreak, nextQuestion,
       resetGame, setQuestionsPerRound, toggleSound, toggleProjectorMode, getRandomFruits, getRandomFruit,
       shuffleArray, completeGame, defeatBoss, clearNewAchievement, setTeams, addTeam, removeTeam,
-      updateTeamName, addTeamScore, setActiveTeam, nextTeam, resetTeamScores, discoverProduce,
+      updateTeamName, addTeamScore, setActiveTeam, nextTeam, resetTeamScores, discoverProduce, clearNewlyDiscovered,
     }}>
       {children}
     </GameContext.Provider>
