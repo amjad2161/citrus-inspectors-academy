@@ -4,6 +4,7 @@ import { Star, Volume2, Leaf, ChevronRight, Zap } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { speak } from '@/utils/speech';
 import { GameType } from '@/contexts/GameContext';
+import { playSound } from '@/utils/sounds';
 
 interface OrchardChapterCardProps {
   index: number;
@@ -43,6 +44,7 @@ const OrchardChapterCard: React.FC<OrchardChapterCardProps> = ({
 
   const handleClick = useCallback((e: React.MouseEvent) => {
     setIsClicked(true);
+    playSound('cardSelect');
     if (onParticleBurst) onParticleBurst(e.clientX, e.clientY);
     setTimeout(() => onSelect(gameType), 400);
   }, [onSelect, gameType, onParticleBurst]);
@@ -63,7 +65,7 @@ const OrchardChapterCard: React.FC<OrchardChapterCardProps> = ({
       whileTap={{ scale: 0.95 }}
       onClick={handleClick}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovering(true)}
+      onMouseEnter={() => { setIsHovering(true); playSound('cardHover'); }}
       onMouseLeave={handleMouseLeave}
       className="group relative cursor-pointer rounded-3xl overflow-hidden border border-border/30"
       style={{
