@@ -193,12 +193,46 @@ function GameCard({ game, index, onSelect, language }: { game: GameOption; index
   );
 }
 
+// Explosion directions for each card position in a 2x2/4-col grid
+const explodeDirections = [
+  { x: -120, y: -80, rotate: -25, scale: 0.3 },
+  { x: 120, y: -80, rotate: 25, scale: 0.3 },
+  { x: -120, y: 80, rotate: 15, scale: 0.3 },
+  { x: 120, y: 80, rotate: -15, scale: 0.3 },
+];
+
 export function GameSelector({ onSelectGame }: GameSelectorProps) {
   const { t, language } = useLanguage();
   const [selectedZone, setSelectedZone] = useState<ProduceCategory | null>(null);
   const [hoveredProduce, setHoveredProduce] = useState<ProduceItem | null>(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [pendingZone, setPendingZone] = useState<ProduceCategory | null>(null);
 
   const zones: ProduceCategory[] = ['citrus', 'tropical', 'vegetables', 'greens'];
+
+  const handleZoneSelect = (zone: ProduceCategory) => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setPendingZone(zone);
+    playSound('transition');
+    // Wait for exit animations to finish before showing detail
+    setTimeout(() => {
+      setSelectedZone(zone);
+      setPendingZone(null);
+      setIsTransitioning(false);
+    }, 500);
+  };
+
+  const handleBack = () => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setHoveredProduce(null);
+    playSound('transition');
+    setTimeout(() => {
+      setSelectedZone(null);
+      setIsTransitioning(false);
+    }, 400);
+  };
 
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -256,20 +290,28 @@ export function GameSelector({ onSelectGame }: GameSelectorProps) {
                 {zones.map((zone, i) => {
                   const info = categoryInfo[zone];
                   const items = getProduceByCategory(zone);
+                  const dir = explodeDirections[i];
+                  const isExploding = pendingZone !== null;
+                  const isSelected = pendingZone === zone;
                   return (
                     <motion.button
                       key={zone}
-                      onClick={() => setSelectedZone(zone)}
+                      onClick={() => handleZoneSelect(zone)}
                       className="group relative rounded-2xl overflow-hidden text-start"
                       style={{ 
                         boxShadow: `0 8px 30px -10px ${info.color}60`,
                         border: `1.5px solid ${info.color}30`,
                       }}
                       initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
+                      animate={isExploding 
+                        ? isSelected 
+                          ? { opacity: 0, scale: 1.15, filter: 'blur(8px)', transition: { duration: 0.4 } }
+                          : { opacity: 0, x: dir.x, y: dir.y, rotate: dir.rotate, scale: dir.scale, transition: { duration: 0.45, delay: i * 0.04 } }
+                        : { opacity: 1, y: 0, x: 0, rotate: 0, scale: 1, filter: 'blur(0px)' }
+                      }
                       transition={{ delay: i * 0.1, type: 'spring', stiffness: 100 }}
-                      whileHover={{ y: -6, scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
+                      whileHover={!isExploding ? { y: -6, scale: 1.02 } : {}}
+                      whileTap={!isExploding ? { scale: 0.97 } : {}}
                     >
                       {/* Zone image */}
                       <div className="relative h-28 md:h-36 overflow-hidden">
@@ -308,7 +350,7 @@ export function GameSelector({ onSelectGame }: GameSelectorProps) {
               {/* Games grid */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+                animate={pendingZone ? { opacity: 0, y: 40, transition: { duration: 0.3 } } : { opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
               >
                 <h3 className="text-xl font-bold text-white mb-4 text-center" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
@@ -323,12 +365,20 @@ export function GameSelector({ onSelectGame }: GameSelectorProps) {
             </motion.div>
           ) : (
             /* Zone detail view */
-            <motion.div key="zone-detail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div 
+              key="zone-detail" 
+              initial={{ opacity: 0 }} 
+              animate={{ opacity: 1 }} 
+              exit={{ opacity: 0, scale: 0.9, filter: 'blur(6px)', transition: { duration: 0.35 } }}
+            >
               {/* Back button */}
               <motion.button
-                onClick={() => { setSelectedZone(null); setHoveredProduce(null); }}
+                onClick={handleBack}
                 className="mb-4 px-4 py-2 rounded-xl backdrop-blur-md border border-white/15 text-white font-medium text-sm flex items-center gap-2"
                 style={{ background: 'rgba(255,255,255,0.1)' }}
+                initial={{ opacity: 0, x: -30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
                 whileHover={{ background: 'rgba(255,255,255,0.2)' }}
               >
                 ← {t('back')}
@@ -337,8 +387,21 @@ export function GameSelector({ onSelectGame }: GameSelectorProps) {
               <div className="flex flex-col lg:flex-row gap-6">
                 {/* Zone header + items */}
                 <div className="flex-1">
-                  <motion.div className="flex items-center gap-3 mb-5" initial={{ x: -20 }} animate={{ x: 0 }}>
-                    <img src={zoneImages[selectedZone]} alt="" className="w-16 h-16 rounded-xl object-cover" style={{ boxShadow: `0 4px 15px ${categoryInfo[selectedZone].color}40` }} />
+                  <motion.div 
+                    className="flex items-center gap-3 mb-5" 
+                    initial={{ x: -40, opacity: 0, scale: 0.9 }} 
+                    animate={{ x: 0, opacity: 1, scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 120, damping: 14 }}
+                  >
+                    <motion.img 
+                      src={zoneImages[selectedZone]} 
+                      alt="" 
+                      className="w-16 h-16 rounded-xl object-cover" 
+                      style={{ boxShadow: `0 4px 15px ${categoryInfo[selectedZone].color}40` }}
+                      initial={{ rotate: -15, scale: 0.5 }}
+                      animate={{ rotate: 0, scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 200, delay: 0.1 }}
+                    />
                     <div>
                       <h2 className="text-2xl font-bold text-white" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
                         {categoryInfo[selectedZone].emoji} {t(categoryInfo[selectedZone].nameKey)}
@@ -359,9 +422,9 @@ export function GameSelector({ onSelectGame }: GameSelectorProps) {
                         style={{ 
                           background: hoveredProduce?.id === item.id ? `${item.color}30` : 'rgba(255,255,255,0.08)',
                         }}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: i * 0.05 }}
+                        initial={{ opacity: 0, scale: 0.3, y: 20, rotate: -10 + Math.random() * 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+                        transition={{ delay: 0.15 + i * 0.04, type: 'spring', stiffness: 150, damping: 12 }}
                         whileHover={{ scale: 1.05, background: `${item.color}25` }}
                       >
                         <span className="text-3xl block mb-1">{item.emoji}</span>
