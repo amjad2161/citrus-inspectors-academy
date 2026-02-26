@@ -333,7 +333,6 @@ export const playDiscoverySound = () => {
   if (!audioContext) return;
   const now = audioContext.currentTime;
 
-  // Magical rising sweep
   const sweep = audioContext.createOscillator();
   const sweepGain = audioContext.createGain();
   sweep.connect(sweepGain);
@@ -346,7 +345,6 @@ export const playDiscoverySound = () => {
   sweep.start(now);
   sweep.stop(now + 0.4);
 
-  // Sparkle cascade
   const sparkleNotes = [1047, 1319, 1568, 2093, 1568, 2093];
   sparkleNotes.forEach((freq, i) => {
     const osc = audioContext.createOscillator();
@@ -362,7 +360,6 @@ export const playDiscoverySound = () => {
     osc.stop(t + 0.15);
   });
 
-  // Deep confirmation tone
   const confirm = audioContext.createOscillator();
   const confirmGain = audioContext.createGain();
   confirm.connect(confirmGain);
@@ -373,6 +370,241 @@ export const playDiscoverySound = () => {
   confirmGain.gain.linearRampToValueAtTime(0.01, now + 0.9);
   confirm.start(now + 0.5);
   confirm.stop(now + 0.9);
+};
+
+// ─── Journey ambient sounds ───
+
+interface JourneyAudio {
+  stop: () => void;
+}
+
+// Footstep sounds - rhythmic crunchy steps on dirt
+export const startFootsteps = (): JourneyAudio => {
+  if (!audioContext) return { stop: () => {} };
+  
+  let active = true;
+  let timeoutId: ReturnType<typeof setTimeout>;
+
+  const playStep = () => {
+    if (!active || !audioContext) return;
+
+    const now = audioContext.currentTime;
+    
+    // Noise burst for crunch
+    const bufferSize = audioContext.sampleRate * 0.06;
+    const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * 0.4;
+    }
+    
+    const noise = audioContext.createBufferSource();
+    const noiseGain = audioContext.createGain();
+    const filter = audioContext.createBiquadFilter();
+    
+    noise.buffer = buffer;
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(800 + Math.random() * 400, now);
+    filter.Q.setValueAtTime(1.5, now);
+    
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(audioContext.destination);
+    
+    noiseGain.gain.setValueAtTime(0.12, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+    
+    noise.start(now);
+    noise.stop(now + 0.08);
+    
+    // Low thud
+    const thud = audioContext.createOscillator();
+    const thudGain = audioContext.createGain();
+    thud.connect(thudGain);
+    thudGain.connect(audioContext.destination);
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(80 + Math.random() * 20, now);
+    thud.frequency.exponentialRampToValueAtTime(40, now + 0.06);
+    thudGain.gain.setValueAtTime(0.08, now);
+    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    thud.start(now);
+    thud.stop(now + 0.08);
+    
+    // Schedule next step with slight variation
+    const interval = 280 + Math.random() * 40;
+    timeoutId = setTimeout(playStep, interval);
+  };
+  
+  playStep();
+  
+  return {
+    stop: () => {
+      active = false;
+      clearTimeout(timeoutId);
+    }
+  };
+};
+
+// Ambient orchard music - gentle melodic loop with nature
+export const startOrchardAmbient = (): JourneyAudio => {
+  if (!audioContext) return { stop: () => {} };
+  
+  let active = true;
+  const nodes: (OscillatorNode | AudioBufferSourceNode)[] = [];
+  const gains: GainNode[] = [];
+  const now = audioContext.currentTime;
+  const masterGain = audioContext.createGain();
+  masterGain.connect(audioContext.destination);
+  masterGain.gain.setValueAtTime(0, now);
+  masterGain.gain.linearRampToValueAtTime(1, now + 0.5);
+  gains.push(masterGain);
+  
+  // 1. Warm pad drone (C major chord)
+  const padNotes = [130.81, 164.81, 196.00]; // C3, E3, G3
+  padNotes.forEach(freq => {
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.04, now);
+    osc.start(now);
+    nodes.push(osc);
+    gains.push(gain);
+  });
+  
+  // 2. Gentle melody arpeggio
+  const melodyNotes = [523, 659, 784, 659, 523, 440, 523, 784]; // C5-E5-G5 pattern
+  let melodyTimeout: ReturnType<typeof setTimeout>;
+  let melodyIndex = 0;
+  
+  const playMelodyNote = () => {
+    if (!active || !audioContext) return;
+    const t = audioContext.currentTime;
+    const freq = melodyNotes[melodyIndex % melodyNotes.length];
+    
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.06, t);
+    gain.gain.linearRampToValueAtTime(0.01, t + 0.4);
+    osc.start(t);
+    osc.stop(t + 0.45);
+    
+    melodyIndex++;
+    melodyTimeout = setTimeout(playMelodyNote, 350);
+  };
+  
+  setTimeout(playMelodyNote, 200);
+  
+  // 3. Bird chirps (random high-pitched blips)
+  let birdTimeout: ReturnType<typeof setTimeout>;
+  
+  const playBirdChirp = () => {
+    if (!active || !audioContext) return;
+    const t = audioContext.currentTime;
+    
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.type = 'sine';
+    
+    const baseFreq = 2000 + Math.random() * 2000;
+    osc.frequency.setValueAtTime(baseFreq, t);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.3, t + 0.05);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.8, t + 0.12);
+    
+    gain.gain.setValueAtTime(0.03, t);
+    gain.gain.linearRampToValueAtTime(0.01, t + 0.15);
+    
+    osc.start(t);
+    osc.stop(t + 0.15);
+    
+    // Random double chirp
+    if (Math.random() > 0.5) {
+      const osc2 = audioContext.createOscillator();
+      const gain2 = audioContext.createGain();
+      osc2.connect(gain2);
+      gain2.connect(masterGain);
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(baseFreq * 1.2, t + 0.12);
+      osc2.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, t + 0.17);
+      gain2.gain.setValueAtTime(0.025, t + 0.12);
+      gain2.gain.linearRampToValueAtTime(0.01, t + 0.22);
+      osc2.start(t + 0.12);
+      osc2.stop(t + 0.22);
+    }
+    
+    birdTimeout = setTimeout(playBirdChirp, 600 + Math.random() * 1200);
+  };
+  
+  setTimeout(playBirdChirp, 500);
+  
+  // 4. Soft wind (filtered noise)
+  const windBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 4, audioContext.sampleRate);
+  const windData = windBuffer.getChannelData(0);
+  for (let i = 0; i < windData.length; i++) {
+    windData[i] = (Math.random() * 2 - 1);
+  }
+  const wind = audioContext.createBufferSource();
+  const windGain = audioContext.createGain();
+  const windFilter = audioContext.createBiquadFilter();
+  wind.buffer = windBuffer;
+  wind.loop = true;
+  windFilter.type = 'lowpass';
+  windFilter.frequency.setValueAtTime(400, now);
+  wind.connect(windFilter);
+  windFilter.connect(windGain);
+  windGain.connect(masterGain);
+  windGain.gain.setValueAtTime(0.03, now);
+  wind.start(now);
+  nodes.push(wind);
+  gains.push(windGain);
+  
+  // Arrival chime (plays after 2.2s)
+  let arriveTimeout: ReturnType<typeof setTimeout>;
+  arriveTimeout = setTimeout(() => {
+    if (!active || !audioContext) return;
+    const t = audioContext.currentTime;
+    const arriveNotes = [523, 659, 784, 1047]; // C5 E5 G5 C6
+    arriveNotes.forEach((freq, i) => {
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t + i * 0.12);
+      gain.gain.setValueAtTime(0.1, t + i * 0.12);
+      gain.gain.linearRampToValueAtTime(0.01, t + i * 0.12 + 0.3);
+      osc.start(t + i * 0.12);
+      osc.stop(t + i * 0.12 + 0.35);
+    });
+  }, 2200);
+  
+  return {
+    stop: () => {
+      active = false;
+      clearTimeout(melodyTimeout);
+      clearTimeout(birdTimeout);
+      clearTimeout(arriveTimeout);
+      
+      // Fade out master
+      if (audioContext) {
+        const t = audioContext.currentTime;
+        masterGain.gain.linearRampToValueAtTime(0, t + 0.3);
+      }
+      
+      // Stop all oscillators after fade
+      setTimeout(() => {
+        nodes.forEach(n => { try { n.stop(); } catch {} });
+      }, 350);
+    }
+  };
 };
 
 // Resume audio context on user interaction (required by browsers)

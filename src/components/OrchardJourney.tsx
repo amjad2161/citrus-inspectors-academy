@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { GameType } from '@/contexts/GameContext';
+import { GameType, useGame } from '@/contexts/GameContext';
 import farmerImg from '@/assets/farmer-guide.png';
 import { Sparkles, TreePine, Flower2 } from 'lucide-react';
+import { startFootsteps, startOrchardAmbient, initAudio } from '@/utils/sounds';
 
 const GAME_META: Record<GameType, { emoji: string; color: string; zone: string }> = {
   visualId: { emoji: '🔍', color: '#FF8C00', zone: 'citrus' },
@@ -25,8 +26,11 @@ interface OrchardJourneyProps {
 
 const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete }) => {
   const { language } = useLanguage();
+  const { soundEnabled } = useGame();
   const meta = GAME_META[game];
   const [phase, setPhase] = useState<'walk' | 'arrive'>('walk');
+  const footstepsRef = useRef<{ stop: () => void } | null>(null);
+  const ambientRef = useRef<{ stop: () => void } | null>(null);
 
   const gameName: Record<GameType, Record<string, string>> = {
     visualId: { he: 'זיהוי חזותי', ar: 'التعرف البصري', en: 'Visual ID' },
@@ -39,9 +43,32 @@ const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete }) => 
     trivia: { he: 'חידון', ar: 'مسابقة', en: 'Trivia' },
   };
 
+  // Start audio on mount
+  useEffect(() => {
+    if (soundEnabled) {
+      initAudio();
+      footstepsRef.current = startFootsteps();
+      ambientRef.current = startOrchardAmbient();
+    }
+    return () => {
+      footstepsRef.current?.stop();
+      ambientRef.current?.stop();
+    };
+  }, [soundEnabled]);
+
+  // Stop footsteps on arrive
+  useEffect(() => {
+    if (phase === 'arrive') {
+      footstepsRef.current?.stop();
+    }
+  }, [phase]);
+
   useEffect(() => {
     const t1 = setTimeout(() => setPhase('arrive'), 2200);
-    const t2 = setTimeout(() => onComplete(), 3200);
+    const t2 = setTimeout(() => {
+      ambientRef.current?.stop();
+      onComplete();
+    }, 3200);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [onComplete]);
 
