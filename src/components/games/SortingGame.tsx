@@ -73,7 +73,7 @@ const sortingTranslations: Record<string, { he: string; ar: string; en: string }
 };
 
 export function SortingGame() {
-  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled } = useGame();
+  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled, discoverProduce } = useGame();
   const { t, language } = useLanguage();
 
   const [criteria, setCriteria] = useState<SortingCriteria>('category');
@@ -134,6 +134,8 @@ export function SortingGame() {
       if (soundEnabled) playSound('correct');
       setIsCorrect(true); setShowFeedback(true);
       addScore(10); incrementStreak();
+      const sortedItem = draggableFruits.find(f => f.visibleId === draggedFruit);
+      if (sortedItem) discoverProduce(sortedItem.id);
       setShowSuccess(true); setTimeout(() => setShowSuccess(false), 1500);
       setDraggableFruits(prev => prev.map(f => f.visibleId === draggedFruit ? { ...f, sorted: true, boxId: box.id } : f));
       const newSortedCount = sortedCount + 1;

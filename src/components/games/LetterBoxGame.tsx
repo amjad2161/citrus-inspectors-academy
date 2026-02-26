@@ -18,6 +18,7 @@ export function LetterBoxGame() {
     questionsPerRound,
     shuffleArray,
     soundEnabled,
+    discoverProduce,
   } = useGame();
   const { t, language } = useLanguage();
 
@@ -122,6 +123,7 @@ export function LetterBoxGame() {
       if (soundEnabled) playSound('correct');
       addScore(20);
       incrementStreak();
+      if (currentFruit) discoverProduce(currentFruit.id);
       setShowConfetti(true);
       setShowSuccess(true);
       setTimeout(() => {

@@ -18,6 +18,7 @@ export function VisualIdGame() {
     shuffleArray,
     getRandomFruits,
     soundEnabled,
+    discoverProduce,
   } = useGame();
   const { t, language } = useLanguage();
 
@@ -61,6 +62,7 @@ export function VisualIdGame() {
       if (soundEnabled) playSound('correct');
       addScore(10);
       incrementStreak();
+      if (currentFruit) discoverProduce(currentFruit.id);
       setShowConfetti(true);
       setShowSuccess(true);
       setTimeout(() => {

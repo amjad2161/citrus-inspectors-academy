@@ -47,6 +47,7 @@ export function BossModeGame() {
     shuffleArray,
     soundEnabled,
     defeatBoss,
+    discoverProduce,
   } = useGame();
   const { t, language } = useLanguage();
 
@@ -155,6 +156,7 @@ export function BossModeGame() {
       
       addScore(damage);
       incrementStreak();
+      if (currentFruit) discoverProduce(currentFruit.id);
       
       // Check if boss defeated
       if (boss.currentHealth - damage <= 0) {

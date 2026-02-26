@@ -27,6 +27,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Leaf, BookOpen } from 'lucide-react';
 import OrchardJourney from '@/components/OrchardJourney';
+import ProduceDex from '@/components/ProduceDex';
 
 type Screen = 'welcome' | 'select' | 'journey' | 'playing' | 'certificate';
 
@@ -45,6 +46,7 @@ function GameContent() {
   const [screen, setScreen] = useState<Screen>('welcome');
   const [gateOpen, setGateOpen] = useState(false);
   const [showAchievements, setShowAchievements] = useState(false);
+  const [showDex, setShowDex] = useState(false);
   const [journeyGame, setJourneyGame] = useState<GameType | null>(null);
   const { language, t } = useLanguage();
   const { 
@@ -203,7 +205,27 @@ function GameContent() {
       {showAchievements && (
         <AchievementsPanel onClose={() => setShowAchievements(false)} />
       )}
+      <AnimatePresence>
+        {showDex && <ProduceDex onClose={() => setShowDex(false)} />}
+      </AnimatePresence>
       <InstallPWA />
+
+      {/* Dex floating button */}
+      {screen !== 'welcome' && (
+        <motion.button
+          onClick={() => setShowDex(true)}
+          className="fixed bottom-4 start-4 z-40 w-12 h-12 rounded-full flex items-center justify-center border border-primary/20 shadow-lg"
+          style={{ background: 'hsl(var(--card) / 0.9)', backdropFilter: 'blur(12px)' }}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 1, type: 'spring' }}
+          aria-label="Knowledge Book"
+        >
+          <BookOpen className="w-5 h-5 text-primary" />
+        </motion.button>
+      )}
 
       {/* Footer */}
       {screen === 'select' && (
