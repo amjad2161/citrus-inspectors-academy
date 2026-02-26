@@ -28,7 +28,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Leaf, BookOpen } from 'lucide-react';
 import OrchardJourney from '@/components/OrchardJourney';
 import ProduceDex from '@/components/ProduceDex';
-
+import DiscoveryPopup from '@/components/DiscoveryPopup';
 type Screen = 'welcome' | 'select' | 'journey' | 'playing' | 'certificate';
 
 const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he: string; ar: string; en: string } }[] = [
@@ -52,6 +52,7 @@ function GameContent() {
   const { 
     currentGame, setCurrentGame, currentQuestion, questionsPerRound, correctAnswers,
     resetGame, newAchievement, clearNewAchievement, completeGame,
+    newlyDiscoveredProduce, clearNewlyDiscovered,
   } = useGame();
 
   const handleStart = () => setScreen('select');
@@ -205,6 +206,7 @@ function GameContent() {
       {showAchievements && (
         <AchievementsPanel onClose={() => setShowAchievements(false)} />
       )}
+      <DiscoveryPopup item={newlyDiscoveredProduce} onClose={clearNewlyDiscovered} />
       <AnimatePresence>
         {showDex && <ProduceDex onClose={() => setShowDex(false)} />}
       </AnimatePresence>
