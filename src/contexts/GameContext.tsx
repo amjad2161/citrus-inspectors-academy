@@ -172,7 +172,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const dataToSave = syncableStats;
     localStorage.setItem('citrus-achievements', JSON.stringify(dataToSave));
-  }, [state.totalScore, state.maxStreak, state.perfectGames, state.gamesPlayed, state.bossesDefeated, state.unlockedAchievements, state.discoveredProduce]);
+  }, [state.totalScore, state.maxStreak, state.perfectGames, state.gamesPlayed, state.bossesDefeated, state.unlockedAchievements, state.discoveredProduce, state.completedGameTypes]);
 
   const checkAchievements = useCallback((newState: GameState): Achievement | null => {
     for (const achievement of achievements) {
