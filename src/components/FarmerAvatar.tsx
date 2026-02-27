@@ -20,7 +20,7 @@ const sizeClasses: Record<string, string> = {
 };
 
 const moodAnimations = {
-  idle: { y: [0, -4, 0], rotate: [0, 1, -1, 0] },
+  idle: { y: [0, -4, 0], rotate: [0, 1, -1, 0], scale: [1, 1, 1] },
   happy: { y: [0, -6, 0], rotate: [0, 3, -3, 0], scale: [1, 1.03, 1] },
   excited: { y: [0, -10, 0], rotate: [0, 5, -5, 0], scale: [1, 1.06, 1] },
 };
@@ -35,11 +35,20 @@ export function FarmerAvatar({
   return (
     <motion.div
       className={`relative inline-flex ${className}`}
-      animate={moodAnimations[mood]}
+      initial={{ y: -60, opacity: 0, scale: 0.3, rotate: -15 }}
+      animate={{
+        ...moodAnimations[mood],
+        y: moodAnimations[mood].y,
+        opacity: 1,
+        scale: moodAnimations[mood].scale || [1, 1, 1],
+        rotate: moodAnimations[mood].rotate,
+      }}
       transition={{
         duration: mood === 'excited' ? 1.5 : 2.8,
         repeat: Infinity,
         ease: 'easeInOut',
+        opacity: { duration: 0.4, repeat: 0 },
+        scale: { type: 'spring', stiffness: 200, damping: 12, repeat: Infinity },
       }}
       whileHover={interactive ? { scale: 1.08, rotate: 2 } : undefined}
       whileTap={interactive ? { scale: 0.95 } : undefined}

@@ -40,6 +40,46 @@ const fallbackSize: Record<string, string> = {
   '2xl': 'text-5xl',
 };
 
+// Unique entry animations per produce type
+const entryVariants: Record<string, object> = {
+  // Citrus fruits - spin in like rolling
+  orange: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
+  lemon: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
+  lime: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
+  grapefruit: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
+  clementine: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
+  tangerine: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
+  pomelo: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
+  // Tropical - drop from above with bounce
+  mango: { initial: { y: -80, opacity: 0, scale: 0.5 }, animate: { y: 0, opacity: 1, scale: 1 } },
+  pineapple: { initial: { y: -80, opacity: 0, scale: 0.5 }, animate: { y: 0, opacity: 1, scale: 1 } },
+  banana: { initial: { y: -80, opacity: 0, scale: 0.5 }, animate: { y: 0, opacity: 1, scale: 1 } },
+  passionfruit: { initial: { y: -80, opacity: 0, scale: 0.5 }, animate: { y: 0, opacity: 1, scale: 1 } },
+  watermelon: { initial: { y: -80, opacity: 0, scale: 0.5 }, animate: { y: 0, opacity: 1, scale: 1 } },
+  // Vegetables - grow from the ground
+  carrot: { initial: { y: 60, scaleY: 0, opacity: 0 }, animate: { y: 0, scaleY: 1, opacity: 1 } },
+  broccoli: { initial: { y: 60, scaleY: 0, opacity: 0 }, animate: { y: 0, scaleY: 1, opacity: 1 } },
+  pepper: { initial: { y: 60, scaleY: 0, opacity: 0 }, animate: { y: 0, scaleY: 1, opacity: 1 } },
+  cucumber: { initial: { y: 60, scaleY: 0, opacity: 0 }, animate: { y: 0, scaleY: 1, opacity: 1 } },
+  tomato: { initial: { y: 60, scaleY: 0, opacity: 0 }, animate: { y: 0, scaleY: 1, opacity: 1 } },
+  // Greens - fade in with leaf flutter
+  spinach: { initial: { x: -40, rotate: -20, opacity: 0 }, animate: { x: 0, rotate: 0, opacity: 1 } },
+  avocado: { initial: { x: -40, rotate: -20, opacity: 0 }, animate: { x: 0, rotate: 0, opacity: 1 } },
+};
+
+const defaultEntry = {
+  initial: { scale: 0, opacity: 0 },
+  animate: { scale: 1, opacity: 1 },
+};
+
+const getEntryTransition = (id: string) => {
+  const isCitrus = ['orange', 'lemon', 'lime', 'grapefruit', 'clementine', 'tangerine', 'pomelo'].includes(id);
+  const isTropical = ['mango', 'pineapple', 'banana', 'passionfruit', 'watermelon'].includes(id);
+  if (isCitrus) return { type: 'spring' as const, stiffness: 200, damping: 14 };
+  if (isTropical) return { type: 'spring' as const, stiffness: 300, damping: 18, bounce: 0.5 };
+  return { type: 'spring' as const, stiffness: 250, damping: 20 };
+};
+
 export function ProduceAvatar({
   id,
   emoji,
@@ -51,6 +91,8 @@ export function ProduceAvatar({
 }: ProduceAvatarProps) {
   const src = getProduceImage(id);
   const hue = glowHue ?? 28;
+  const entry = entryVariants[id] || defaultEntry;
+  const entryTransition = getEntryTransition(id);
 
   const avatarContent = (
     <Avatar
@@ -79,32 +121,34 @@ export function ProduceAvatar({
     </Avatar>
   );
 
-  if (!interactive && !animate) return avatarContent;
-
   return (
     <motion.div
       className="relative inline-flex"
+      initial={(entry as any).initial}
+      animate={{
+        ...(entry as any).animate,
+        ...(animate ? { y: [0, -3, 0] } : {}),
+      }}
       whileHover={interactive ? { scale: 1.12, rotate: [0, -3, 3, 0] } : undefined}
       whileTap={interactive ? { scale: 0.92 } : undefined}
-      animate={animate ? {
-        y: [0, -3, 0],
-      } : undefined}
-      transition={animate ? {
-        y: { duration: 2.5 + Math.random() * 1.5, repeat: Infinity, ease: 'easeInOut' },
-      } : undefined}
+      transition={{
+        ...entryTransition,
+        y: animate ? { duration: 2.5 + Math.random() * 1.5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 } : undefined,
+      }}
     >
-      {/* Ambient glow behind avatar */}
+      {/* Ambient glow - fades in after entry */}
       <motion.div
         className="absolute inset-[-6px] rounded-full pointer-events-none"
         style={{
           background: `radial-gradient(circle, hsl(${hue} 60% 50% / 0.2) 0%, transparent 70%)`,
           filter: 'blur(8px)',
         }}
-        animate={interactive ? {
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={{
           opacity: [0.3, 0.6, 0.3],
           scale: [1, 1.1, 1],
-        } : undefined}
-        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+        }}
+        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
       />
       {avatarContent}
     </motion.div>
