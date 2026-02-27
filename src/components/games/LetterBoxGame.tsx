@@ -4,7 +4,10 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
-import { playSound, initAudio } from '@/utils/sounds';
+import { playSound, playComboSound, playLetterPop, initAudio } from '@/utils/sounds';
+import ComboBurst from '@/components/ComboBurst';
+import ScorePopup, { useScorePopups } from '@/components/ScorePopup';
+import StreakCounter from '@/components/StreakCounter';
 import { ProduceImage } from '@/components/ProduceImage';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -23,6 +26,9 @@ export function LetterBoxGame() {
     discoverProduce,
   } = useGame();
   const { t, language } = useLanguage();
+  const { popups, addPopup } = useScorePopups();
+  const [showCombo, setShowCombo] = useState(false);
+  const { streak, maxStreak } = useGame();
 
   const [currentFruit, setCurrentFruit] = useState<Fruit | null>(null);
   const [availableLetters, setAvailableLetters] = useState<string[]>([]);
@@ -72,11 +78,11 @@ export function LetterBoxGame() {
 
   const handleLetterClick = (letter: string, fromIndex: number) => {
     if (isComplete) return;
-    if (soundEnabled) playSound('letterPlace');
 
     // Find first empty slot
     const emptyIndex = placedLetters.indexOf(null);
     if (emptyIndex === -1) return;
+    if (soundEnabled) playLetterPop(emptyIndex);
 
     // Place the letter
     const newPlaced = [...placedLetters];
@@ -123,7 +129,8 @@ export function LetterBoxGame() {
 
     if (correct) {
       if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 250); }
-      addScore(20);
+      addScore(20); addPopup(20, '🔤');
+      const ns = streak + 1; if (ns >= 3 && soundEnabled) { playComboSound(ns); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
       incrementStreak();
       if (currentFruit) discoverProduce(currentFruit.id);
       setShowConfetti(true);
@@ -163,6 +170,11 @@ export function LetterBoxGame() {
 
   return (
     <div className="flex flex-col items-center gap-8 p-4 md:p-8 animate-slide-up">
+      <ScorePopup popups={popups} />
+      <ComboBurst combo={streak} show={showCombo} />
+      <div className="flex items-center gap-4 flex-wrap justify-center">
+        <StreakCounter streak={streak} bestStreak={maxStreak} />
+      </div>
       {/* Question */}
       <motion.h2 
         className="text-2xl md:text-3xl font-bold text-center text-foreground"
