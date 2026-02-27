@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import { Language } from './LanguageContext';
 import { achievements, Achievement } from '@/data/achievements';
-import { produceItems, ProduceItem } from '@/data/produceData';
+import { produceItems, ProduceItem, ProduceCategory, getProduceByCategory } from '@/data/produceData';
 import { useCloudSync, getCloudSession } from '@/hooks/useCloudSync';
 
 export type GameMode = 'competition' | 'cooperation' | 'practice';
@@ -65,6 +65,7 @@ interface GameState {
   newAchievement: Achievement | null;
   discoveredProduce: string[];
   newlyDiscoveredProduce: ProduceItem | null;
+  completedCategory: ProduceCategory | null;
   completedGameTypes: string[];
 }
 
@@ -105,6 +106,7 @@ interface GameContextType extends GameState {
   resetTeamScores: () => void;
   discoverProduce: (produceId: string) => void;
   clearNewlyDiscovered: () => void;
+  clearCompletedCategory: () => void;
   loadCloudStats: (stats: { totalScore: number; gamesPlayed: number; perfectGames: number; maxStreak: number; bossesDefeated: number; discoveredProduce: string[]; unlockedAchievements: string[] }) => void;
   isCloudConnected: boolean;
   cloudStudentName: string | null;
@@ -155,6 +157,7 @@ const initialState: GameState = {
   newAchievement: null,
   discoveredProduce: persistedStats.discoveredProduce || [],
   newlyDiscoveredProduce: null,
+  completedCategory: null,
   completedGameTypes: persistedStats.completedGameTypes || [],
 };
 
@@ -270,11 +273,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setState(prev => {
       if (prev.discoveredProduce.includes(produceId)) return prev;
       const item = produceItems.find(p => p.id === produceId) || null;
-      return { ...prev, discoveredProduce: [...prev.discoveredProduce, produceId], newlyDiscoveredProduce: item };
+      const newDiscovered = [...prev.discoveredProduce, produceId];
+      
+      // Check if this completes a category
+      let completedCategory: ProduceCategory | null = null;
+      if (item) {
+        const categoryItems = getProduceByCategory(item.category);
+        const allDiscovered = categoryItems.every(ci => newDiscovered.includes(ci.id));
+        // Only trigger if wasn't already complete before
+        const wasComplete = categoryItems.every(ci => prev.discoveredProduce.includes(ci.id));
+        if (allDiscovered && !wasComplete) {
+          completedCategory = item.category;
+        }
+      }
+      
+      return { ...prev, discoveredProduce: newDiscovered, newlyDiscoveredProduce: item, completedCategory };
     });
   }, []);
 
   const clearNewlyDiscovered = useCallback(() => setState(prev => ({ ...prev, newlyDiscoveredProduce: null })), []);
+  const clearCompletedCategory = useCallback(() => setState(prev => ({ ...prev, completedCategory: null })), []);
 
   const loadCloudStats = useCallback((stats: { totalScore: number; gamesPlayed: number; perfectGames: number; maxStreak: number; bossesDefeated: number; discoveredProduce: string[]; unlockedAchievements: string[] }) => {
     setState(prev => ({
@@ -325,7 +343,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       resetGame, setQuestionsPerRound, toggleSound, toggleProjectorMode, getRandomFruits, getRandomFruit,
       shuffleArray, completeGame, defeatBoss, clearNewAchievement, setTeams, addTeam, removeTeam,
       updateTeamName, addTeamScore, setActiveTeam, nextTeam, resetTeamScores, discoverProduce, clearNewlyDiscovered,
-      loadCloudStats, isCloudConnected, cloudStudentName,
+      clearCompletedCategory, loadCloudStats, isCloudConnected, cloudStudentName,
     }}>
       {children}
     </GameContext.Provider>

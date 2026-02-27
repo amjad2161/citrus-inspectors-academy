@@ -33,6 +33,7 @@ import { Sparkles, Leaf, BookOpen, Swords } from 'lucide-react';
 import OrchardJourney from '@/components/OrchardJourney';
 import ProduceDex from '@/components/ProduceDex';
 import DiscoveryPopup from '@/components/DiscoveryPopup';
+import CategoryCompletePopup from '@/components/CategoryCompletePopup';
 import StatsPanel from '@/components/StatsPanel';
 import StylizedHeader from '@/components/StylizedHeader';
 import AgeGroupSelector from '@/components/AgeGroupSelector';
@@ -125,6 +126,7 @@ function GameContent() {
     newlyDiscoveredProduce, clearNewlyDiscovered, totalScore, soundEnabled,
     loadCloudStats, isCloudConnected, cloudStudentName, ageGroup, setAgeGroup,
     streak, score, gamesPlayed, completedGameTypes,
+    completedCategory, clearCompletedCategory,
   } = useGame();
   const { feedback, isLoading: aiFeedbackLoading, requestFeedback, clearFeedback } = useAIFeedback();
 
@@ -445,6 +447,7 @@ function GameContent() {
         <AchievementsPanel onClose={() => setShowAchievements(false)} />
       )}
       <DiscoveryPopup item={newlyDiscoveredProduce} onClose={clearNewlyDiscovered} />
+      <CategoryCompletePopup category={completedCategory} onClose={clearCompletedCategory} />
       <AnimatePresence>
         {showDex && <ProduceDex onClose={() => setShowDex(false)} />}
         {showStats && <StatsPanel onClose={() => setShowStats(false)} />}
