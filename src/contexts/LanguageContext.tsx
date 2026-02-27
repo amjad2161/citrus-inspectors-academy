@@ -114,6 +114,26 @@ export const translations: Translations = {
     ar: 'أسئلة عن الفيتامينات والتغذية',
     en: 'Questions about vitamins & nutrition',
   },
+  puzzle: {
+    he: 'פאזל הפרדס',
+    ar: 'أحجية البستان',
+    en: 'Orchard Puzzle',
+  },
+  puzzleDesc: {
+    he: 'פאזל מרחבי — סדרו מוצרים במיקום הנכון',
+    ar: 'أحجية مكانية — رتبوا المنتجات في المكان الصحيح',
+    en: 'Spatial puzzle — place produce in the right spot',
+  },
+  creative: {
+    he: 'סטודיו יצירתי',
+    ar: 'ستوديو إبداعي',
+    en: 'Creative Studio',
+  },
+  creativeDesc: {
+    he: 'בנו מתכון בריא מפירות וירקות',
+    ar: 'ابنوا وصفة صحية من الفواكه والخضروات',
+    en: 'Build a healthy recipe from fruits and veggies',
+  },
 
   // Fruits
   orange: {
