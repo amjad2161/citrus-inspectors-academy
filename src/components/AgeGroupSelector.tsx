@@ -156,7 +156,9 @@ const AgeGroupSelector: React.FC<AgeGroupSelectorProps> = ({ onSelect, onBack })
                   className="w-16 h-16 md:w-20 md:h-20 object-contain"
                   style={{
                     filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.35))',
-                    mixBlendMode: 'multiply' as const,
+                    mixBlendMode: 'multiply',
+                    clipPath: 'ellipse(42% 46% at 50% 48%)',
+                    WebkitClipPath: 'ellipse(42% 46% at 50% 48%)',
                   }}
                   whileHover={{ scale: 1.1 }}
                 />
