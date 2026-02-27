@@ -5,23 +5,21 @@ import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { SpeakButton } from '@/components/SpeakButton';
-import { playSound, initAudio } from '@/utils/sounds';
+import { playSound, playComboSound, initAudio } from '@/utils/sounds';
 import { ProduceImage } from '@/components/ProduceImage';
+import ComboBurst from '@/components/ComboBurst';
+import ScorePopup, { useScorePopups } from '@/components/ScorePopup';
+import StreakCounter from '@/components/StreakCounter';
 
 export function VisualIdGame() {
   const { 
-    addScore, 
-    incrementStreak, 
-    resetStreak, 
-    nextQuestion, 
-    currentQuestion, 
-    questionsPerRound,
-    shuffleArray,
-    getRandomFruits,
-    soundEnabled,
-    discoverProduce,
+    addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, 
+    questionsPerRound, shuffleArray, getRandomFruits, soundEnabled, discoverProduce,
+    streak, maxStreak,
   } = useGame();
   const { t, language } = useLanguage();
+  const { popups, addPopup } = useScorePopups();
+  const [showCombo, setShowCombo] = useState(false);
 
   const [currentFruit, setCurrentFruit] = useState<Fruit | null>(null);
   const [options, setOptions] = useState<Fruit[]>([]);
@@ -63,6 +61,9 @@ export function VisualIdGame() {
       if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 250); }
       addScore(10);
       incrementStreak();
+      addPopup(10, '🔍');
+      const newStreak = streak + 1;
+      if (newStreak >= 3 && soundEnabled) { playComboSound(newStreak); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
       if (currentFruit) discoverProduce(currentFruit.id);
       setShowConfetti(true);
       setShowSuccess(true);
@@ -89,12 +90,8 @@ export function VisualIdGame() {
     if (!isAnswered) {
       return selectedOption === fruitId ? 'selected' : '';
     }
-    if (fruitId === currentFruit?.id) {
-      return 'correct';
-    }
-    if (fruitId === selectedOption && fruitId !== currentFruit?.id) {
-      return 'incorrect';
-    }
+    if (fruitId === currentFruit?.id) return 'correct';
+    if (fruitId === selectedOption && fruitId !== currentFruit?.id) return 'incorrect';
     return 'opacity-50';
   };
 
@@ -102,12 +99,16 @@ export function VisualIdGame() {
 
   return (
     <div className="flex flex-col items-center gap-8 p-4 md:p-8 animate-slide-up">
-      {/* Question */}
+      <ScorePopup popups={popups} />
+      <ComboBurst combo={streak} show={showCombo} />
+      <div className="flex items-center gap-4 flex-wrap justify-center">
+        <StreakCounter streak={streak} bestStreak={maxStreak} />
+      </div>
+
       <h2 className="text-2xl md:text-3xl font-bold text-center text-foreground">
         {t('whatFruitIsThis')}
       </h2>
 
-      {/* Fruit Display */}
       <div 
         className="relative w-40 h-40 md:w-56 md:h-56 rounded-full flex items-center justify-center animate-glow-pulse"
         style={{
@@ -116,15 +117,12 @@ export function VisualIdGame() {
         }}
       >
         <ProduceImage id={currentFruit.id} emoji={currentFruit.emoji} size="2xl" />
-        
-        {/* Decorative ring */}
         <div 
           className="absolute inset-0 rounded-full border-4 animate-spin-slow"
           style={{ borderColor: `${currentFruit.color}30` }}
         />
       </div>
 
-      {/* Options */}
       <div className="grid grid-cols-2 gap-4 w-full max-w-lg">
         {options.map((option, index) => (
           <button
@@ -135,9 +133,7 @@ export function VisualIdGame() {
               answer-option text-xl md:text-2xl font-semibold py-5 px-6 flex items-center justify-between
               ${getOptionClass(option.id)}
             `}
-            style={{
-              animationDelay: `${index * 0.1}s`,
-            }}
+            style={{ animationDelay: `${index * 0.1}s` }}
           >
             <div className="flex items-center gap-2">
               <ProduceImage id={option.id} emoji={option.emoji} size="sm" />
@@ -148,11 +144,7 @@ export function VisualIdGame() {
         ))}
       </div>
 
-      <FeedbackMessage 
-        isCorrect={isCorrect} 
-        isVisible={showFeedback} 
-        onHide={handleFeedbackHide}
-      />
+      <FeedbackMessage isCorrect={isCorrect} isVisible={showFeedback} onHide={handleFeedbackHide} />
       <Confetti isActive={showConfetti} />
       <SuccessEffect show={showSuccess} />
       <WrongAnswerEffect show={showWrong} />
