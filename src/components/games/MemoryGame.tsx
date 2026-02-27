@@ -85,7 +85,7 @@ export function MemoryGame() {
     if (isChecking) return;
     const card = cards.find(c => c.id === cardId);
     if (!card || card.isFlipped || card.isMatched) return;
-    if (soundEnabled) playSound('click');
+    if (soundEnabled) playSound('cardFlip');
 
     setCards(prev => prev.map(c => c.id === cardId ? { ...c, isFlipped: true } : c));
     const newFlipped = [...flippedCards, cardId];
@@ -100,7 +100,7 @@ export function MemoryGame() {
 
       setTimeout(() => {
         if (allSameFruit) {
-          if (soundEnabled) playSound('correct');
+          if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 250); }
           setIsCorrect(true); setShowFeedback(true); setShowSuccess(true);
           setTimeout(() => setShowSuccess(false), 1500);
           setCards(prev => prev.map(c => newFlipped.includes(c.id) ? { ...c, isMatched: true } : c));

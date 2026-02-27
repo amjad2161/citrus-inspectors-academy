@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { GameProvider, useGame, GameType } from '@/contexts/GameContext';
 import OrchardAurora from '@/components/OrchardAurora';
@@ -29,6 +29,9 @@ import { Sparkles, Leaf, BookOpen } from 'lucide-react';
 import OrchardJourney from '@/components/OrchardJourney';
 import ProduceDex from '@/components/ProduceDex';
 import DiscoveryPopup from '@/components/DiscoveryPopup';
+import StatsPanel from '@/components/StatsPanel';
+import { XPPopup, LevelUpCelebration, getLevel } from '@/components/XPSystem';
+import { playSound } from '@/utils/sounds';
 type Screen = 'welcome' | 'select' | 'journey' | 'playing' | 'certificate';
 
 const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he: string; ar: string; en: string } }[] = [
@@ -47,12 +50,16 @@ function GameContent() {
   const [gateOpen, setGateOpen] = useState(false);
   const [showAchievements, setShowAchievements] = useState(false);
   const [showDex, setShowDex] = useState(false);
+  const [showStats, setShowStats] = useState(false);
   const [journeyGame, setJourneyGame] = useState<GameType | null>(null);
+  const [xpPopups, setXpPopups] = useState<{ id: number; points: number; x: number; y: number }[]>([]);
+  const [levelUpLevel, setLevelUpLevel] = useState<number | null>(null);
+  const prevLevelRef = useRef(getLevel(0).level);
   const { language, t } = useLanguage();
   const { 
     currentGame, setCurrentGame, currentQuestion, questionsPerRound, correctAnswers,
     resetGame, newAchievement, clearNewAchievement, completeGame,
-    newlyDiscoveredProduce, clearNewlyDiscovered,
+    newlyDiscoveredProduce, clearNewlyDiscovered, totalScore, soundEnabled,
   } = useGame();
 
   const handleStart = () => setScreen('select');
@@ -62,6 +69,16 @@ function GameContent() {
   const handleJourneyComplete = React.useCallback(() => { setScreen('playing'); setJourneyGame(null); }, []);
   const handleHome = () => { resetGame(); setScreen('select'); };
   const handleBackToWelcome = () => { resetGame(); setScreen('welcome'); setGateOpen(false); };
+
+  // XP level-up detection
+  React.useEffect(() => {
+    const info = getLevel(totalScore);
+    if (info.level > prevLevelRef.current && prevLevelRef.current > 0) {
+      setLevelUpLevel(info.level);
+      if (soundEnabled) playSound('levelUp');
+    }
+    prevLevelRef.current = info.level;
+  }, [totalScore, soundEnabled]);
 
   React.useEffect(() => {
     if (screen === 'playing' && currentQuestion > questionsPerRound) {
@@ -120,6 +137,7 @@ function GameContent() {
               onHomeClick={handleBackToWelcome} 
               showSettings={false} 
               onAchievementsClick={() => setShowAchievements(true)}
+              onStatsClick={() => setShowStats(true)}
             />
 
             <OrchardGateOpening isOpen={gateOpen} onOpen={() => setGateOpen(true)}>
@@ -179,6 +197,7 @@ function GameContent() {
             <GameHeader 
               onHomeClick={handleHome}
               onAchievementsClick={() => setShowAchievements(true)}
+              onStatsClick={() => setShowStats(true)}
             />
             <main className="max-w-5xl mx-auto">
               {renderGame()}
@@ -211,6 +230,10 @@ function GameContent() {
       <DiscoveryPopup item={newlyDiscoveredProduce} onClose={clearNewlyDiscovered} />
       <AnimatePresence>
         {showDex && <ProduceDex onClose={() => setShowDex(false)} />}
+        {showStats && <StatsPanel onClose={() => setShowStats(false)} />}
+        {levelUpLevel !== null && (
+          <LevelUpCelebration level={levelUpLevel} language={language} onClose={() => setLevelUpLevel(null)} />
+        )}
       </AnimatePresence>
       <InstallPWA />
 
@@ -234,10 +257,13 @@ function GameContent() {
       {/* Footer */}
       {screen === 'select' && (
         <footer className="relative z-20 text-center py-8 px-4">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }} className="flex flex-col items-center gap-2">
-            <div className="h-px w-24 mx-auto mb-2" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--muted-foreground) / 0.2), transparent)' }} />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }} className="flex flex-col items-center gap-3">
+            <div className="h-px w-32 mx-auto mb-2" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--primary) / 0.3), transparent)' }} />
             <p className="text-muted-foreground text-xs font-display">
               🌳 {language === 'he' ? 'הפרדס הקסום' : language === 'ar' ? 'البستان السحري' : 'The Magic Orchard'} • עברית • العربية • English
+            </p>
+            <p className="text-muted-foreground/50 text-[10px] font-display">
+              © {new Date().getFullYear()} {language === 'he' ? 'כל הזכויות שמורות' : language === 'ar' ? 'جميع الحقوق محفوظة' : 'All Rights Reserved'}
             </p>
           </motion.div>
         </footer>

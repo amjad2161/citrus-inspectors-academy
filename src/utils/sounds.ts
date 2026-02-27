@@ -8,7 +8,7 @@ const getCtx = (): AudioContext | null => {
   return audioContext;
 };
 
-export type SoundType = 'correct' | 'incorrect' | 'drop' | 'pickup' | 'complete' | 'click' | 'cardHover' | 'cardSelect' | 'transition' | 'gateOpen';
+export type SoundType = 'correct' | 'incorrect' | 'drop' | 'pickup' | 'complete' | 'click' | 'cardHover' | 'cardSelect' | 'transition' | 'gateOpen' | 'xpGain' | 'levelUp' | 'cardFlip' | 'letterPlace' | 'letterRemove' | 'comboX3' | 'comboX5' | 'timerTick';
 export type CategorySound = 'vitamin' | 'nutrition' | 'health' | 'fun' | 'history' | 'growing' | 'recipes';
 
 // Create a soft reverb-like tail using delay nodes
@@ -214,12 +214,10 @@ export const playSound = (type: SoundType) => {
     }
       
     case 'complete': {
-      // Celebratory arpeggio with warm harmonics
       const notes = [523.25, 659.25, 783.99, 1046.50];
       notes.forEach((freq, i) => {
         warmNote(ctx, freq, now + i * 0.12, 0.4, 0.15 + i * 0.02);
       });
-      // Final shimmer
       const shimmer = ctx.createOscillator();
       const shimmerGain = ctx.createGain();
       shimmer.type = 'sine';
@@ -230,6 +228,115 @@ export const playSound = (type: SoundType) => {
       shimmerGain.connect(ctx.destination);
       shimmer.start(now + 0.5);
       shimmer.stop(now + 1);
+      break;
+    }
+
+    case 'xpGain': {
+      // Quick ascending sparkle — coin-like
+      warmNote(ctx, 1047, now, 0.1, 0.1);
+      warmNote(ctx, 1319, now + 0.04, 0.12, 0.12);
+      warmNote(ctx, 1568, now + 0.08, 0.15, 0.08);
+      break;
+    }
+
+    case 'levelUp': {
+      // Triumphant fanfare — rising major chord with shimmer
+      warmNote(ctx, 392, now, 0.6, 0.15);       // G4
+      warmNote(ctx, 493.88, now + 0.15, 0.5, 0.14); // B4
+      warmNote(ctx, 587.33, now + 0.3, 0.45, 0.16); // D5
+      warmNote(ctx, 783.99, now + 0.45, 0.5, 0.18); // G5
+      warmNote(ctx, 987.77, now + 0.6, 0.6, 0.2);  // B5
+      // Sparkle crown
+      const crown = ctx.createOscillator();
+      const crownG = ctx.createGain();
+      crown.type = 'sine';
+      crown.frequency.setValueAtTime(3000, now + 0.7);
+      crown.frequency.exponentialRampToValueAtTime(4000, now + 0.9);
+      crownG.gain.setValueAtTime(0.03, now + 0.7);
+      crownG.gain.exponentialRampToValueAtTime(0.001, now + 1);
+      crown.connect(crownG);
+      crownG.connect(ctx.destination);
+      addWarmth(ctx, crownG, 0.02);
+      crown.start(now + 0.7);
+      crown.stop(now + 1.1);
+      break;
+    }
+
+    case 'cardFlip': {
+      // Quick whoosh + tap
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, now);
+      osc.frequency.exponentialRampToValueAtTime(300, now + 0.06);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+      break;
+    }
+
+    case 'letterPlace': {
+      // Satisfying snap-in
+      warmNote(ctx, 880, now, 0.08, 0.1);
+      warmNote(ctx, 1100, now + 0.02, 0.06, 0.08);
+      break;
+    }
+
+    case 'letterRemove': {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(500, now);
+      osc.frequency.exponentialRampToValueAtTime(350, now + 0.06);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+      break;
+    }
+
+    case 'comboX3': {
+      warmNote(ctx, 659.25, now, 0.15, 0.12);
+      warmNote(ctx, 783.99, now + 0.06, 0.15, 0.14);
+      warmNote(ctx, 987.77, now + 0.12, 0.2, 0.16);
+      break;
+    }
+
+    case 'comboX5': {
+      warmNote(ctx, 783.99, now, 0.12, 0.14);
+      warmNote(ctx, 987.77, now + 0.05, 0.12, 0.16);
+      warmNote(ctx, 1174.66, now + 0.1, 0.12, 0.18);
+      warmNote(ctx, 1567.98, now + 0.15, 0.25, 0.2);
+      // Extra shimmer
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(3500, now + 0.2);
+      gain.gain.setValueAtTime(0.025, now + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + 0.2);
+      osc.stop(now + 0.45);
+      break;
+    }
+
+    case 'timerTick': {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1000, now);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
       break;
     }
   }
