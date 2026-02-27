@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import ZoneEntryEffects from '@/components/ZoneEntryEffects';
 import { playSound, initAudio } from '@/utils/sounds';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { GameType } from '@/contexts/GameContext';
@@ -245,6 +246,8 @@ export function GameSelector({ onSelectGame }: GameSelectorProps) {
             : 'linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.7) 100%)',
           transition: 'all 0.6s ease',
         }} />
+        {/* Zone entry particle effects */}
+        <ZoneEntryEffects zone={(selectedZone || 'citrus') as any} active={isTransitioning && pendingZone !== null} />
       </div>
 
       <div className="relative z-10 w-full max-w-6xl mx-auto p-4 md:p-6 pt-20 md:pt-24">
