@@ -74,6 +74,21 @@ function GameContent() {
   const [xpPopups, setXpPopups] = useState<{ id: number; points: number; x: number; y: number }[]>([]);
   const [levelUpLevel, setLevelUpLevel] = useState<number | null>(null);
   const [aiFeedbackVariant, setAiFeedbackVariant] = useState<'celebration' | 'tip' | 'greeting' | 'discovery'>('celebration');
+  const [cinematicActive, setCinematicActive] = useState(false);
+  const [pendingScreen, setPendingScreen] = useState<Screen | null>(null);
+  const cinematicVariants: ('iris' | 'fade' | 'sweep' | 'radial')[] = ['iris', 'sweep', 'radial', 'fade'];
+  const [cinematicVariant, setCinematicVariant] = useState<'iris' | 'fade' | 'sweep' | 'radial'>('iris');
+
+  const transitionTo = useCallback((target: Screen, variant?: 'iris' | 'fade' | 'sweep' | 'radial') => {
+    setCinematicVariant(variant || cinematicVariants[Math.floor(Math.random() * cinematicVariants.length)]);
+    setCinematicActive(true);
+    setPendingScreen(target);
+    setTimeout(() => {
+      setScreen(target);
+      setCinematicActive(false);
+      setPendingScreen(null);
+    }, 600);
+  }, []);
   const prevLevelRef = useRef(getLevel(0).level);
   const sessionGreetingSent = useRef(false);
   const { language, t } = useLanguage();
@@ -88,11 +103,10 @@ function GameContent() {
 
   const handleStart = () => {
     if (getCloudSession()) {
-      // If already has age group, go to select; otherwise age selection
       if (ageGroup) {
-        setScreen('select');
+        transitionTo('select', 'iris');
       } else {
-        setScreen('ageSelect');
+        transitionTo('ageSelect', 'iris');
       }
     } else {
       setShowCloudLogin(true);
@@ -103,33 +117,33 @@ function GameContent() {
     if (stats) loadCloudStats(stats);
     setShowCloudLogin(false);
     if (ageGroup) {
-      setScreen('select');
+      transitionTo('select', 'sweep');
     } else {
-      setScreen('ageSelect');
+      transitionTo('ageSelect', 'sweep');
     }
   };
 
   const handleCloudSkip = () => {
     setShowCloudLogin(false);
     if (ageGroup) {
-      setScreen('select');
+      transitionTo('select', 'sweep');
     } else {
-      setScreen('ageSelect');
+      transitionTo('ageSelect', 'sweep');
     }
   };
 
   const handleAgeSelect = (group: AgeGroup) => {
     setAgeGroup(group);
     playSound('cardSelect');
-    setScreen('select');
+    transitionTo('select', 'radial');
   };
   const handleSelectGame = (game: GameType) => { 
     setJourneyGame(game); setCurrentGame(game); setScreen('journey');
     startAmbientMusic(game as AmbientTheme);
   };
   const handleJourneyComplete = React.useCallback(() => { setScreen('playing'); setJourneyGame(null); }, []);
-  const handleHome = () => { resetGame(); setScreen('select'); startAmbientMusic('orchard'); };
-  const handleBackToWelcome = () => { resetGame(); setScreen('welcome'); setGateOpen(false); startAmbientMusic('welcome'); };
+  const handleHome = () => { resetGame(); transitionTo('select', 'iris'); startAmbientMusic('orchard'); };
+  const handleBackToWelcome = () => { resetGame(); transitionTo('welcome', 'fade'); setGateOpen(false); startAmbientMusic('welcome'); };
 
   // Ambient music per screen
   React.useEffect(() => {
@@ -372,6 +386,7 @@ function GameContent() {
           <ClassroomLogin onComplete={handleCloudComplete} onSkip={handleCloudSkip} />
         )}
       </AnimatePresence>
+      <CinematicTransition isActive={cinematicActive} variant={cinematicVariant} duration={0.6} />
       <BreakReminder />
       <InstallPWA />
       <AIFeedbackBubble
