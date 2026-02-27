@@ -4,7 +4,7 @@ import { ProduceCategory, categoryInfo, getProduceByCategory } from '@/data/prod
 import { ProduceImage } from '@/components/ProduceImage';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Crown, Star, Trophy } from 'lucide-react';
-import { playSound } from '@/utils/sounds';
+import { playCategoryZoneSound } from '@/utils/sounds';
 
 interface CategoryCompletePopupProps {
   category: ProduceCategory | null;
@@ -142,7 +142,7 @@ export default function CategoryCompletePopup({ category, onClose }: CategoryCom
   useEffect(() => {
     if (category) {
       setShowItems(false);
-      playSound('levelUp');
+      playCategoryZoneSound(category);
       const t1 = setTimeout(() => setShowItems(true), 1200);
       const t2 = setTimeout(onClose, 6000);
       return () => { clearTimeout(t1); clearTimeout(t2); };

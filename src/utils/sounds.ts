@@ -973,6 +973,112 @@ export const playDiscoverySound = () => {
   playMagicSparkle(ctx, now + 0.6);
 };
 
+// ═══════════════════════════════════════════════════════════
+// CATEGORY ZONE SOUNDS — Unique musical identity per produce zone
+// ═══════════════════════════════════════════════════════════
+
+export type ProduceZone = 'citrus' | 'tropical' | 'vegetables' | 'greens';
+
+export const playCategoryZoneSound = (zone: ProduceZone) => {
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  const now = ctx.currentTime;
+
+  switch (zone) {
+    case 'citrus': {
+      // Bright, zesty arpeggio — sunny major scale with sparkle
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+      notes.forEach((freq, i) => {
+        warmNote(ctx, freq, now + i * 0.07, 0.25, 0.14 + i * 0.01);
+        // Bright overtone shimmer
+        playTone(ctx, freq * 2, now + i * 0.07 + 0.01, 0.08, 0.04, 'triangle');
+      });
+      // Citrus "pop" — short boing at end
+      playBoing(ctx, 2093, now + 0.45, 0.08);
+      playSparkleTrail(ctx, now + 0.5, 6, 0.05);
+      // Sunshine chord
+      playChord(ctx, [1046.5, 1318.51, 1567.98], now + 0.55, 0.6, 0.06);
+      break;
+    }
+    case 'tropical': {
+      // Warm, rhythmic Caribbean-style with steel drum feel
+      const steelDrumNotes = [349.23, 440, 523.25, 659.25, 523.25, 440, 349.23, 523.25];
+      steelDrumNotes.forEach((freq, i) => {
+        const t = now + i * 0.09;
+        // Steel drum = short sine + triangle blend
+        playTone(ctx, freq, t, 0.12, 0.13, 'sine');
+        playTone(ctx, freq * 1.5, t + 0.005, 0.06, 0.05, 'triangle');
+        // Sub bass pulse on beats 0,3,6
+        if (i % 3 === 0) playTone(ctx, freq * 0.25, t, 0.15, 0.06, 'sine');
+      });
+      // Tropical whoosh + sparkle
+      playWhoosh(ctx, now + 0.72, 'up', 0.05);
+      warmNote(ctx, 880, now + 0.8, 0.4, 0.12);
+      playMagicSparkle(ctx, now + 0.85);
+      break;
+    }
+    case 'vegetables': {
+      // Earthy, crunchy rhythm — staccato with percussive accents
+      const bus = getSfxBus() || ctx.destination;
+      // Deep earthy bass notes
+      const earthNotes = [196, 220, 261.63, 293.66, 329.63, 392];
+      earthNotes.forEach((freq, i) => {
+        const t = now + i * 0.1;
+        warmNote(ctx, freq, t, 0.15, 0.12);
+        // Crunchy percussive layer
+        if (i % 2 === 0) {
+          playNoiseBurst(ctx, t, 0.03, 0.06, 5000, bus as AudioNode);
+        }
+      });
+      // "Harvest thump" — deep kick + ascending
+      playKick(ctx, now + 0.6, 0.08, bus as AudioNode);
+      warmNote(ctx, 392, now + 0.65, 0.2, 0.14);
+      warmNote(ctx, 523.25, now + 0.72, 0.2, 0.16);
+      warmNote(ctx, 659.25, now + 0.79, 0.3, 0.18);
+      playSparkleTrail(ctx, now + 0.9, 4, 0.04);
+      break;
+    }
+    case 'greens': {
+      // Gentle, nature-like — wind chime / forest feel
+      const chimeNotes = [659.25, 783.99, 880, 987.77, 1174.66, 1318.51, 1567.98, 1760];
+      chimeNotes.forEach((freq, i) => {
+        const t = now + i * 0.11;
+        // Wind chime = triangle with long decay
+        playTone(ctx, freq, t, 0.5 - i * 0.03, 0.08, 'triangle');
+        // Breathy harmonic
+        playTone(ctx, freq * 0.5, t + 0.02, 0.3, 0.03, 'sine');
+      });
+      // Forest ambiance — filtered noise "wind"
+      const bus = getSfxBus() || ctx.destination;
+      const windBuf = ctx.createBuffer(1, ctx.sampleRate * 0.8, ctx.sampleRate);
+      const wd = windBuf.getChannelData(0);
+      for (let i = 0; i < wd.length; i++) {
+        const env = Math.sin((i / wd.length) * Math.PI);
+        wd[i] = (Math.random() * 2 - 1) * env * 0.3;
+      }
+      const windSrc = ctx.createBufferSource();
+      windSrc.buffer = windBuf;
+      const wf = ctx.createBiquadFilter();
+      wf.type = 'bandpass';
+      wf.frequency.value = 800;
+      wf.Q.value = 0.5;
+      const wg = ctx.createGain();
+      wg.gain.setValueAtTime(0, now);
+      wg.gain.linearRampToValueAtTime(0.04, now + 0.3);
+      wg.gain.linearRampToValueAtTime(0, now + 0.8);
+      windSrc.connect(wf);
+      wf.connect(wg);
+      wg.connect(bus as AudioNode);
+      windSrc.start(now);
+      windSrc.stop(now + 0.85);
+      // Ending chime chord
+      playChord(ctx, [880, 1174.66, 1567.98], now + 0.9, 0.7, 0.05);
+      break;
+    }
+  }
+};
+
 export const playLetterPop = (index: number) => {
   const ctx = getCtx();
   if (!ctx) return;
