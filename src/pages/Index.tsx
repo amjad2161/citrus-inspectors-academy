@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { LanguageProvider } from '@/contexts/LanguageContext';
-import { GameProvider, useGame, GameType } from '@/contexts/GameContext';
+import { GameProvider, useGame, GameType, AgeGroup } from '@/contexts/GameContext';
 import OrchardAurora from '@/components/OrchardAurora';
 import ProduceFall from '@/components/ProduceFall';
 import FarmerMascot from '@/components/FarmerMascot';
@@ -30,13 +30,15 @@ import OrchardJourney from '@/components/OrchardJourney';
 import ProduceDex from '@/components/ProduceDex';
 import DiscoveryPopup from '@/components/DiscoveryPopup';
 import StatsPanel from '@/components/StatsPanel';
+import StylizedHeader from '@/components/StylizedHeader';
+import AgeGroupSelector from '@/components/AgeGroupSelector';
 import { XPPopup, LevelUpCelebration, getLevel } from '@/components/XPSystem';
 import { playSound } from '@/utils/sounds';
 import DailyChallenge from '@/components/DailyChallenge';
 import BreakReminder from '@/components/BreakReminder';
 import ClassroomLogin from '@/components/ClassroomLogin';
 import { getCloudSession } from '@/hooks/useCloudSync';
-type Screen = 'welcome' | 'select' | 'journey' | 'playing' | 'certificate';
+type Screen = 'welcome' | 'ageSelect' | 'select' | 'journey' | 'playing' | 'certificate';
 
 const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he: string; ar: string; en: string } }[] = [
   { key: 'visualId', emoji: '🔍', gradient: 'from-orange-500 to-amber-400', storyKey: { he: 'זהו את הפרי או הירק לפי התמונה!', ar: 'تعرّف على الفاكهة أو الخضار من الصورة!', en: 'Identify the fruit or veggie by its picture!' } },
@@ -65,12 +67,17 @@ function GameContent() {
     currentGame, setCurrentGame, currentQuestion, questionsPerRound, correctAnswers,
     resetGame, newAchievement, clearNewAchievement, completeGame,
     newlyDiscoveredProduce, clearNewlyDiscovered, totalScore, soundEnabled,
-    loadCloudStats, isCloudConnected, cloudStudentName,
+    loadCloudStats, isCloudConnected, cloudStudentName, ageGroup, setAgeGroup,
   } = useGame();
 
   const handleStart = () => {
     if (getCloudSession()) {
-      setScreen('select');
+      // If already has age group, go to select; otherwise age selection
+      if (ageGroup) {
+        setScreen('select');
+      } else {
+        setScreen('ageSelect');
+      }
     } else {
       setShowCloudLogin(true);
     }
@@ -79,11 +86,25 @@ function GameContent() {
   const handleCloudComplete = (stats: any) => {
     if (stats) loadCloudStats(stats);
     setShowCloudLogin(false);
-    setScreen('select');
+    if (ageGroup) {
+      setScreen('select');
+    } else {
+      setScreen('ageSelect');
+    }
   };
 
   const handleCloudSkip = () => {
     setShowCloudLogin(false);
+    if (ageGroup) {
+      setScreen('select');
+    } else {
+      setScreen('ageSelect');
+    }
+  };
+
+  const handleAgeSelect = (group: AgeGroup) => {
+    setAgeGroup(group);
+    playSound('cardSelect');
     setScreen('select');
   };
   const handleSelectGame = (game: GameType) => { 
@@ -148,6 +169,18 @@ function GameContent() {
           </motion.div>
         )}
 
+        {screen === 'ageSelect' && (
+          <motion.div key="ageSelect"
+            initial={{ opacity: 0, y: 18, scale: 0.98, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -12, scale: 0.98, filter: 'blur(4px)' }}
+            transition={{ type: 'spring', stiffness: 260, damping: 25, mass: 0.8 }}
+            className="relative z-10"
+          >
+            <AgeGroupSelector onSelect={handleAgeSelect} onBack={handleBackToWelcome} />
+          </motion.div>
+        )}
+
         {screen === 'select' && (
           <motion.div key="select"
             initial={{ opacity: 0, y: 18, scale: 0.98, filter: 'blur(6px)' }}
@@ -175,14 +208,14 @@ function GameContent() {
                   <DailyChallenge onSelectGame={handleSelectGame} />
                 </motion.div>
 
-                {/* Section heading */}
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex items-center gap-3 mb-6">
-                  <div className="h-px flex-1" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--primary) / 0.2), transparent)' }} />
-                  <div className="flex items-center gap-2 text-muted-foreground font-display text-sm">
-                    <BookOpen className="w-4 h-4" />
-                    <span>{language === 'he' ? '8 משחקי הרפתקאות' : language === 'ar' ? '8 ألعاب مغامرات' : '8 Adventure Games'}</span>
-                  </div>
-                  <div className="h-px flex-1" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--primary) / 0.2), transparent)' }} />
+                {/* Section heading - stylized */}
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mb-6">
+                  <StylizedHeader
+                    customText={language === 'he' ? '8 משחקי הרפתקאות' : language === 'ar' ? '8 ألعاب مغامرات' : '8 Adventure Games'}
+                    size="md"
+                    variant="citrus"
+                    animated={true}
+                  />
                 </motion.div>
 
                 {/* Chapter grid with particle burst */}

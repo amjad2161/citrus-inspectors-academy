@@ -6,6 +6,7 @@ import { useCloudSync, getCloudSession } from '@/hooks/useCloudSync';
 
 export type GameMode = 'competition' | 'cooperation' | 'practice';
 export type GameType = 'visualId' | 'matching' | 'letterBox' | 'sorting' | 'memory' | 'bossMode' | 'juiceSqueeze' | 'trivia';
+export type AgeGroup = 'toddler' | 'young' | 'middle' | 'advanced';
 
 // Fruit interface — now derived from ProduceItem for backward compat
 export interface Fruit {
@@ -43,6 +44,7 @@ export const teamColors = ['#FF8C00', '#32CD32', '#3B82F6', '#EC4899', '#8B5CF6'
 interface GameState {
   currentGame: GameType | null;
   gameMode: GameMode;
+  ageGroup: AgeGroup | null;
   score: number;
   level: number;
   round: number;
@@ -68,6 +70,7 @@ interface GameState {
 interface GameContextType extends GameState {
   setCurrentGame: (game: GameType | null) => void;
   setGameMode: (mode: GameMode) => void;
+  setAgeGroup: (group: AgeGroup) => void;
   addScore: (points: number) => void;
   incrementStreak: () => void;
   resetStreak: () => void;
@@ -121,6 +124,7 @@ const defaultTeams: Team[] = [
 const initialState: GameState = {
   currentGame: null,
   gameMode: 'practice',
+  ageGroup: null,
   score: 0,
   level: 1,
   round: 1,
@@ -188,6 +192,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setGameMode = useCallback((mode: GameMode) => setState(prev => ({ ...prev, gameMode: mode })), []);
+  const setAgeGroup = useCallback((group: AgeGroup) => setState(prev => ({ ...prev, ageGroup: group })), []);
 
   const addScore = useCallback((points: number) => {
     setState(prev => {
@@ -299,7 +304,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   return (
     <GameContext.Provider value={{
-      ...state, setCurrentGame, setGameMode, addScore, incrementStreak, resetStreak, nextQuestion,
+      ...state, setCurrentGame, setGameMode, setAgeGroup, addScore, incrementStreak, resetStreak, nextQuestion,
       resetGame, setQuestionsPerRound, toggleSound, toggleProjectorMode, getRandomFruits, getRandomFruit,
       shuffleArray, completeGame, defeatBoss, clearNewAchievement, setTeams, addTeam, removeTeam,
       updateTeamName, addTeamScore, setActiveTeam, nextTeam, resetTeamScores, discoverProduce, clearNewlyDiscovered,
