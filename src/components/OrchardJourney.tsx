@@ -15,6 +15,8 @@ const GAME_META: Record<GameType, { emoji: string; hue: number; zone: string }> 
   bossMode: { emoji: '👾', hue: 0, zone: 'citrus' },
   juiceSqueeze: { emoji: '🧃', hue: 40, zone: 'citrus' },
   trivia: { emoji: '❓', hue: 170, zone: 'greens' },
+  puzzle: { emoji: '🧩', hue: 200, zone: 'vegetables' },
+  creative: { emoji: '🎨', hue: 300, zone: 'tropical' },
 };
 
 const gameName: Record<GameType, Record<string, string>> = {
@@ -26,6 +28,8 @@ const gameName: Record<GameType, Record<string, string>> = {
   bossMode: { he: 'מצב בוס', ar: 'وضع الوحش', en: 'Boss Mode' },
   juiceSqueeze: { he: 'סחיטת מיץ', ar: 'عصر العصير', en: 'Juice Squeeze' },
   trivia: { he: 'חידון', ar: 'مسابقة', en: 'Trivia' },
+  puzzle: { he: 'פאזל הפרדס', ar: 'أحجية البستان', en: 'Orchard Puzzle' },
+  creative: { he: 'סטודיו יצירתי', ar: 'ستوديو إبداعي', en: 'Creative Studio' },
 };
 
 interface OrchardJourneyProps {

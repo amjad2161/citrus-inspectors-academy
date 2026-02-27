@@ -14,6 +14,8 @@ import { MemoryGame } from '@/components/games/MemoryGame';
 import { BossModeGame } from '@/components/games/BossModeGame';
 import { JuiceSqueezeGame } from '@/components/games/JuiceSqueezeGame';
 import { TriviaGame } from '@/components/games/TriviaGame';
+import { PuzzleGame } from '@/components/games/PuzzleGame';
+import { CreativeGame } from '@/components/games/CreativeGame';
 import { Certificate } from '@/components/Certificate';
 import { AchievementPopup } from '@/components/AchievementPopup';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
@@ -33,6 +35,9 @@ import StatsPanel from '@/components/StatsPanel';
 import StylizedHeader from '@/components/StylizedHeader';
 import AgeGroupSelector from '@/components/AgeGroupSelector';
 import { XPPopup, LevelUpCelebration, getLevel } from '@/components/XPSystem';
+import { useAdaptiveAI } from '@/hooks/useAdaptiveAI';
+import AdaptiveDifficultyBadge from '@/components/AdaptiveDifficultyBadge';
+import ParentDashboard from '@/components/ParentDashboard';
 import { getOrchardIntro, getNarrative, getCharacter } from '@/data/narratives';
 import { playSound } from '@/utils/sounds';
 import DailyChallenge from '@/components/DailyChallenge';
@@ -49,6 +54,8 @@ const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he
   { key: 'letterBox', emoji: '🔤', gradient: 'from-blue-500 to-cyan-400', storyKey: { he: 'בנו את שם הפרי אות אחרי אות', ar: 'ابنِ اسم الفاكهة حرفاً بحرف', en: 'Build the fruit name letter by letter' } },
   { key: 'sorting', emoji: '📦', gradient: 'from-purple-500 to-violet-400', storyKey: { he: 'מיינו פירות וירקות לקטגוריות', ar: 'صنّف الفواكه والخضروات حسب الفئات', en: 'Sort fruits and veggies into categories' } },
   { key: 'memory', emoji: '🧠', gradient: 'from-pink-500 to-rose-400', storyKey: { he: 'מצאו את הזוגות התואמים בזיכרון', ar: 'اعثر على الأزواج المتطابقة من الذاكرة', en: 'Find matching pairs from memory' } },
+  { key: 'puzzle', emoji: '🧩', gradient: 'from-indigo-500 to-blue-400', storyKey: { he: 'פאזל מרחבי — סדרו מוצרים במיקום הנכון', ar: 'أحجية مكانية — رتبوا المنتجات في المكان الصحيح', en: 'Spatial puzzle — place produce in the right spot' } },
+  { key: 'creative', emoji: '🎨', gradient: 'from-fuchsia-500 to-pink-400', storyKey: { he: 'בנו מתכון בריא מפירות וירקות', ar: 'ابنوا وصفة صحية من الفواكه والخضروات', en: 'Build a healthy recipe from fruits and veggies' } },
   { key: 'bossMode', emoji: '👾', gradient: 'from-red-500 to-orange-500', storyKey: { he: 'כל הכיתה נגד הבוס! עבודת צוות!', ar: 'كل الصف ضد الوحش! عمل جماعي!', en: 'The whole class vs the Boss! Teamwork!' } },
   { key: 'juiceSqueeze', emoji: '🧃', gradient: 'from-yellow-500 to-amber-400', storyKey: { he: 'סחטו מיץ וגלו עובדות מפתיעות', ar: 'اعصر العصير واكتشف حقائق مدهشة', en: 'Squeeze juice and discover fun facts' } },
   { key: 'trivia', emoji: '❓', gradient: 'from-teal-500 to-green-400', storyKey: { he: 'חידון ידע על פירות וירקות', ar: 'مسابقة معرفية عن الفواكه والخضروات', en: 'Trivia quiz about fruits and vegetables' } },
@@ -61,6 +68,7 @@ function GameContent() {
   const [showDex, setShowDex] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showCloudLogin, setShowCloudLogin] = useState(false);
+  const [showParentDashboard, setShowParentDashboard] = useState(false);
   const [journeyGame, setJourneyGame] = useState<GameType | null>(null);
   const [xpPopups, setXpPopups] = useState<{ id: number; points: number; x: number; y: number }[]>([]);
   const [levelUpLevel, setLevelUpLevel] = useState<number | null>(null);
@@ -173,6 +181,8 @@ function GameContent() {
       case 'bossMode': return <BossModeGame />;
       case 'juiceSqueeze': return <JuiceSqueezeGame />;
       case 'trivia': return <TriviaGame />;
+      case 'puzzle': return <PuzzleGame />;
+      case 'creative': return <CreativeGame />;
       default: return null;
     }
   };
@@ -247,7 +257,7 @@ function GameContent() {
                 {/* Section heading - stylized */}
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mb-6">
                   <StylizedHeader
-                    customText={language === 'he' ? '8 משחקי הרפתקאות' : language === 'ar' ? '8 ألعاب مغامرات' : '8 Adventure Games'}
+                    customText={language === 'he' ? '10 משחקי הרפתקאות' : language === 'ar' ? '10 ألعاب مغامرات' : '10 Adventure Games'}
                     size="md"
                     variant="citrus"
                     animated={true}
@@ -345,6 +355,7 @@ function GameContent() {
       <AnimatePresence>
         {showDex && <ProduceDex onClose={() => setShowDex(false)} />}
         {showStats && <StatsPanel onClose={() => setShowStats(false)} />}
+        {showParentDashboard && <ParentDashboard onClose={() => setShowParentDashboard(false)} />}
         {levelUpLevel !== null && (
           <LevelUpCelebration level={levelUpLevel} language={language} onClose={() => setLevelUpLevel(null)} />
         )}
@@ -374,21 +385,32 @@ function GameContent() {
         </motion.div>
       )}
 
-      {/* Dex floating button */}
+      {/* Floating buttons */}
       {screen !== 'welcome' && (
-        <motion.button
-          onClick={() => setShowDex(true)}
-          className="fixed bottom-4 start-4 z-40 w-12 h-12 rounded-full flex items-center justify-center border border-primary/20 shadow-lg"
-          style={{ background: 'hsl(var(--card) / 0.9)', backdropFilter: 'blur(12px)' }}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 1, type: 'spring' }}
-          aria-label="Knowledge Book"
-        >
-          <BookOpen className="w-5 h-5 text-primary" />
-        </motion.button>
+        <div className="fixed bottom-4 start-4 z-40 flex flex-col gap-2">
+          <motion.button
+            onClick={() => setShowDex(true)}
+            className="w-12 h-12 rounded-full flex items-center justify-center border border-primary/20 shadow-lg"
+            style={{ background: 'hsl(var(--card) / 0.9)', backdropFilter: 'blur(12px)' }}
+            whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+            initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 1, type: 'spring' }}
+            aria-label="Knowledge Book"
+          >
+            <BookOpen className="w-5 h-5 text-primary" />
+          </motion.button>
+          <motion.button
+            onClick={() => setShowParentDashboard(true)}
+            className="w-12 h-12 rounded-full flex items-center justify-center border border-accent/20 shadow-lg"
+            style={{ background: 'hsl(var(--card) / 0.9)', backdropFilter: 'blur(12px)' }}
+            whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+            initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 1.2, type: 'spring' }}
+            aria-label="Parent Dashboard"
+          >
+            <span className="text-lg">👨‍👩‍👧</span>
+          </motion.button>
+        </div>
       )}
 
       {/* Footer */}
