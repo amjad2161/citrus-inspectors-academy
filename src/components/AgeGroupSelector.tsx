@@ -145,9 +145,6 @@ const AgeGroupSelector: React.FC<AgeGroupSelectorProps> = ({ onSelect, onBack })
                   className="w-16 h-16 md:w-20 md:h-20 object-contain"
                   style={{
                     filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.3))',
-                    mixBlendMode: 'multiply',
-                    maskImage: 'radial-gradient(ellipse at center, black 65%, transparent 90%)',
-                    WebkitMaskImage: 'radial-gradient(ellipse at center, black 65%, transparent 90%)',
                   }}
                 />
               </motion.div>

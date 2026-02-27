@@ -180,11 +180,6 @@ const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete, ageGr
             src={farmerImg}
             alt="Amos"
             className="w-28 h-28 md:w-36 md:h-36 object-contain drop-shadow-2xl"
-            style={{ 
-              mixBlendMode: 'multiply',
-              maskImage: 'radial-gradient(ellipse at center, black 60%, transparent 90%)',
-              WebkitMaskImage: 'radial-gradient(ellipse at center, black 60%, transparent 90%)',
-            }}
             animate={phase === 'reveal' ? {
               scale: [1, 1.15, 1],
               rotate: [0, -5, 5, 0],
