@@ -200,9 +200,6 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
                   width: char.size,
                   height: char.size,
                   filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.35))',
-                  mixBlendMode: 'multiply',
-                  maskImage: 'radial-gradient(ellipse at center, black 65%, transparent 90%)',
-                  WebkitMaskImage: 'radial-gradient(ellipse at center, black 65%, transparent 90%)',
                 }}
                 animate={{ y: [0, -5, 0] }}
                 transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: char.bobDelay }}
@@ -227,9 +224,6 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
               className="w-40 h-40 md:w-52 md:h-52 object-contain"
               style={{ 
                 filter: 'drop-shadow(0 8px 20px rgba(0,0,0,0.4))',
-                mixBlendMode: 'multiply',
-                maskImage: 'radial-gradient(ellipse at center, black 65%, transparent 88%)',
-                WebkitMaskImage: 'radial-gradient(ellipse at center, black 65%, transparent 88%)',
               }}
               animate={{ y: [0, -4, 0] }}
               transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
