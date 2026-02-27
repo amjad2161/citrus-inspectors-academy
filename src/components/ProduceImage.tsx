@@ -1,5 +1,6 @@
 import React from 'react';
 import { getProduceImage } from '@/data/produceImages';
+import { seamlessProduceCutoutStyle } from '@/lib/imageCutouts';
 
 interface ProduceImageProps {
   id: string;
@@ -25,11 +26,14 @@ export function ProduceImage({ id, emoji, className = '', size = 'md' }: Produce
   }
 
   return (
-    <img 
-      src={src} 
-      alt={id} 
+    <img
+      src={src}
+      alt={id}
       className={`${sizeMap[size]} object-contain drop-shadow-md ${className}`}
+      style={seamlessProduceCutoutStyle}
+      loading="lazy"
       draggable={false}
     />
   );
 }
+
