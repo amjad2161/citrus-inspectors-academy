@@ -38,6 +38,8 @@ import DailyChallenge from '@/components/DailyChallenge';
 import BreakReminder from '@/components/BreakReminder';
 import ClassroomLogin from '@/components/ClassroomLogin';
 import { getCloudSession } from '@/hooks/useCloudSync';
+import { useAIFeedback } from '@/hooks/useAIFeedback';
+import { AIFeedbackBubble } from '@/components/AIFeedbackBubble';
 type Screen = 'welcome' | 'ageSelect' | 'select' | 'journey' | 'playing' | 'certificate';
 
 const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he: string; ar: string; en: string } }[] = [
@@ -61,14 +63,18 @@ function GameContent() {
   const [journeyGame, setJourneyGame] = useState<GameType | null>(null);
   const [xpPopups, setXpPopups] = useState<{ id: number; points: number; x: number; y: number }[]>([]);
   const [levelUpLevel, setLevelUpLevel] = useState<number | null>(null);
+  const [aiFeedbackVariant, setAiFeedbackVariant] = useState<'celebration' | 'tip' | 'greeting' | 'discovery'>('celebration');
   const prevLevelRef = useRef(getLevel(0).level);
+  const sessionGreetingSent = useRef(false);
   const { language, t } = useLanguage();
   const { 
     currentGame, setCurrentGame, currentQuestion, questionsPerRound, correctAnswers,
     resetGame, newAchievement, clearNewAchievement, completeGame,
     newlyDiscoveredProduce, clearNewlyDiscovered, totalScore, soundEnabled,
     loadCloudStats, isCloudConnected, cloudStudentName, ageGroup, setAgeGroup,
+    streak, score, gamesPlayed,
   } = useGame();
+  const { feedback, isLoading: aiFeedbackLoading, requestFeedback, clearFeedback } = useAIFeedback();
 
   const handleStart = () => {
     if (getCloudSession()) {
@@ -114,6 +120,23 @@ function GameContent() {
   const handleHome = () => { resetGame(); setScreen('select'); };
   const handleBackToWelcome = () => { resetGame(); setScreen('welcome'); setGateOpen(false); };
 
+  // Session greeting - fire once when entering select screen
+  React.useEffect(() => {
+    if (screen === 'select' && !sessionGreetingSent.current) {
+      sessionGreetingSent.current = true;
+      setAiFeedbackVariant('greeting');
+      requestFeedback({ type: 'session_greeting', stats: { totalScore, gamesPlayed, discoveredCount: 0, totalProduce: 20 } });
+    }
+  }, [screen]);
+
+  // Streak milestone trigger
+  React.useEffect(() => {
+    if (streak > 0 && streak % 5 === 0 && screen === 'playing' && currentGame) {
+      setAiFeedbackVariant('celebration');
+      requestFeedback({ type: 'streak_milestone', gameName: t(currentGame), stats: { streak } });
+    }
+  }, [streak]);
+
   // XP level-up detection
   React.useEffect(() => {
     const info = getLevel(totalScore);
@@ -124,10 +147,17 @@ function GameContent() {
     prevLevelRef.current = info.level;
   }, [totalScore, soundEnabled]);
 
+  // Game completion → AI feedback
   React.useEffect(() => {
     if (screen === 'playing' && currentQuestion > questionsPerRound) {
       const isPerfect = correctAnswers === questionsPerRound;
       completeGame(isPerfect);
+      setAiFeedbackVariant('celebration');
+      requestFeedback({
+        type: 'game_complete',
+        gameName: currentGame ? t(currentGame) : '',
+        stats: { score, correctAnswers, totalQuestions: questionsPerRound, streak, gamesPlayed },
+      });
       setScreen('certificate');
     }
   }, [currentQuestion, questionsPerRound, screen, correctAnswers, completeGame]);
@@ -301,6 +331,13 @@ function GameContent() {
       </AnimatePresence>
       <BreakReminder />
       <InstallPWA />
+      <AIFeedbackBubble
+        message={feedback}
+        isLoading={aiFeedbackLoading}
+        onDismiss={clearFeedback}
+        variant={aiFeedbackVariant}
+        autoHideMs={10000}
+      />
 
       {/* Cloud status indicator */}
       {isCloudConnected && screen !== 'welcome' && (
