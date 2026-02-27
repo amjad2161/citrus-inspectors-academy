@@ -123,7 +123,7 @@ function GameContent() {
     resetGame, newAchievement, clearNewAchievement, completeGame,
     newlyDiscoveredProduce, clearNewlyDiscovered, totalScore, soundEnabled,
     loadCloudStats, isCloudConnected, cloudStudentName, ageGroup, setAgeGroup,
-    streak, score, gamesPlayed,
+    streak, score, gamesPlayed, completedGameTypes,
   } = useGame();
   const { feedback, isLoading: aiFeedbackLoading, requestFeedback, clearFeedback } = useAIFeedback();
 
@@ -317,7 +317,7 @@ function GameContent() {
                             transition={{ delay: 0.5 + zoneIdx * 0.15 }}
                           >
                             {/* Zone header with produce images */}
-                            <ZoneHeader zone={zone} language={language} zoneIdx={zoneIdx} />
+                            <ZoneHeader zone={zone} language={language} zoneIdx={zoneIdx} completedGameTypes={completedGameTypes} />
 
                             {/* Zone games grid */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">

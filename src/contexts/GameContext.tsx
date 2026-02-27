@@ -65,6 +65,7 @@ interface GameState {
   newAchievement: Achievement | null;
   discoveredProduce: string[];
   newlyDiscoveredProduce: ProduceItem | null;
+  completedGameTypes: string[];
 }
 
 interface GameContextType extends GameState {
@@ -110,7 +111,7 @@ const loadPersistedStats = () => {
     console.error('Failed to load achievements:', e);
   }
   return {
-    totalScore: 0, maxStreak: 0, perfectGames: 0, gamesPlayed: 0, bossesDefeated: 0, unlockedAchievements: [], discoveredProduce: [],
+    totalScore: 0, maxStreak: 0, perfectGames: 0, gamesPlayed: 0, bossesDefeated: 0, unlockedAchievements: [], discoveredProduce: [], completedGameTypes: [],
   };
 };
 
@@ -145,6 +146,7 @@ const initialState: GameState = {
   newAchievement: null,
   discoveredProduce: persistedStats.discoveredProduce || [],
   newlyDiscoveredProduce: null,
+  completedGameTypes: persistedStats.completedGameTypes || [],
 };
 
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -163,6 +165,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     bossesDefeated: state.bossesDefeated,
     discoveredProduce: state.discoveredProduce,
     unlockedAchievements: state.unlockedAchievements,
+    completedGameTypes: state.completedGameTypes,
   };
   useCloudSync(syncableStats);
 
@@ -232,6 +235,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const completeGame = useCallback((isPerfect: boolean) => {
     setState(prev => {
       const newState = { ...prev, gamesPlayed: prev.gamesPlayed + 1, perfectGames: isPerfect ? prev.perfectGames + 1 : prev.perfectGames };
+      // Track completed game type
+      if (prev.currentGame && !prev.completedGameTypes.includes(prev.currentGame)) {
+        newState.completedGameTypes = [...prev.completedGameTypes, prev.currentGame];
+      }
       const newAchievement = checkAchievements(newState);
       if (newAchievement) { newState.unlockedAchievements = [...prev.unlockedAchievements, newAchievement.id]; newState.newAchievement = newAchievement; }
       return newState;
