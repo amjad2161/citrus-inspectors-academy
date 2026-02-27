@@ -32,6 +32,8 @@ import DiscoveryPopup from '@/components/DiscoveryPopup';
 import StatsPanel from '@/components/StatsPanel';
 import { XPPopup, LevelUpCelebration, getLevel } from '@/components/XPSystem';
 import { playSound } from '@/utils/sounds';
+import DailyChallenge from '@/components/DailyChallenge';
+import BreakReminder from '@/components/BreakReminder';
 type Screen = 'welcome' | 'select' | 'journey' | 'playing' | 'certificate';
 
 const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he: string; ar: string; en: string } }[] = [
@@ -147,6 +149,11 @@ function GameContent() {
                   <GameNarrator text={introText} autoPlay delay={600} />
                 </motion.div>
 
+                {/* Daily Challenge */}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mb-6">
+                  <DailyChallenge onSelectGame={handleSelectGame} />
+                </motion.div>
+
                 {/* Section heading */}
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="flex items-center gap-3 mb-6">
                   <div className="h-px flex-1" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--primary) / 0.2), transparent)' }} />
@@ -235,6 +242,7 @@ function GameContent() {
           <LevelUpCelebration level={levelUpLevel} language={language} onClose={() => setLevelUpLevel(null)} />
         )}
       </AnimatePresence>
+      <BreakReminder />
       <InstallPWA />
 
       {/* Dex floating button */}

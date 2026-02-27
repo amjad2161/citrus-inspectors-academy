@@ -4,9 +4,12 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
-import { playSound, initAudio } from '@/utils/sounds';
+import { playSound, playComboSound, initAudio } from '@/utils/sounds';
 import { ProduceImage } from '@/components/ProduceImage';
 import { Palette, Droplets, Ruler, Apple, Leaf } from 'lucide-react';
+import ComboBurst from '@/components/ComboBurst';
+import ScorePopup, { useScorePopups } from '@/components/ScorePopup';
+import StreakCounter from '@/components/StreakCounter';
 
 type SortingCriteria = 'category' | 'color' | 'taste' | 'season';
 
@@ -74,8 +77,10 @@ const sortingTranslations: Record<string, { he: string; ar: string; en: string }
 };
 
 export function SortingGame() {
-  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled, discoverProduce } = useGame();
+  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled, discoverProduce, streak, maxStreak } = useGame();
   const { t, language } = useLanguage();
+  const { popups, addPopup } = useScorePopups();
+  const [showCombo, setShowCombo] = useState(false);
 
   const [criteria, setCriteria] = useState<SortingCriteria>('category');
   const [draggableFruits, setDraggableFruits] = useState<DraggableFruit[]>([]);
@@ -95,18 +100,14 @@ export function SortingGame() {
     const criteriaList: SortingCriteria[] = ['category', 'color', 'taste', 'season'];
     const newCriteria = criteriaList[(currentQuestion - 1) % criteriaList.length];
     setCriteria(newCriteria);
-
     const currentConfig = sortingConfigs[newCriteria];
     const availableFruitIds = currentConfig.boxes.flatMap(b => b.acceptedFruits);
     const uniqueFruits = [...new Set(availableFruitIds)];
-    
-    // Pick 6-8 random items
     const selectedIds = shuffleArray(uniqueFruits).slice(0, Math.min(8, uniqueFruits.length));
     const selectedFruits: DraggableFruit[] = selectedIds.map((id, index) => {
       const fruit = fruits.find(f => f.id === id)!;
       return { ...fruit, visibleId: `${id}-${index}`, sorted: false };
     });
-
     setDraggableFruits(shuffleArray(selectedFruits));
     setSortedCount(0);
   }, [currentQuestion, shuffleArray]);
@@ -118,7 +119,6 @@ export function SortingGame() {
     e.dataTransfer.effectAllowed = 'move';
     if (soundEnabled) playSound('pickup');
   };
-
   const handleDragEnd = () => { setDraggedFruit(null); setHoveredBox(null); };
   const handleDragOver = (e: React.DragEvent, boxId: string) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setHoveredBox(boxId); };
   const handleDragLeave = () => setHoveredBox(null);
@@ -134,7 +134,9 @@ export function SortingGame() {
     if (isCorrectDrop) {
       if (soundEnabled) playSound('correct');
       setIsCorrect(true); setShowFeedback(true);
-      addScore(10); incrementStreak();
+      addScore(10); incrementStreak(); addPopup(10, '📦');
+      const ns = streak + 1;
+      if (ns >= 3 && soundEnabled) { playComboSound(ns); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
       const sortedItem = draggableFruits.find(f => f.visibleId === draggedFruit);
       if (sortedItem) discoverProduce(sortedItem.id);
       setShowSuccess(true); setTimeout(() => setShowSuccess(false), 1500);
@@ -168,6 +170,12 @@ export function SortingGame() {
 
   return (
     <div className="flex flex-col items-center gap-6 p-4 md:p-8 animate-slide-up">
+      <ScorePopup popups={popups} />
+      <ComboBurst combo={streak} show={showCombo} />
+      <div className="flex items-center gap-4 flex-wrap justify-center">
+        <StreakCounter streak={streak} bestStreak={maxStreak} />
+      </div>
+
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-3 px-6 py-3 rounded-2xl"
           style={{ background: `linear-gradient(135deg, ${config.boxes[0].color}30 0%, ${config.boxes[1]?.color || config.boxes[0].color}30 100%)` }}>
