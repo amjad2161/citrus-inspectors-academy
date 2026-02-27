@@ -6,6 +6,7 @@ import { GameType, AgeGroup } from '@/contexts/GameContext';
 import farmerImg from '@/assets/farmer-guide.png';
 import { getNarrative, getCharacter } from '@/data/narratives';
 import { seamlessFarmerCutoutStyle } from '@/lib/imageCutouts';
+import ZoneEntryEffects from '@/components/ZoneEntryEffects';
 
 const GAME_META: Record<GameType, { emoji: string; hue: number; zone: string }> = {
   visualId: { emoji: '🔍', hue: 28, zone: 'citrus' },
@@ -104,6 +105,9 @@ const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete, ageGr
         }}
         transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
       />
+
+      {/* Zone-specific entry effects */}
+      <ZoneEntryEffects zone={meta.zone as 'citrus' | 'tropical' | 'vegetables' | 'greens'} active={phase !== 'enter'} />
 
       {/* Expanding concentric rings */}
       {rings.map(ring => (
