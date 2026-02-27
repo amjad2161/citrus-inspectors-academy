@@ -16,6 +16,7 @@ import { JuiceSqueezeGame } from '@/components/games/JuiceSqueezeGame';
 import { TriviaGame } from '@/components/games/TriviaGame';
 import { PuzzleGame } from '@/components/games/PuzzleGame';
 import { CreativeGame } from '@/components/games/CreativeGame';
+import MultiplayerGame from '@/components/games/MultiplayerGame';
 import { Certificate } from '@/components/Certificate';
 import { AchievementPopup } from '@/components/AchievementPopup';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
@@ -28,7 +29,7 @@ import GameNarrator from '@/components/GameNarrator';
 import ZoneHeader from '@/components/ZoneHeader';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Leaf, BookOpen } from 'lucide-react';
+import { Sparkles, Leaf, BookOpen, Swords } from 'lucide-react';
 import OrchardJourney from '@/components/OrchardJourney';
 import ProduceDex from '@/components/ProduceDex';
 import DiscoveryPopup from '@/components/DiscoveryPopup';
@@ -48,7 +49,7 @@ import ClassroomLogin from '@/components/ClassroomLogin';
 import { getCloudSession } from '@/hooks/useCloudSync';
 import { useAIFeedback } from '@/hooks/useAIFeedback';
 import { AIFeedbackBubble } from '@/components/AIFeedbackBubble';
-type Screen = 'welcome' | 'ageSelect' | 'select' | 'journey' | 'playing' | 'certificate';
+type Screen = 'welcome' | 'ageSelect' | 'select' | 'journey' | 'playing' | 'certificate' | 'multiplayer';
 
 type ChapterDef = { key: GameType; emoji: string; gradient: string; zone: string; storyKey: { he: string; ar: string; en: string } };
 
@@ -303,6 +304,24 @@ function GameContent() {
                   <DailyChallenge onSelectGame={handleSelectGame} />
                 </motion.div>
 
+                {/* Multiplayer button */}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mb-6">
+                  <motion.button
+                    onClick={() => transitionTo('multiplayer', 'zoom')}
+                    className="w-full max-w-md mx-auto flex items-center justify-center gap-3 py-4 px-6 rounded-2xl font-display font-bold text-base"
+                    style={{
+                      background: 'linear-gradient(135deg, hsl(210 80% 50%), hsl(340 80% 50%))',
+                      color: 'white',
+                      boxShadow: '0 8px 25px -5px hsl(270 70% 40% / 0.4)',
+                    }}
+                    whileHover={{ scale: 1.03, boxShadow: '0 12px 35px -5px hsl(270 70% 40% / 0.5)' }}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    <Swords className="w-5 h-5" />
+                    {language === 'he' ? '⚔️ מולטיפלייר מקומי — 2 שחקנים' : language === 'ar' ? '⚔️ متعدد اللاعبين المحلي — لاعبان' : '⚔️ Local Multiplayer — 2 Players'}
+                  </motion.button>
+                </motion.div>
+
                 {/* Zone-grouped game chapters */}
                 <OrchardParticleBurst>
                   {(triggerBurst) => (
@@ -384,6 +403,23 @@ function GameContent() {
               {renderGame()}
             </main>
             <TeamScoreboard />
+          </motion.div>
+        )}
+
+        {screen === 'multiplayer' && (
+          <motion.div key="multiplayer"
+            initial={{ opacity: 0, scale: 0.95, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, scale: 0.95, filter: 'blur(4px)' }}
+            transition={{ type: 'spring', stiffness: 260, damping: 25, mass: 0.8 }}
+            className="relative z-10"
+          >
+            <GameHeader 
+              onHomeClick={handleHome}
+              onAchievementsClick={() => setShowAchievements(true)}
+              onStatsClick={() => setShowStats(true)}
+            />
+            <MultiplayerGame onEnd={handleHome} />
           </motion.div>
         )}
 
