@@ -17,6 +17,20 @@ interface WelcomeScreenProps {
 }
 
 export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
+  const seamlessCharacterCutoutStyle: React.CSSProperties = {
+    backgroundColor: 'transparent',
+    clipPath: 'ellipse(34% 46% at 50% 50%)',
+    WebkitClipPath: 'ellipse(34% 46% at 50% 50%)',
+    transform: 'translateZ(0)',
+  };
+
+  const seamlessFarmerCutoutStyle: React.CSSProperties = {
+    backgroundColor: 'transparent',
+    clipPath: 'ellipse(28% 42% at 50% 44%)',
+    WebkitClipPath: 'ellipse(28% 42% at 50% 44%)',
+    transform: 'translateZ(0)',
+  };
+
   const { t, language } = useLanguage();
   const [phase, setPhase] = useState<'intro' | 'farmer' | 'ready'>('intro');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -200,10 +214,10 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
                 alt=""
                 className="object-contain"
                 style={{
+                  ...seamlessCharacterCutoutStyle,
                   width: char.size,
                   height: char.size,
                   filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.4))',
-                  mixBlendMode: 'multiply',
                 }}
                 animate={{
                   y: [0, -7, 0],
@@ -245,8 +259,9 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
               alt="Farmer guide"
               className="w-40 h-40 md:w-52 md:h-52 object-contain"
               style={{ 
-                filter: 'drop-shadow(0 8px 24px rgba(0,0,0,0.45))',
-                mixBlendMode: 'multiply' as const,
+                ...seamlessFarmerCutoutStyle,
+                filter: 'drop-shadow(0 8px 24px rgba(0,0,0,0.45)) saturate(1.06) contrast(1.04)',
+                mixBlendMode: 'multiply',
               }}
               animate={{ 
                 y: [0, -5, 0],
