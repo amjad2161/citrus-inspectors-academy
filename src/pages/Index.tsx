@@ -42,7 +42,7 @@ import { useAdaptiveAI } from '@/hooks/useAdaptiveAI';
 import AdaptiveDifficultyBadge from '@/components/AdaptiveDifficultyBadge';
 import ParentDashboard from '@/components/ParentDashboard';
 import { getOrchardIntro, getNarrative, getCharacter } from '@/data/narratives';
-import { playSound, startAmbientMusic, stopAmbientMusic, AmbientTheme } from '@/utils/sounds';
+import { playSound, startAmbientMusic, stopAmbientMusic, AmbientTheme, playCategoryZoneSound, ProduceZone } from '@/utils/sounds';
 import CinematicTransition from '@/components/CinematicTransition';
 import DailyChallenge from '@/components/DailyChallenge';
 import BreakReminder from '@/components/BreakReminder';
@@ -167,6 +167,9 @@ function GameContent() {
     transitionTo('select', 'zoom');
   };
   const handleSelectGame = (game: GameType) => { 
+    // Find which zone this game belongs to and play its unique sound
+    const gameZone = zones.find(z => z.chapters.some(ch => ch.key === game));
+    if (gameZone) playCategoryZoneSound(gameZone.id as ProduceZone);
     setJourneyGame(game); setCurrentGame(game); setScreen('journey');
     startAmbientMusic(game as AmbientTheme);
   };
