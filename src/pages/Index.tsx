@@ -49,18 +49,43 @@ import { useAIFeedback } from '@/hooks/useAIFeedback';
 import { AIFeedbackBubble } from '@/components/AIFeedbackBubble';
 type Screen = 'welcome' | 'ageSelect' | 'select' | 'journey' | 'playing' | 'certificate';
 
-const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he: string; ar: string; en: string } }[] = [
-  { key: 'visualId', emoji: '🔍', gradient: 'from-orange-500 to-amber-400', storyKey: { he: 'זהו את הפרי או הירק לפי התמונה!', ar: 'تعرّف على الفاكهة أو الخضار من الصورة!', en: 'Identify the fruit or veggie by its picture!' } },
-  { key: 'matching', emoji: '🔗', gradient: 'from-green-500 to-emerald-400', storyKey: { he: 'חברו בין השמות לתמונות הנכונות', ar: 'اربط بين الأسماء والصور الصحيحة', en: 'Match the names to the correct pictures' } },
-  { key: 'letterBox', emoji: '🔤', gradient: 'from-blue-500 to-cyan-400', storyKey: { he: 'בנו את שם הפרי אות אחרי אות', ar: 'ابنِ اسم الفاكهة حرفاً بحرف', en: 'Build the fruit name letter by letter' } },
-  { key: 'sorting', emoji: '📦', gradient: 'from-purple-500 to-violet-400', storyKey: { he: 'מיינו פירות וירקות לקטגוריות', ar: 'صنّف الفواكه والخضروات حسب الفئات', en: 'Sort fruits and veggies into categories' } },
-  { key: 'memory', emoji: '🧠', gradient: 'from-pink-500 to-rose-400', storyKey: { he: 'מצאו את הזוגות התואמים בזיכרון', ar: 'اعثر على الأزواج المتطابقة من الذاكرة', en: 'Find matching pairs from memory' } },
-  { key: 'puzzle', emoji: '🧩', gradient: 'from-indigo-500 to-blue-400', storyKey: { he: 'פאזל מרחבי — סדרו מוצרים במיקום הנכון', ar: 'أحجية مكانية — رتبوا المنتجات في المكان الصحيح', en: 'Spatial puzzle — place produce in the right spot' } },
-  { key: 'creative', emoji: '🎨', gradient: 'from-fuchsia-500 to-pink-400', storyKey: { he: 'בנו מתכון בריא מפירות וירקות', ar: 'ابنوا وصفة صحية من الفواكه والخضروات', en: 'Build a healthy recipe from fruits and veggies' } },
-  { key: 'bossMode', emoji: '👾', gradient: 'from-red-500 to-orange-500', storyKey: { he: 'כל הכיתה נגד הבוס! עבודת צוות!', ar: 'كل الصف ضد الوحش! عمل جماعي!', en: 'The whole class vs the Boss! Teamwork!' } },
-  { key: 'juiceSqueeze', emoji: '🧃', gradient: 'from-yellow-500 to-amber-400', storyKey: { he: 'סחטו מיץ וגלו עובדות מפתיעות', ar: 'اعصر العصير واكتشف حقائق مدهشة', en: 'Squeeze juice and discover fun facts' } },
-  { key: 'trivia', emoji: '❓', gradient: 'from-teal-500 to-green-400', storyKey: { he: 'חידון ידע על פירות וירקות', ar: 'مسابقة معرفية عن الفواكه والخضروات', en: 'Trivia quiz about fruits and vegetables' } },
+type ChapterDef = { key: GameType; emoji: string; gradient: string; zone: string; storyKey: { he: string; ar: string; en: string } };
+
+const zones: { id: string; label: Record<string, string>; emoji: string; hue: number; chapters: ChapterDef[] }[] = [
+  {
+    id: 'citrus', label: { he: '🍊 אזור ההדרים', ar: '🍊 منطقة الحمضيات', en: '🍊 Citrus Zone' }, emoji: '🍊', hue: 28,
+    chapters: [
+      { key: 'visualId', emoji: '🔍', gradient: 'from-orange-500 to-amber-400', zone: 'citrus', storyKey: { he: 'זהו את הפרי או הירק לפי התמונה!', ar: 'تعرّف على الفاكهة أو الخضار من الصورة!', en: 'Identify the fruit or veggie by its picture!' } },
+      { key: 'juiceSqueeze', emoji: '🧃', gradient: 'from-yellow-500 to-amber-400', zone: 'citrus', storyKey: { he: 'סחטו מיץ וגלו עובדות מפתיעות', ar: 'اعصر العصير واكتشف حقائق مدهشة', en: 'Squeeze juice and discover fun facts' } },
+      { key: 'bossMode', emoji: '👾', gradient: 'from-red-500 to-orange-500', zone: 'citrus', storyKey: { he: 'כל הכיתה נגד הבוס! עבודת צוות!', ar: 'كل الصف ضد الوحش! عمل جماعي!', en: 'The whole class vs the Boss! Teamwork!' } },
+    ],
+  },
+  {
+    id: 'tropical', label: { he: '🌴 אזור הטרופי', ar: '🌴 المنطقة الاستوائية', en: '🌴 Tropical Zone' }, emoji: '🌴', hue: 170,
+    chapters: [
+      { key: 'letterBox', emoji: '🔤', gradient: 'from-blue-500 to-cyan-400', zone: 'tropical', storyKey: { he: 'בנו את שם הפרי אות אחרי אות', ar: 'ابنِ اسم الفاكهة حرفاً بحرف', en: 'Build the fruit name letter by letter' } },
+      { key: 'memory', emoji: '🧠', gradient: 'from-pink-500 to-rose-400', zone: 'tropical', storyKey: { he: 'מצאו את הזוגות התואמים בזיכרון', ar: 'اعثر على الأزواج المتطابقة من الذاكرة', en: 'Find matching pairs from memory' } },
+      { key: 'creative', emoji: '🎨', gradient: 'from-fuchsia-500 to-pink-400', zone: 'tropical', storyKey: { he: 'בנו מתכון בריא מפירות וירקות', ar: 'ابنوا وصفة صحية من الفواكه والخضروات', en: 'Build a healthy recipe from fruits and veggies' } },
+    ],
+  },
+  {
+    id: 'vegetables', label: { he: '🥕 אזור הירקות', ar: '🥕 منطقة الخضروات', en: '🥕 Veggie Zone' }, emoji: '🥕', hue: 25,
+    chapters: [
+      { key: 'sorting', emoji: '📦', gradient: 'from-purple-500 to-violet-400', zone: 'vegetables', storyKey: { he: 'מיינו פירות וירקות לקטגוריות', ar: 'صنّف الفواكه والخضروات حسب الفئات', en: 'Sort fruits and veggies into categories' } },
+      { key: 'puzzle', emoji: '🧩', gradient: 'from-indigo-500 to-blue-400', zone: 'vegetables', storyKey: { he: 'פאזל מרחבי — סדרו מוצרים במיקום הנכון', ar: 'أحجية مكانية — رتبوا المنتجات في المكان الصحيح', en: 'Spatial puzzle — place produce in the right spot' } },
+    ],
+  },
+  {
+    id: 'greens', label: { he: '🥬 אזור הירוקים', ar: '🥬 منطقة الخضراوات', en: '🥬 Greens Zone' }, emoji: '🥬', hue: 140,
+    chapters: [
+      { key: 'matching', emoji: '🔗', gradient: 'from-green-500 to-emerald-400', zone: 'greens', storyKey: { he: 'חברו בין השמות לתמונות הנכונות', ar: 'اربط بين الأسماء والصور الصحيحة', en: 'Match the names to the correct pictures' } },
+      { key: 'trivia', emoji: '❓', gradient: 'from-teal-500 to-green-400', zone: 'greens', storyKey: { he: 'חידון ידע על פירות וירקות', ar: 'مسابقة معرفية عن الفواكه والخضروات', en: 'Trivia quiz about fruits and vegetables' } },
+    ],
+  },
 ];
+
+// Flat chapters list for backward compatibility
+const chapters = zones.flatMap(z => z.chapters);
 
 function GameContent() {
   const [screen, setScreen] = useState<Screen>('welcome');
@@ -277,33 +302,61 @@ function GameContent() {
                   <DailyChallenge onSelectGame={handleSelectGame} />
                 </motion.div>
 
-                {/* Section heading - stylized */}
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mb-6">
-                  <StylizedHeader
-                    customText={language === 'he' ? '10 משחקי הרפתקאות' : language === 'ar' ? '10 ألعاب مغامرات' : '10 Adventure Games'}
-                    size="md"
-                    variant="citrus"
-                    animated={true}
-                  />
-                </motion.div>
-
-                {/* Chapter grid with particle burst */}
+                {/* Zone-grouped game chapters */}
                 <OrchardParticleBurst>
                   {(triggerBurst) => (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5" role="navigation" aria-label="Game chapters">
-                      {chapters.map((ch, i) => (
-                        <OrchardChapterCard
-                          key={ch.key}
-                          index={i}
-                          emoji={ch.emoji}
-                          title={t(ch.key)}
-                          storySnippet={ch.storyKey[language]}
-                          gameType={ch.key}
-                          gradient={ch.gradient}
-                          onSelect={handleSelectGame}
-                          onParticleBurst={triggerBurst}
-                        />
-                      ))}
+                    <div className="space-y-8" role="navigation" aria-label="Game chapters">
+                      {zones.map((zone, zoneIdx) => {
+                        const globalOffset = zones.slice(0, zoneIdx).reduce((acc, z) => acc + z.chapters.length, 0);
+                        return (
+                          <motion.div
+                            key={zone.id}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.5 + zoneIdx * 0.15 }}
+                          >
+                            {/* Zone header */}
+                            <div className="flex items-center gap-3 mb-4">
+                              <div
+                                className="h-px flex-1"
+                                style={{ background: `linear-gradient(90deg, hsl(${zone.hue} 50% 50% / 0.4), transparent)` }}
+                              />
+                              <h3
+                                className="font-display font-bold text-sm md:text-base px-4 py-1.5 rounded-full"
+                                style={{
+                                  background: `hsl(${zone.hue} 40% 25% / 0.5)`,
+                                  color: `hsl(${zone.hue} 60% 75%)`,
+                                  border: `1px solid hsl(${zone.hue} 50% 50% / 0.2)`,
+                                  backdropFilter: 'blur(8px)',
+                                }}
+                              >
+                                {zone.label[language] || zone.label.en}
+                              </h3>
+                              <div
+                                className="h-px flex-1"
+                                style={{ background: `linear-gradient(90deg, transparent, hsl(${zone.hue} 50% 50% / 0.4))` }}
+                              />
+                            </div>
+
+                            {/* Zone games grid */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+                              {zone.chapters.map((ch, i) => (
+                                <OrchardChapterCard
+                                  key={ch.key}
+                                  index={globalOffset + i}
+                                  emoji={ch.emoji}
+                                  title={t(ch.key)}
+                                  storySnippet={ch.storyKey[language]}
+                                  gameType={ch.key}
+                                  gradient={ch.gradient}
+                                  onSelect={handleSelectGame}
+                                  onParticleBurst={triggerBurst}
+                                />
+                              ))}
+                            </div>
+                          </motion.div>
+                        );
+                      })}
                     </div>
                   )}
                 </OrchardParticleBurst>
