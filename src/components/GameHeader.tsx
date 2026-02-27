@@ -5,16 +5,18 @@ import { ScoreDisplay } from './ScoreDisplay';
 import { LanguageSelector } from './LanguageSelector';
 import { TeacherPanel } from './TeacherPanel';
 import { ThemeToggle } from './ThemeToggle';
-import { Home, Settings, Volume2, VolumeX, Trophy } from 'lucide-react';
+import { XPBar } from './XPSystem';
+import { Home, Settings, Volume2, VolumeX, Trophy, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface GameHeaderProps {
   onHomeClick: () => void;
   showSettings?: boolean;
   onAchievementsClick?: () => void;
+  onStatsClick?: () => void;
 }
 
-export function GameHeader({ onHomeClick, showSettings = true, onAchievementsClick }: GameHeaderProps) {
+export function GameHeader({ onHomeClick, showSettings = true, onAchievementsClick, onStatsClick }: GameHeaderProps) {
   const { soundEnabled, toggleSound, currentGame, projectorMode, unlockedAchievements } = useGame();
   const { t } = useLanguage();
   const [showTeacherPanel, setShowTeacherPanel] = useState(false);
@@ -40,13 +42,28 @@ export function GameHeader({ onHomeClick, showSettings = true, onAchievementsCli
             )}
           </div>
 
-          {/* Center: Score */}
-          {currentGame && <ScoreDisplay />}
+          {/* Center: XP Bar + Score */}
+          <div className="flex items-center gap-4">
+            <XPBar />
+            {currentGame && <ScoreDisplay />}
+          </div>
 
           {/* Right: Settings, Language and sound */}
           <div className="flex items-center gap-3">
             {/* Theme Toggle */}
             <ThemeToggle />
+
+            {/* Stats Button */}
+            {onStatsClick && (
+              <Button
+                onClick={onStatsClick}
+                variant="outline"
+                size={projectorMode ? 'lg' : 'icon'}
+                className="rounded-xl bg-card shadow-soft hover:shadow-card transition-all"
+              >
+                <BarChart3 className={`${projectorMode ? 'w-6 h-6' : 'w-5 h-5'} text-primary`} />
+              </Button>
+            )}
 
             {/* Achievements Button */}
             {onAchievementsClick && (

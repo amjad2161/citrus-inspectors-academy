@@ -8,6 +8,7 @@ import { playSound, initAudio } from '@/utils/sounds';
 import { ProduceImage } from '@/components/ProduceImage';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export function LetterBoxGame() {
   const { 
@@ -71,7 +72,7 @@ export function LetterBoxGame() {
 
   const handleLetterClick = (letter: string, fromIndex: number) => {
     if (isComplete) return;
-    if (soundEnabled) playSound('click');
+    if (soundEnabled) playSound('letterPlace');
 
     // Find first empty slot
     const emptyIndex = placedLetters.indexOf(null);
@@ -95,7 +96,7 @@ export function LetterBoxGame() {
 
   const handleSlotClick = (index: number) => {
     if (isComplete) return;
-    if (soundEnabled) playSound('click');
+    if (soundEnabled) playSound('letterRemove');
     
     const letter = placedLetters[index];
     if (!letter) return;
@@ -121,7 +122,7 @@ export function LetterBoxGame() {
     setShowFeedback(true);
 
     if (correct) {
-      if (soundEnabled) playSound('correct');
+      if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 250); }
       addScore(20);
       incrementStreak();
       if (currentFruit) discoverProduce(currentFruit.id);
@@ -163,56 +164,84 @@ export function LetterBoxGame() {
   return (
     <div className="flex flex-col items-center gap-8 p-4 md:p-8 animate-slide-up">
       {/* Question */}
-      <h2 className="text-2xl md:text-3xl font-bold text-center text-foreground">
+      <motion.h2 
+        className="text-2xl md:text-3xl font-bold text-center text-foreground"
+        initial={{ opacity: 0, y: -20, rotateX: -20 }}
+        animate={{ opacity: 1, y: 0, rotateX: 0 }}
+        transition={{ type: 'spring', stiffness: 200 }}
+      >
         {t('buildTheWord')}
-      </h2>
+      </motion.h2>
 
-      {/* Fruit Display */}
-      <div 
+      {/* Fruit Display with 3D entrance */}
+      <motion.div 
         className="w-32 h-32 md:w-40 md:h-40 rounded-full flex items-center justify-center"
         style={{
           background: `linear-gradient(135deg, ${currentFruit.color}40 0%, ${currentFruit.color}20 100%)`,
           boxShadow: `0 15px 40px -15px ${currentFruit.color}80`,
         }}
+        initial={{ scale: 0, rotateY: -180 }}
+        animate={{ scale: 1, rotateY: 0 }}
+        transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+        whileHover={{ scale: 1.05, rotateY: 10 }}
       >
         <ProduceImage id={currentFruit.id} emoji={currentFruit.emoji} size="2xl" />
-      </div>
+      </motion.div>
 
-      {/* Letter Slots */}
+      {/* Letter Slots with staggered 3D entrance */}
       <div className="flex gap-2 md:gap-3 flex-wrap justify-center" dir="ltr">
         {placedLetters.map((letter, index) => (
-          <button
+          <motion.button
             key={index}
             onClick={() => handleSlotClick(index)}
+            initial={{ opacity: 0, y: 30, rotateX: -30 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            transition={{ delay: index * 0.06, type: 'spring', stiffness: 300 }}
+            whileHover={!isComplete ? { scale: 1.1, rotateY: 10 } : {}}
+            whileTap={!isComplete ? { scale: 0.9 } : {}}
             className={`
               letter-box slot
               ${letter ? 'filled' : ''}
               ${isComplete && isCorrect ? 'bg-correct text-correct-foreground' : ''}
               ${isComplete && !isCorrect && letter ? 'bg-incorrect text-incorrect-foreground' : ''}
             `}
-            style={{
-              animationDelay: `${index * 0.05}s`,
-            }}
           >
-            {letter || ''}
-          </button>
+            <AnimatePresence mode="popLayout">
+              {letter && (
+                <motion.span
+                  key={letter}
+                  initial={{ scale: 0, rotateZ: -20 }}
+                  animate={{ scale: 1, rotateZ: 0 }}
+                  exit={{ scale: 0, rotateZ: 20 }}
+                  transition={{ type: 'spring', stiffness: 400 }}
+                >
+                  {letter}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
         ))}
       </div>
 
-      {/* Available Letters */}
+      {/* Available Letters with 3D hover */}
       <div className="flex gap-2 md:gap-3 flex-wrap justify-center max-w-lg" dir="ltr">
         {availableLetters.map((letter, index) => (
-          <button
+          <motion.button
             key={`${letter}-${index}`}
             onClick={() => handleLetterClick(letter, index)}
             disabled={isComplete}
+            initial={{ opacity: 0, scale: 0, rotateZ: Math.random() * 40 - 20 }}
+            animate={{ opacity: 1, scale: 1, rotateZ: 0 }}
+            transition={{ delay: 0.3 + index * 0.04, type: 'spring', stiffness: 300 }}
+            whileHover={!isComplete ? { scale: 1.15, y: -4, rotateY: 15, boxShadow: '0 8px 20px -4px hsl(var(--primary) / 0.3)' } : {}}
+            whileTap={!isComplete ? { scale: 0.85 } : {}}
             className={`
               letter-box
-              ${isComplete ? 'opacity-50' : 'hover:scale-110'}
+              ${isComplete ? 'opacity-50' : ''}
             `}
           >
             {letter}
-          </button>
+          </motion.button>
         ))}
       </div>
 

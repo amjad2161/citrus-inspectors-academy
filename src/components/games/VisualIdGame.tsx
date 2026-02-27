@@ -60,7 +60,7 @@ export function VisualIdGame() {
     setShowFeedback(true);
 
     if (correct) {
-      if (soundEnabled) playSound('correct');
+      if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 250); }
       addScore(10);
       incrementStreak();
       if (currentFruit) discoverProduce(currentFruit.id);

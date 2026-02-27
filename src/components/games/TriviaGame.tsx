@@ -104,7 +104,7 @@ export function TriviaGame() {
     setIsCorrect(correct);
     setShowFeedback(true);
     if (correct) {
-      if (soundEnabled) playSound('correct');
+      if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 300); }
       addScore(15); incrementStreak();
       setShowConfetti(true); setShowSuccess(true);
       setTimeout(() => { setShowConfetti(false); setShowSuccess(false); }, 2000);
@@ -148,13 +148,19 @@ export function TriviaGame() {
         </span>
       </motion.div>
 
-      {/* Question */}
-      <motion.div key={currentTrivia.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative w-full max-w-2xl">
+      {/* Question with 3D entrance */}
+      <motion.div key={currentTrivia.id} initial={{ opacity: 0, y: 30, rotateX: -15 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} 
+        transition={{ type: 'spring', stiffness: 200, damping: 20 }} className="relative w-full max-w-2xl" style={{ perspective: '800px' }}>
         <div className="glass-panel p-6 md:p-8 border-2" style={{ borderColor: `${categoryColor}40` }}>
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: `${categoryColor}20`, color: categoryColor }}>
+            <motion.div 
+              className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" 
+              style={{ backgroundColor: `${categoryColor}20`, color: categoryColor }}
+              animate={{ rotateY: [0, 360] }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
               {currentTrivia.icon}
-            </div>
+            </motion.div>
             <div className="flex-1">
               <h2 className="text-xl md:text-2xl font-bold text-foreground leading-relaxed">{currentTrivia.question[language]}</h2>
               <SpeakButton text={currentTrivia.question[language]} className="mt-2" />
@@ -168,16 +174,25 @@ export function TriviaGame() {
         <AnimatePresence>
           {shuffledOptions.map((option, displayIndex) => (
             <motion.button key={`${currentTrivia.id}-${displayIndex}`}
-              initial={{ opacity: 0, x: displayIndex % 2 === 0 ? -20 : 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: displayIndex * 0.1 }}
+              initial={{ opacity: 0, x: displayIndex % 2 === 0 ? -30 : 30, rotateY: displayIndex % 2 === 0 ? -10 : 10 }} 
+              animate={{ opacity: 1, x: 0, rotateY: 0 }} 
+              transition={{ delay: displayIndex * 0.12, type: 'spring', stiffness: 200 }}
+              whileHover={{ scale: 1.03, rotateY: 2, boxShadow: '0 8px 30px -8px hsl(var(--primary) / 0.3)' }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => handleSelect(option.originalIndex, displayIndex)} disabled={isAnswered}
-              className={`relative p-5 rounded-2xl text-lg font-semibold text-start glass-panel border-2 border-border/50 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg disabled:cursor-default ${getOptionClass(displayIndex, option.originalIndex)}`}>
+              className={`relative p-5 rounded-2xl text-lg font-semibold text-start glass-panel border-2 border-border/50 transition-colors duration-200 disabled:cursor-default ${getOptionClass(displayIndex, option.originalIndex)}`}
+              style={{ perspective: '600px' }}>
               <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0" style={{ backgroundColor: categoryColor }}>
+                <motion.span 
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0" 
+                  style={{ backgroundColor: categoryColor }}
+                  animate={isAnswered && option.originalIndex === currentTrivia.correctIndex ? { scale: [1, 1.3, 1], rotate: [0, 10, -10, 0] } : {}}
+                >
                   {String.fromCharCode(65 + displayIndex)}
-                </span>
+                </motion.span>
                 <span className="flex-1">{option.text}</span>
               </div>
-              {isAnswered && option.originalIndex === currentTrivia.correctIndex && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 right-2 text-2xl">✅</motion.span>}
+              {isAnswered && option.originalIndex === currentTrivia.correctIndex && <motion.span initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring' }} className="absolute top-2 right-2 text-2xl">✅</motion.span>}
               {isAnswered && displayIndex === selectedOption && option.originalIndex !== currentTrivia.correctIndex && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 right-2 text-2xl">❌</motion.span>}
             </motion.button>
           ))}
