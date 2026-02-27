@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, ReactNode, useCallback, use
 import { Language } from './LanguageContext';
 import { achievements, Achievement } from '@/data/achievements';
 import { produceItems, ProduceItem } from '@/data/produceData';
+import { useCloudSync, getCloudSession } from '@/hooks/useCloudSync';
 
 export type GameMode = 'competition' | 'cooperation' | 'practice';
 export type GameType = 'visualId' | 'matching' | 'letterBox' | 'sorting' | 'memory' | 'bossMode' | 'juiceSqueeze' | 'trivia';
@@ -91,6 +92,9 @@ interface GameContextType extends GameState {
   resetTeamScores: () => void;
   discoverProduce: (produceId: string) => void;
   clearNewlyDiscovered: () => void;
+  loadCloudStats: (stats: { totalScore: number; gamesPlayed: number; perfectGames: number; maxStreak: number; bossesDefeated: number; discoveredProduce: string[]; unlockedAchievements: string[] }) => void;
+  isCloudConnected: boolean;
+  cloudStudentName: string | null;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -142,12 +146,24 @@ const initialState: GameState = {
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GameState>(initialState);
 
+  const cloudSession = getCloudSession();
+  const isCloudConnected = !!cloudSession;
+  const cloudStudentName = cloudSession?.studentName || null;
+
+  // Cloud sync
+  const syncableStats = {
+    totalScore: state.totalScore,
+    gamesPlayed: state.gamesPlayed,
+    perfectGames: state.perfectGames,
+    maxStreak: state.maxStreak,
+    bossesDefeated: state.bossesDefeated,
+    discoveredProduce: state.discoveredProduce,
+    unlockedAchievements: state.unlockedAchievements,
+  };
+  useCloudSync(syncableStats);
+
   useEffect(() => {
-    const dataToSave = {
-      totalScore: state.totalScore, maxStreak: state.maxStreak, perfectGames: state.perfectGames,
-      gamesPlayed: state.gamesPlayed, bossesDefeated: state.bossesDefeated, unlockedAchievements: state.unlockedAchievements,
-      discoveredProduce: state.discoveredProduce,
-    };
+    const dataToSave = syncableStats;
     localStorage.setItem('citrus-achievements', JSON.stringify(dataToSave));
   }, [state.totalScore, state.maxStreak, state.perfectGames, state.gamesPlayed, state.bossesDefeated, state.unlockedAchievements, state.discoveredProduce]);
 
@@ -238,6 +254,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const clearNewlyDiscovered = useCallback(() => setState(prev => ({ ...prev, newlyDiscoveredProduce: null })), []);
 
+  const loadCloudStats = useCallback((stats: { totalScore: number; gamesPlayed: number; perfectGames: number; maxStreak: number; bossesDefeated: number; discoveredProduce: string[]; unlockedAchievements: string[] }) => {
+    setState(prev => ({
+      ...prev,
+      totalScore: Math.max(prev.totalScore, stats.totalScore),
+      gamesPlayed: Math.max(prev.gamesPlayed, stats.gamesPlayed),
+      perfectGames: Math.max(prev.perfectGames, stats.perfectGames),
+      maxStreak: Math.max(prev.maxStreak, stats.maxStreak),
+      bossesDefeated: Math.max(prev.bossesDefeated, stats.bossesDefeated),
+      discoveredProduce: [...new Set([...prev.discoveredProduce, ...stats.discoveredProduce])],
+      unlockedAchievements: [...new Set([...prev.unlockedAchievements, ...stats.unlockedAchievements])],
+    }));
+  }, []);
+
   const setTeams = useCallback((teams: Team[]) => setState(prev => ({ ...prev, teams })), []);
   const addTeam = useCallback((name?: string) => {
     setState(prev => {
@@ -274,6 +303,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       resetGame, setQuestionsPerRound, toggleSound, toggleProjectorMode, getRandomFruits, getRandomFruit,
       shuffleArray, completeGame, defeatBoss, clearNewAchievement, setTeams, addTeam, removeTeam,
       updateTeamName, addTeamScore, setActiveTeam, nextTeam, resetTeamScores, discoverProduce, clearNewlyDiscovered,
+      loadCloudStats, isCloudConnected, cloudStudentName,
     }}>
       {children}
     </GameContext.Provider>

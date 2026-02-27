@@ -34,6 +34,8 @@ import { XPPopup, LevelUpCelebration, getLevel } from '@/components/XPSystem';
 import { playSound } from '@/utils/sounds';
 import DailyChallenge from '@/components/DailyChallenge';
 import BreakReminder from '@/components/BreakReminder';
+import ClassroomLogin from '@/components/ClassroomLogin';
+import { getCloudSession } from '@/hooks/useCloudSync';
 type Screen = 'welcome' | 'select' | 'journey' | 'playing' | 'certificate';
 
 const chapters: { key: GameType; emoji: string; gradient: string; storyKey: { he: string; ar: string; en: string } }[] = [
@@ -53,6 +55,7 @@ function GameContent() {
   const [showAchievements, setShowAchievements] = useState(false);
   const [showDex, setShowDex] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [showCloudLogin, setShowCloudLogin] = useState(false);
   const [journeyGame, setJourneyGame] = useState<GameType | null>(null);
   const [xpPopups, setXpPopups] = useState<{ id: number; points: number; x: number; y: number }[]>([]);
   const [levelUpLevel, setLevelUpLevel] = useState<number | null>(null);
@@ -62,9 +65,27 @@ function GameContent() {
     currentGame, setCurrentGame, currentQuestion, questionsPerRound, correctAnswers,
     resetGame, newAchievement, clearNewAchievement, completeGame,
     newlyDiscoveredProduce, clearNewlyDiscovered, totalScore, soundEnabled,
+    loadCloudStats, isCloudConnected, cloudStudentName,
   } = useGame();
 
-  const handleStart = () => setScreen('select');
+  const handleStart = () => {
+    if (getCloudSession()) {
+      setScreen('select');
+    } else {
+      setShowCloudLogin(true);
+    }
+  };
+
+  const handleCloudComplete = (stats: any) => {
+    if (stats) loadCloudStats(stats);
+    setShowCloudLogin(false);
+    setScreen('select');
+  };
+
+  const handleCloudSkip = () => {
+    setShowCloudLogin(false);
+    setScreen('select');
+  };
   const handleSelectGame = (game: GameType) => { 
     setJourneyGame(game); setCurrentGame(game); setScreen('journey'); 
   };
@@ -241,9 +262,24 @@ function GameContent() {
         {levelUpLevel !== null && (
           <LevelUpCelebration level={levelUpLevel} language={language} onClose={() => setLevelUpLevel(null)} />
         )}
+        {showCloudLogin && (
+          <ClassroomLogin onComplete={handleCloudComplete} onSkip={handleCloudSkip} />
+        )}
       </AnimatePresence>
       <BreakReminder />
       <InstallPWA />
+
+      {/* Cloud status indicator */}
+      {isCloudConnected && screen !== 'welcome' && (
+        <motion.div
+          className="fixed top-3 start-3 z-40 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-display font-medium"
+          style={{ background: 'hsl(var(--card) / 0.9)', backdropFilter: 'blur(12px)', border: '1px solid hsl(var(--correct) / 0.3)' }}
+          initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1 }}
+        >
+          <div className="w-2 h-2 rounded-full bg-correct animate-pulse" />
+          <span className="text-correct">☁️ {cloudStudentName}</span>
+        </motion.div>
+      )}
 
       {/* Dex floating button */}
       {screen !== 'welcome' && (
