@@ -39,7 +39,8 @@ import { useAdaptiveAI } from '@/hooks/useAdaptiveAI';
 import AdaptiveDifficultyBadge from '@/components/AdaptiveDifficultyBadge';
 import ParentDashboard from '@/components/ParentDashboard';
 import { getOrchardIntro, getNarrative, getCharacter } from '@/data/narratives';
-import { playSound } from '@/utils/sounds';
+import { playSound, startAmbientMusic, stopAmbientMusic, AmbientTheme } from '@/utils/sounds';
+import CinematicTransition from '@/components/CinematicTransition';
 import DailyChallenge from '@/components/DailyChallenge';
 import BreakReminder from '@/components/BreakReminder';
 import ClassroomLogin from '@/components/ClassroomLogin';
@@ -123,11 +124,19 @@ function GameContent() {
     setScreen('select');
   };
   const handleSelectGame = (game: GameType) => { 
-    setJourneyGame(game); setCurrentGame(game); setScreen('journey'); 
+    setJourneyGame(game); setCurrentGame(game); setScreen('journey');
+    startAmbientMusic(game as AmbientTheme);
   };
   const handleJourneyComplete = React.useCallback(() => { setScreen('playing'); setJourneyGame(null); }, []);
-  const handleHome = () => { resetGame(); setScreen('select'); };
-  const handleBackToWelcome = () => { resetGame(); setScreen('welcome'); setGateOpen(false); };
+  const handleHome = () => { resetGame(); setScreen('select'); startAmbientMusic('orchard'); };
+  const handleBackToWelcome = () => { resetGame(); setScreen('welcome'); setGateOpen(false); startAmbientMusic('welcome'); };
+
+  // Ambient music per screen
+  React.useEffect(() => {
+    if (screen === 'welcome') startAmbientMusic('welcome');
+    else if (screen === 'select') startAmbientMusic('orchard');
+    else if (screen === 'certificate') startAmbientMusic('certificate');
+  }, [screen]);
 
   // Session greeting - fire once when entering select screen
   React.useEffect(() => {
