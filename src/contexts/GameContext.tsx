@@ -5,7 +5,7 @@ import { produceItems, ProduceItem } from '@/data/produceData';
 import { useCloudSync, getCloudSession } from '@/hooks/useCloudSync';
 
 export type GameMode = 'competition' | 'cooperation' | 'practice';
-export type GameType = 'visualId' | 'matching' | 'letterBox' | 'sorting' | 'memory' | 'bossMode' | 'juiceSqueeze' | 'trivia';
+export type GameType = 'visualId' | 'matching' | 'letterBox' | 'sorting' | 'memory' | 'bossMode' | 'juiceSqueeze' | 'trivia' | 'puzzle' | 'creative';
 export type AgeGroup = 'toddler' | 'young' | 'middle' | 'advanced';
 
 // Fruit interface — now derived from ProduceItem for backward compat
