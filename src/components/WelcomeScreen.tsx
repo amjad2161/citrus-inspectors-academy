@@ -158,12 +158,12 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
             }}
           />
 
-          {/* Characters - positioned as if standing on ground, flanking farmer */}
+          {/* Characters - seamlessly integrated into scene */}
           {[
-            { src: charOrange, x: -140, size: 72, mdSize: 90, delay: 1.5, bobDelay: 0 },
-            { src: charLemon, x: -75, size: 60, mdSize: 76, delay: 1.7, bobDelay: 0.6 },
-            { src: charGrape, x: 75, size: 60, mdSize: 76, delay: 1.9, bobDelay: 1.2 },
-            { src: charWatermelon, x: 140, size: 72, mdSize: 90, delay: 2.1, bobDelay: 1.8 },
+            { src: charOrange, x: -140, size: 72, delay: 1.5, bobDelay: 0, tilt: 8, breathScale: 1.06 },
+            { src: charLemon, x: -75, size: 60, delay: 1.7, bobDelay: 0.6, tilt: -6, breathScale: 1.04 },
+            { src: charGrape, x: 75, size: 60, delay: 1.9, bobDelay: 1.2, tilt: 5, breathScale: 1.05 },
+            { src: charWatermelon, x: 140, size: 72, delay: 2.1, bobDelay: 1.8, tilt: -7, breathScale: 1.06 },
           ].map((char, i) => (
             <motion.div
               key={i}
@@ -175,22 +175,25 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
                 x: mouseOffset.x * (i < 2 ? -1.5 : 1.5) * (0.8 + i * 0.3),
                 y: mouseOffset.y * (0.5 + i * 0.2),
               }}
-              initial={{ scale: 0, opacity: 0, y: 40 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
+              initial={{ scale: 0, opacity: 0, y: 60, rotate: char.tilt * 3 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotate: 0 }}
               transition={{
-                scale: { delay: char.delay, type: 'spring', stiffness: 250, damping: 12 },
+                scale: { delay: char.delay, type: 'spring', stiffness: 300, damping: 10 },
                 opacity: { delay: char.delay, duration: 0.3 },
-                y: { delay: char.delay, type: 'spring', stiffness: 250, damping: 12 },
+                y: { delay: char.delay, type: 'spring', stiffness: 300, damping: 10 },
+                rotate: { delay: char.delay, type: 'spring', stiffness: 200, damping: 8 },
               }}
             >
-              {/* Character shadow on ground */}
-              <div 
+              {/* Soft ground shadow */}
+              <motion.div 
                 className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-[50%]"
                 style={{
-                  width: char.size * 0.7,
-                  height: char.size * 0.18,
-                  background: 'radial-gradient(ellipse, rgba(0,0,0,0.3) 0%, transparent 70%)',
+                  width: char.size * 0.6,
+                  height: char.size * 0.15,
+                  background: 'radial-gradient(ellipse, rgba(0,0,0,0.25) 0%, transparent 70%)',
                 }}
+                animate={{ scaleX: [1, 1.1, 1], opacity: [0.7, 0.5, 0.7] }}
+                transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: char.bobDelay }}
               />
               <motion.img
                 src={char.src}
@@ -199,34 +202,58 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
                 style={{
                   width: char.size,
                   height: char.size,
-                  filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.35))',
+                  filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.4))',
+                  mixBlendMode: 'multiply',
                 }}
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: char.bobDelay }}
+                animate={{
+                  y: [0, -7, 0],
+                  rotate: [0, char.tilt * 0.4, 0, char.tilt * -0.3, 0],
+                  scale: [1, char.breathScale, 1],
+                }}
+                transition={{ duration: 2.5 + i * 0.3, repeat: Infinity, ease: 'easeInOut', delay: char.bobDelay }}
+                whileHover={{ scale: 1.2, rotate: char.tilt, y: -12 }}
               />
             </motion.div>
           ))}
 
-          {/* Farmer - center, larger, grounded */}
+          {/* Farmer - center, larger, grounded with personality */}
           <motion.div className="relative z-10" style={{ marginBottom: 4, x: mouseOffset.x * -0.5, y: mouseOffset.y * -0.3 }}>
+            {/* Warm aura behind farmer */}
+            <motion.div
+              className="absolute left-1/2 -translate-x-1/2 bottom-0 rounded-full pointer-events-none"
+              style={{
+                width: 160, height: 160,
+                background: 'radial-gradient(circle, rgba(255,200,50,0.2) 0%, transparent 70%)',
+                filter: 'blur(16px)',
+              }}
+              animate={{ scale: [1, 1.15, 1], opacity: [0.6, 0.9, 0.6] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            />
             {/* Farmer shadow on ground */}
-            <div 
+            <motion.div 
               className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-[50%]"
               style={{
-                width: 100,
-                height: 20,
-                background: 'radial-gradient(ellipse, rgba(0,0,0,0.35) 0%, transparent 70%)',
+                width: 110,
+                height: 22,
+                background: 'radial-gradient(ellipse, rgba(0,0,0,0.3) 0%, transparent 70%)',
               }}
+              animate={{ scaleX: [1, 1.08, 1], opacity: [0.6, 0.45, 0.6] }}
+              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
             />
             <motion.img
               src={farmerGuide}
               alt="Farmer guide"
               className="w-40 h-40 md:w-52 md:h-52 object-contain"
               style={{ 
-                filter: 'drop-shadow(0 8px 20px rgba(0,0,0,0.4))',
+                filter: 'drop-shadow(0 8px 24px rgba(0,0,0,0.45))',
+                mixBlendMode: 'multiply' as const,
               }}
-              animate={{ y: [0, -4, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              animate={{ 
+                y: [0, -5, 0],
+                rotate: [0, 1.5, 0, -1, 0],
+                scale: [1, 1.02, 1],
+              }}
+              transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
             />
           </motion.div>
         </motion.div>

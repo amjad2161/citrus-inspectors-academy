@@ -170,7 +170,11 @@ const FarmerMascot: React.FC<FarmerMascotProps> = ({
             src={farmerImg}
             alt="Amos the Farmer"
             className="drop-shadow-lg"
-            style={{ width: imgSize, height: imgSize, objectFit: 'contain' }}
+            style={{
+              width: imgSize, height: imgSize, objectFit: 'contain' as const,
+              filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.4))',
+              mixBlendMode: 'multiply' as const,
+            }}
           />
 
           {/* Sparkles when excited */}

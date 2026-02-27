@@ -129,23 +129,36 @@ const AgeGroupSelector: React.FC<AgeGroupSelectorProps> = ({ onSelect, onBack })
               <motion.div
                 className="relative flex-shrink-0"
                 animate={hoveredIdx === i ? {
-                  y: [0, -6, 0],
-                  rotate: [0, -5, 5, 0],
-                  scale: [1, 1.1, 1],
-                } : { y: 0, rotate: 0, scale: 1 }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
+                  y: [0, -8, 0],
+                  rotate: [0, -6, 6, -3, 0],
+                  scale: [1, 1.15, 1.05, 1.1, 1],
+                } : { 
+                  y: [0, -3, 0],
+                  scale: [1, 1.02, 1],
+                }}
+                transition={hoveredIdx === i 
+                  ? { duration: 0.7, ease: 'easeOut' }
+                  : { duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 }
+                }
               >
-                <div
+                <motion.div
                   className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-14 h-3 rounded-[50%]"
                   style={{ background: 'radial-gradient(ellipse, rgba(0,0,0,0.25) 0%, transparent 70%)' }}
+                  animate={hoveredIdx === i 
+                    ? { scaleX: [1, 0.8, 1], opacity: [0.6, 0.3, 0.6] }
+                    : { scaleX: [1, 1.05, 1], opacity: [0.5, 0.4, 0.5] }
+                  }
+                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
                 />
-                <img
+                <motion.img
                   src={group.charImg}
                   alt={group.charName[language] || group.charName.en}
                   className="w-16 h-16 md:w-20 md:h-20 object-contain"
                   style={{
-                    filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.3))',
+                    filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.35))',
+                    mixBlendMode: 'multiply' as const,
                   }}
+                  whileHover={{ scale: 1.1 }}
                 />
               </motion.div>
 
