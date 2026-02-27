@@ -82,9 +82,7 @@ export function VisualIdGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (currentQuestion < questionsPerRound) {
-      setTimeout(() => nextQuestion(), 300);
-    }
+    setTimeout(() => nextQuestion(), 300);
   };
 
   const getOptionVariant = (fruitId: string) => {
