@@ -3,9 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { playSound } from '@/utils/sounds';
 import { GameType, AgeGroup } from '@/contexts/GameContext';
-import farmerImg from '@/assets/farmer-guide.png';
 import { getNarrative, getCharacter } from '@/data/narratives';
-import { seamlessFarmerCutoutStyle } from '@/lib/imageCutouts';
+import { FarmerAvatar } from '@/components/FarmerAvatar';
 import ZoneEntryEffects from '@/components/ZoneEntryEffects';
 
 const GAME_META: Record<GameType, { emoji: string; hue: number; zone: string }> = {
@@ -174,29 +173,18 @@ const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete, ageGr
           transition={{ duration: 1.2, ease: 'easeOut' }}
         />
 
-        {/* Farmer - enters with a dramatic drop-in */}
+        {/* Farmer Avatar - enters with dramatic drop-in */}
         <motion.div
           className="relative"
           initial={{ y: -100, opacity: 0, scale: 0.5 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.2 }}
         >
-          <motion.img
-            src={farmerImg}
-            alt="Amos"
-            className="w-28 h-28 md:w-36 md:h-36 object-contain cursor-pointer select-none"
-            style={{
-              ...seamlessFarmerCutoutStyle,
-              filter: 'drop-shadow(0 12px 28px rgba(0,0,0,0.45)) saturate(1.04)',
-              mixBlendMode: 'multiply',
-            }}
-            whileHover={{ scale: 1.08, rotate: 2 }}
-            whileTap={{ scale: 0.96 }}
-            animate={phase === 'reveal' ? {
-              scale: [1, 1.15, 1],
-              rotate: [0, -5, 5, 0],
-            } : {}}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
+          <FarmerAvatar
+            size="xl"
+            interactive
+            mood={phase === 'reveal' ? 'excited' : 'idle'}
+            glowHue={meta.hue}
           />
         </motion.div>
 
