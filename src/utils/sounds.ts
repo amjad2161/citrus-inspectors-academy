@@ -1,25 +1,51 @@
-// 🎵 AAA Orchard Sound System — Cinematic Web Audio API with Ambient Music
+// 🎵 AAA Orchard Sound System — Cinematic Web Audio API with Layered Ambient Music
 let audioContext: AudioContext | null = null;
 let ambientGain: GainNode | null = null;
-let currentAmbient: { sources: AudioBufferSourceNode[]; gainNode: GainNode } | null = null;
+let sfxGain: GainNode | null = null;
+let masterCompressor: DynamicsCompressorNode | null = null;
+let currentAmbient: { sources: AudioBufferSourceNode[]; gainNode: GainNode; intervals: ReturnType<typeof setInterval>[] } | null = null;
+
+// Volume state
+let _musicVolume = 0.14;
+let _sfxVolume = 0.7;
 
 const getCtx = (): AudioContext | null => {
   if (!audioContext && typeof window !== 'undefined') {
     audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+
+    // Master compressor/limiter for professional loudness
+    masterCompressor = audioContext.createDynamicsCompressor();
+    masterCompressor.threshold.value = -18;
+    masterCompressor.knee.value = 12;
+    masterCompressor.ratio.value = 4;
+    masterCompressor.attack.value = 0.003;
+    masterCompressor.release.value = 0.15;
+    masterCompressor.connect(audioContext.destination);
+
+    // Separate buses
     ambientGain = audioContext.createGain();
-    ambientGain.gain.value = 0.12;
-    ambientGain.connect(audioContext.destination);
+    ambientGain.gain.value = _musicVolume;
+    ambientGain.connect(masterCompressor);
+
+    sfxGain = audioContext.createGain();
+    sfxGain.gain.value = _sfxVolume;
+    sfxGain.connect(masterCompressor);
   }
   return audioContext;
 };
 
-export type SoundType = 
+const getSfxBus = () => sfxGain || (getCtx(), sfxGain);
+const getMusicBus = () => ambientGain || (getCtx(), ambientGain);
+
+export type SoundType =
   | 'correct' | 'incorrect' | 'drop' | 'pickup' | 'complete' | 'click'
   | 'cardHover' | 'cardSelect' | 'transition' | 'gateOpen' | 'xpGain'
   | 'levelUp' | 'cardFlip' | 'letterPlace' | 'letterRemove'
   | 'comboX3' | 'comboX5' | 'timerTick' | 'victoryFanfare'
   | 'welcomeChime' | 'starEarned' | 'matchFound' | 'boing'
-  | 'whoosh' | 'magicSparkle' | 'drumRoll' | 'chapterReveal';
+  | 'whoosh' | 'magicSparkle' | 'drumRoll' | 'chapterReveal'
+  | 'squeeze' | 'sortDrop' | 'puzzleSnap' | 'recipeAdd'
+  | 'bossDamage' | 'bossDefeat' | 'countdownBeep' | 'pageFlip';
 
 export type CategorySound = 'vitamin' | 'nutrition' | 'health' | 'fun' | 'history' | 'growing' | 'recipes';
 export type AmbientTheme = 'welcome' | 'orchard' | 'visualId' | 'matching' | 'letterBox' | 'sorting' | 'memory' | 'bossMode' | 'juiceSqueeze' | 'trivia' | 'puzzle' | 'creative' | 'certificate' | 'none';
@@ -46,11 +72,11 @@ const createConvolver = (ctx: AudioContext, duration = 1.5, decay = 2): Convolve
 let reverbNode: ConvolverNode | null = null;
 const getReverb = (ctx: AudioContext): ConvolverNode => {
   if (!reverbNode) {
-    reverbNode = createConvolver(ctx, 1.2, 2.5);
+    reverbNode = createConvolver(ctx, 1.4, 2.8);
     const reverbGain = ctx.createGain();
-    reverbGain.gain.value = 0.15;
+    reverbGain.gain.value = 0.18;
     reverbNode.connect(reverbGain);
-    reverbGain.connect(ctx.destination);
+    reverbGain.connect(masterCompressor || ctx.destination);
   }
   return reverbNode;
 };
@@ -66,7 +92,7 @@ const addWarmth = (ctx: AudioContext, source: AudioNode, volume = 0.08) => {
   delay.connect(feedback);
   feedback.connect(delay);
   delay.connect(wetGain);
-  wetGain.connect(ctx.destination);
+  wetGain.connect(sfxGain || ctx.destination);
 };
 
 // ═══════════════════════════════════════════════════════════
@@ -74,6 +100,7 @@ const addWarmth = (ctx: AudioContext, source: AudioNode, volume = 0.08) => {
 // ═══════════════════════════════════════════════════════════
 
 const warmNote = (ctx: AudioContext, freq: number, time: number, duration: number, vol: number) => {
+  const bus = getSfxBus() || ctx.destination;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = 'sine';
@@ -81,8 +108,7 @@ const warmNote = (ctx: AudioContext, freq: number, time: number, duration: numbe
   gain.gain.setValueAtTime(vol, time);
   gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
   osc.connect(gain);
-  gain.connect(ctx.destination);
-  // Send to reverb
+  gain.connect(bus as AudioNode);
   try { gain.connect(getReverb(ctx)); } catch {}
   addWarmth(ctx, gain, vol * 0.3);
   osc.start(time);
@@ -95,16 +121,17 @@ const warmNote = (ctx: AudioContext, freq: number, time: number, duration: numbe
   harmGain.gain.setValueAtTime(vol * 0.12, time);
   harmGain.gain.exponentialRampToValueAtTime(0.001, time + duration * 0.7);
   harm.connect(harmGain);
-  harmGain.connect(ctx.destination);
+  harmGain.connect(bus as AudioNode);
   harm.start(time);
   harm.stop(time + duration + 0.1);
 };
 
 const playTone = (ctx: AudioContext, freq: number, start: number, dur: number, vol = 0.3, type: OscillatorType = 'sine') => {
+  const bus = getSfxBus() || ctx.destination;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(bus as AudioNode);
   osc.type = type;
   osc.frequency.setValueAtTime(freq, start);
   gain.gain.setValueAtTime(0, start);
@@ -119,10 +146,11 @@ const playChord = (ctx: AudioContext, freqs: number[], start: number, dur: numbe
 };
 
 const playBoing = (ctx: AudioContext, baseFreq: number, start: number, vol = 0.15) => {
+  const bus = getSfxBus() || ctx.destination;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(bus as AudioNode);
   osc.type = 'sine';
   osc.frequency.setValueAtTime(baseFreq * 0.5, start);
   osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, start + 0.06);
@@ -139,8 +167,8 @@ const playSparkleTrail = (ctx: AudioContext, start: number, count = 5, vol = 0.0
   }
 };
 
-// Cinematic whoosh
 const playWhoosh = (ctx: AudioContext, start: number, direction: 'up' | 'down' = 'up', vol = 0.1) => {
+  const bus = getSfxBus() || ctx.destination;
   const bufferSize = ctx.sampleRate * 0.4;
   const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -165,14 +193,14 @@ const playWhoosh = (ctx: AudioContext, start: number, direction: 'up' | 'down' =
   ng.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
   noise.connect(filter);
   filter.connect(ng);
-  ng.connect(ctx.destination);
+  ng.connect(bus as AudioNode);
   noise.start(start);
   noise.stop(start + 0.45);
 };
 
-// Magic sparkle cascade
 const playMagicSparkle = (ctx: AudioContext, start: number) => {
   const notes = [1568, 2093, 2637, 3136, 3520, 4186];
+  const bus = getSfxBus() || ctx.destination;
   notes.forEach((f, i) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -181,45 +209,165 @@ const playMagicSparkle = (ctx: AudioContext, start: number) => {
     gain.gain.setValueAtTime(0.06 - i * 0.008, start + i * 0.06);
     gain.gain.exponentialRampToValueAtTime(0.001, start + i * 0.06 + 0.15);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(bus as AudioNode);
     try { gain.connect(getReverb(ctx)); } catch {}
     osc.start(start + i * 0.06);
     osc.stop(start + i * 0.06 + 0.2);
   });
 };
 
+// Noise burst for percussion
+const playNoiseBurst = (ctx: AudioContext, start: number, dur: number, vol: number, filterFreq: number, dest: AudioNode) => {
+  const bufSize = ctx.sampleRate * dur;
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 3);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  const f = ctx.createBiquadFilter();
+  f.type = 'highpass';
+  f.frequency.value = filterFreq;
+  src.connect(f);
+  f.connect(g);
+  g.connect(dest);
+  src.start(start);
+  src.stop(start + dur + 0.01);
+};
+
+// Kick drum synth
+const playKick = (ctx: AudioContext, start: number, vol: number, dest: AudioNode) => {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(150, start);
+  osc.frequency.exponentialRampToValueAtTime(40, start + 0.12);
+  g.gain.setValueAtTime(vol, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+  osc.connect(g);
+  g.connect(dest);
+  osc.start(start);
+  osc.stop(start + 0.25);
+};
+
 // ═══════════════════════════════════════════════════════════
-// AMBIENT MUSIC SYSTEM — Generative loops per game
+// AMBIENT MUSIC SYSTEM — Layered generative compositions
 // ═══════════════════════════════════════════════════════════
 
 type AmbientConfig = {
   baseNote: number;
   scale: number[];
-  tempo: number; // BPM
+  tempo: number;
   padFreqs: number[];
   mood: 'warm' | 'mysterious' | 'playful' | 'epic' | 'calm' | 'adventurous';
+  bassPattern: number[];    // rhythm pattern (1=play, 0=rest)
+  percPattern: number[];    // hi-hat/shaker pattern
+  kickPattern: number[];    // kick drum pattern
+  counterMelody: number[];  // semitone offsets for counter melody
+  filterSweep: boolean;     // LPF sweep on pad
+  stereoWidth: number;      // 0-1, how wide the stereo image
 };
 
 const ambientConfigs: Record<AmbientTheme, AmbientConfig | null> = {
   none: null,
-  welcome: { baseNote: 261.63, scale: [0, 4, 7, 11, 12, 16], tempo: 72, padFreqs: [261.63, 329.63, 392, 523.25], mood: 'warm' },
-  orchard: { baseNote: 293.66, scale: [0, 2, 4, 7, 9, 12], tempo: 80, padFreqs: [293.66, 369.99, 440, 587.33], mood: 'adventurous' },
-  visualId: { baseNote: 329.63, scale: [0, 2, 4, 5, 7, 9, 11], tempo: 90, padFreqs: [329.63, 415.30, 493.88], mood: 'playful' },
-  matching: { baseNote: 349.23, scale: [0, 3, 5, 7, 10, 12], tempo: 85, padFreqs: [349.23, 440, 523.25], mood: 'mysterious' },
-  letterBox: { baseNote: 392, scale: [0, 2, 4, 7, 9], tempo: 95, padFreqs: [392, 493.88, 587.33], mood: 'playful' },
-  sorting: { baseNote: 293.66, scale: [0, 2, 3, 5, 7, 8, 10], tempo: 88, padFreqs: [293.66, 349.23, 440], mood: 'calm' },
-  memory: { baseNote: 261.63, scale: [0, 3, 7, 10, 12, 15], tempo: 70, padFreqs: [261.63, 311.13, 392], mood: 'mysterious' },
-  bossMode: { baseNote: 196, scale: [0, 3, 5, 6, 7, 10], tempo: 120, padFreqs: [196, 233.08, 293.66, 392], mood: 'epic' },
-  juiceSqueeze: { baseNote: 349.23, scale: [0, 2, 4, 5, 7, 9, 11], tempo: 110, padFreqs: [349.23, 440, 523.25, 659.25], mood: 'playful' },
-  trivia: { baseNote: 440, scale: [0, 2, 4, 7, 9], tempo: 82, padFreqs: [440, 523.25, 659.25], mood: 'warm' },
-  puzzle: { baseNote: 329.63, scale: [0, 2, 4, 5, 7, 9], tempo: 75, padFreqs: [329.63, 392, 493.88], mood: 'calm' },
-  creative: { baseNote: 523.25, scale: [0, 2, 4, 7, 9, 12], tempo: 100, padFreqs: [523.25, 659.25, 783.99], mood: 'adventurous' },
-  certificate: { baseNote: 392, scale: [0, 4, 7, 11, 12, 16], tempo: 68, padFreqs: [392, 493.88, 587.33, 783.99], mood: 'warm' },
+  welcome: {
+    baseNote: 261.63, scale: [0, 4, 7, 11, 12, 16], tempo: 72,
+    padFreqs: [261.63, 329.63, 392, 523.25], mood: 'warm',
+    bassPattern: [1,0,0,1,0,0,1,0], percPattern: [0,0,0,0,0,0,0,0],
+    kickPattern: [0,0,0,0,0,0,0,0], counterMelody: [12, 11, 7, 4],
+    filterSweep: true, stereoWidth: 0.6,
+  },
+  orchard: {
+    baseNote: 293.66, scale: [0, 2, 4, 7, 9, 12], tempo: 80,
+    padFreqs: [293.66, 369.99, 440, 587.33], mood: 'adventurous',
+    bassPattern: [1,0,1,0,1,0,0,1], percPattern: [0,1,0,1,0,1,0,1],
+    kickPattern: [1,0,0,0,1,0,0,0], counterMelody: [9, 7, 4, 2, 0],
+    filterSweep: false, stereoWidth: 0.7,
+  },
+  visualId: {
+    baseNote: 329.63, scale: [0, 2, 4, 5, 7, 9, 11], tempo: 92,
+    padFreqs: [329.63, 415.30, 493.88], mood: 'playful',
+    bassPattern: [1,0,0,1,1,0,0,1], percPattern: [1,0,1,0,1,0,1,0],
+    kickPattern: [1,0,0,0,1,0,0,0], counterMelody: [7, 5, 4, 2],
+    filterSweep: false, stereoWidth: 0.8,
+  },
+  matching: {
+    baseNote: 349.23, scale: [0, 3, 5, 7, 10, 12], tempo: 78,
+    padFreqs: [349.23, 440, 523.25], mood: 'mysterious',
+    bassPattern: [1,0,0,0,1,0,0,0], percPattern: [0,0,1,0,0,0,1,0],
+    kickPattern: [1,0,0,0,0,0,0,0], counterMelody: [10, 7, 5, 3],
+    filterSweep: true, stereoWidth: 0.9,
+  },
+  letterBox: {
+    baseNote: 392, scale: [0, 2, 4, 7, 9], tempo: 96,
+    padFreqs: [392, 493.88, 587.33], mood: 'playful',
+    bassPattern: [1,0,1,0,0,1,0,1], percPattern: [1,1,0,1,1,0,1,0],
+    kickPattern: [1,0,0,1,0,0,1,0], counterMelody: [4, 7, 9, 12],
+    filterSweep: false, stereoWidth: 0.7,
+  },
+  sorting: {
+    baseNote: 293.66, scale: [0, 2, 3, 5, 7, 8, 10], tempo: 84,
+    padFreqs: [293.66, 349.23, 440], mood: 'calm',
+    bassPattern: [1,0,0,1,0,0,1,0], percPattern: [0,1,0,0,0,1,0,0],
+    kickPattern: [1,0,0,0,0,0,1,0], counterMelody: [7, 5, 3, 2],
+    filterSweep: true, stereoWidth: 0.5,
+  },
+  memory: {
+    baseNote: 261.63, scale: [0, 3, 7, 10, 12, 15], tempo: 66,
+    padFreqs: [261.63, 311.13, 392], mood: 'mysterious',
+    bassPattern: [1,0,0,0,0,0,1,0], percPattern: [0,0,0,1,0,0,0,1],
+    kickPattern: [1,0,0,0,0,0,0,0], counterMelody: [12, 10, 7, 3],
+    filterSweep: true, stereoWidth: 1.0,
+  },
+  bossMode: {
+    baseNote: 196, scale: [0, 3, 5, 6, 7, 10], tempo: 125,
+    padFreqs: [196, 233.08, 293.66, 392], mood: 'epic',
+    bassPattern: [1,1,0,1,1,0,1,0], percPattern: [1,0,1,1,1,0,1,1],
+    kickPattern: [1,0,1,0,1,0,1,0], counterMelody: [10, 7, 6, 5, 3],
+    filterSweep: false, stereoWidth: 0.9,
+  },
+  juiceSqueeze: {
+    baseNote: 349.23, scale: [0, 2, 4, 5, 7, 9, 11], tempo: 112,
+    padFreqs: [349.23, 440, 523.25, 659.25], mood: 'playful',
+    bassPattern: [1,0,1,0,1,0,1,1], percPattern: [1,1,1,0,1,1,1,0],
+    kickPattern: [1,0,0,1,1,0,0,1], counterMelody: [5, 7, 9, 11],
+    filterSweep: false, stereoWidth: 0.7,
+  },
+  trivia: {
+    baseNote: 440, scale: [0, 2, 4, 7, 9], tempo: 82,
+    padFreqs: [440, 523.25, 659.25], mood: 'warm',
+    bassPattern: [1,0,0,1,0,0,1,0], percPattern: [0,1,0,1,0,1,0,1],
+    kickPattern: [1,0,0,0,1,0,0,0], counterMelody: [7, 4, 2, 0],
+    filterSweep: false, stereoWidth: 0.6,
+  },
+  puzzle: {
+    baseNote: 329.63, scale: [0, 2, 4, 5, 7, 9], tempo: 70,
+    padFreqs: [329.63, 392, 493.88], mood: 'calm',
+    bassPattern: [1,0,0,0,1,0,0,0], percPattern: [0,0,0,0,0,0,0,0],
+    kickPattern: [0,0,0,0,0,0,0,0], counterMelody: [9, 7, 5, 4],
+    filterSweep: true, stereoWidth: 0.4,
+  },
+  creative: {
+    baseNote: 523.25, scale: [0, 2, 4, 7, 9, 12], tempo: 100,
+    padFreqs: [523.25, 659.25, 783.99], mood: 'adventurous',
+    bassPattern: [1,0,1,0,0,1,1,0], percPattern: [1,0,1,1,1,0,1,0],
+    kickPattern: [1,0,0,0,1,0,0,0], counterMelody: [4, 7, 9, 12, 7],
+    filterSweep: false, stereoWidth: 0.8,
+  },
+  certificate: {
+    baseNote: 392, scale: [0, 4, 7, 11, 12, 16], tempo: 68,
+    padFreqs: [392, 493.88, 587.33, 783.99], mood: 'warm',
+    bassPattern: [1,0,0,0,1,0,0,0], percPattern: [0,0,0,0,0,0,0,0],
+    kickPattern: [0,0,0,0,0,0,0,0], counterMelody: [16, 12, 11, 7],
+    filterSweep: true, stereoWidth: 0.5,
+  },
 };
 
 const semitoneToFreq = (base: number, semitones: number) => base * Math.pow(2, semitones / 12);
 
-let ambientInterval: ReturnType<typeof setInterval> | null = null;
+let ambientIntervals: ReturnType<typeof setInterval>[] = [];
 let currentTheme: AmbientTheme = 'none';
 
 export const startAmbientMusic = (theme: AmbientTheme) => {
@@ -234,33 +382,110 @@ export const startAmbientMusic = (theme: AmbientTheme) => {
   const config = ambientConfigs[theme];
   if (!config) return;
 
-  // Create pad (sustained chords)
-  const padOscs: OscillatorNode[] = [];
+  const musicBus = getMusicBus()!;
+  const allSources: OscillatorNode[] = [];
+  const intervals: ReturnType<typeof setInterval>[] = [];
+
+  // ─── PAD LAYER (sustained chords with optional filter sweep) ───
   const padGainNode = ctx.createGain();
   padGainNode.gain.value = 0;
-  padGainNode.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 2);
-  padGainNode.connect(ambientGain);
+  padGainNode.gain.linearRampToValueAtTime(0.07, ctx.currentTime + 2.5);
+
+  let padFilter: BiquadFilterNode | null = null;
+  if (config.filterSweep) {
+    padFilter = ctx.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.Q.value = 1.5;
+    padFilter.frequency.value = 400;
+    padGainNode.connect(padFilter);
+    padFilter.connect(musicBus as AudioNode);
+    // Slow filter sweep
+    const sweepUp = () => {
+      if (!padFilter || !ctx) return;
+      const n = ctx.currentTime;
+      padFilter.frequency.setValueAtTime(400, n);
+      padFilter.frequency.linearRampToValueAtTime(3000, n + 8);
+      padFilter.frequency.linearRampToValueAtTime(400, n + 16);
+    };
+    sweepUp();
+    const sweepInterval = setInterval(sweepUp, 16000);
+    intervals.push(sweepInterval);
+  } else {
+    padGainNode.connect(musicBus as AudioNode);
+  }
 
   config.padFreqs.forEach((freq, i) => {
+    // Main pad voice
     const osc = ctx.createOscillator();
     osc.type = i % 2 === 0 ? 'sine' : 'triangle';
     osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    // Gentle detuning for richness
-    osc.detune.setValueAtTime((Math.random() - 0.5) * 8, ctx.currentTime);
+    osc.detune.setValueAtTime((Math.random() - 0.5) * 10, ctx.currentTime);
+
+    // Stereo panning
+    const panner = ctx.createStereoPanner();
+    const panValue = ((i / (config.padFreqs.length - 1)) * 2 - 1) * config.stereoWidth;
+    panner.pan.setValueAtTime(panValue, ctx.currentTime);
+
     const individualGain = ctx.createGain();
-    individualGain.gain.value = 0.4 / config.padFreqs.length;
+    individualGain.gain.value = 0.35 / config.padFreqs.length;
     osc.connect(individualGain);
-    individualGain.connect(padGainNode);
+    individualGain.connect(panner);
+    panner.connect(padGainNode);
+
+    // Sub-octave layer for warmth
+    if (i === 0) {
+      const sub = ctx.createOscillator();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(freq * 0.5, ctx.currentTime);
+      const subGain = ctx.createGain();
+      subGain.gain.value = 0.08;
+      sub.connect(subGain);
+      subGain.connect(padGainNode);
+      sub.start(ctx.currentTime);
+      allSources.push(sub);
+    }
+
     osc.start(ctx.currentTime);
-    padOscs.push(osc);
+    allSources.push(osc);
   });
 
-  // Melodic arpeggios on interval
-  const beatInterval = 60000 / config.tempo;
-  let noteIndex = 0;
+  // ─── BASS LINE ───
+  const beatDur = 60 / config.tempo;
+  let bassStep = 0;
 
-  ambientInterval = setInterval(() => {
-    if (!ctx || ctx.state === 'closed') { stopAmbientMusic(); return; }
+  const bassInterval = setInterval(() => {
+    if (!ctx || ctx.state === 'closed') return;
+    const patIdx = bassStep % config.bassPattern.length;
+    if (config.bassPattern[patIdx]) {
+      const now = ctx.currentTime;
+      const semitone = config.scale[bassStep % config.scale.length];
+      const freq = semitoneToFreq(config.baseNote * 0.5, semitone);
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      filter.type = 'lowpass';
+      filter.frequency.value = 500;
+      filter.Q.value = 2;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.06, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + beatDur * 0.8);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(musicBus as AudioNode);
+      osc.start(now);
+      osc.stop(now + beatDur);
+    }
+    bassStep++;
+  }, beatDur * 1000);
+  intervals.push(bassInterval);
+
+  // ─── MELODIC ARPEGGIO (main voice) ───
+  let noteIndex = 0;
+  const arpeggioInterval = setInterval(() => {
+    if (!ctx || ctx.state === 'closed') return;
     const now = ctx.currentTime;
     const semitone = config.scale[noteIndex % config.scale.length];
     const octaveShift = Math.floor(noteIndex / config.scale.length) % 2;
@@ -268,31 +493,88 @@ export const startAmbientMusic = (theme: AmbientTheme) => {
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
+    const panner = ctx.createStereoPanner();
     osc.type = config.mood === 'mysterious' ? 'triangle' : config.mood === 'epic' ? 'sawtooth' : 'sine';
     osc.frequency.setValueAtTime(freq, now);
+    // Alternate stereo position
+    panner.pan.setValueAtTime(((noteIndex % 4) / 3 * 2 - 1) * config.stereoWidth * 0.5, now);
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.04, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
     osc.connect(gain);
-    gain.connect(ambientGain!);
+    gain.connect(panner);
+    panner.connect(musicBus as AudioNode);
     osc.start(now);
-    osc.stop(now + 0.7);
+    osc.stop(now + 0.6);
 
     noteIndex = (noteIndex + 1) % (config.scale.length * 2);
-  }, beatInterval);
+  }, beatDur * 1000);
+  intervals.push(arpeggioInterval);
 
-  currentAmbient = { sources: padOscs as any, gainNode: padGainNode };
+  // ─── COUNTER MELODY (plays every 4 beats, octave higher) ───
+  let counterStep = 0;
+  const counterInterval = setInterval(() => {
+    if (!ctx || ctx.state === 'closed') return;
+    const now = ctx.currentTime;
+    const semitone = config.counterMelody[counterStep % config.counterMelody.length];
+    const freq = semitoneToFreq(config.baseNote, semitone + 12);
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.025, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + beatDur * 3);
+    osc.connect(gain);
+    gain.connect(musicBus as AudioNode);
+    try { gain.connect(getReverb(ctx)); } catch {}
+    osc.start(now);
+    osc.stop(now + beatDur * 3.5);
+
+    counterStep++;
+  }, beatDur * 4 * 1000);
+  intervals.push(counterInterval);
+
+  // ─── PERCUSSION (hi-hat / shaker) ───
+  let percStep = 0;
+  const percInterval = setInterval(() => {
+    if (!ctx || ctx.state === 'closed') return;
+    const patIdx = percStep % config.percPattern.length;
+    if (config.percPattern[patIdx]) {
+      const now = ctx.currentTime;
+      playNoiseBurst(ctx, now, 0.04, 0.025, 6000, musicBus as AudioNode);
+    }
+    percStep++;
+  }, beatDur * 0.5 * 1000);
+  intervals.push(percInterval);
+
+  // ─── KICK DRUM ───
+  let kickStep = 0;
+  const kickInterval = setInterval(() => {
+    if (!ctx || ctx.state === 'closed') return;
+    const patIdx = kickStep % config.kickPattern.length;
+    if (config.kickPattern[patIdx]) {
+      playKick(ctx, ctx.currentTime, 0.04, musicBus as AudioNode);
+    }
+    kickStep++;
+  }, beatDur * 1000);
+  intervals.push(kickInterval);
+
+  ambientIntervals = intervals;
+  currentAmbient = { sources: allSources as any, gainNode: padGainNode, intervals };
 };
 
 export const stopAmbientMusic = () => {
-  if (ambientInterval) { clearInterval(ambientInterval); ambientInterval = null; }
+  ambientIntervals.forEach(id => clearInterval(id));
+  ambientIntervals = [];
   if (currentAmbient) {
     const ctx = getCtx();
     if (ctx) {
       const now = ctx.currentTime;
-      currentAmbient.gainNode.gain.linearRampToValueAtTime(0, now + 1);
+      currentAmbient.gainNode.gain.linearRampToValueAtTime(0, now + 1.2);
       const sources = currentAmbient.sources;
-      setTimeout(() => { sources.forEach(s => { try { s.stop(); } catch {} }); }, 1200);
+      setTimeout(() => { sources.forEach(s => { try { s.stop(); } catch {} }); }, 1500);
     }
     currentAmbient = null;
   }
@@ -300,8 +582,17 @@ export const stopAmbientMusic = () => {
 };
 
 export const setMusicVolume = (vol: number) => {
-  if (ambientGain) ambientGain.gain.value = Math.max(0, Math.min(1, vol));
+  _musicVolume = Math.max(0, Math.min(1, vol));
+  if (ambientGain) ambientGain.gain.value = _musicVolume;
 };
+
+export const setSfxVolume = (vol: number) => {
+  _sfxVolume = Math.max(0, Math.min(1, vol));
+  if (sfxGain) sfxGain.gain.value = _sfxVolume;
+};
+
+export const getMusicVolume = () => _musicVolume;
+export const getSfxVolume = () => _sfxVolume;
 
 // ═══════════════════════════════════════════════════════════
 // SFX DISPATCHER
@@ -328,7 +619,8 @@ export const playSound = (type: SoundType) => {
       playTone(ctx, 260, now + 0.24, 0.2, 0.08, 'triangle');
       const wosc = ctx.createOscillator();
       const wg = ctx.createGain();
-      wosc.connect(wg); wg.connect(ctx.destination);
+      const bus = getSfxBus() || ctx.destination;
+      wosc.connect(wg); wg.connect(bus as AudioNode);
       wosc.type = 'sine';
       wosc.frequency.setValueAtTime(220, now + 0.36);
       const lfo = ctx.createOscillator();
@@ -343,6 +635,7 @@ export const playSound = (type: SoundType) => {
       break;
     }
     case 'drop': {
+      const bus = getSfxBus() || ctx.destination;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
@@ -350,7 +643,7 @@ export const playSound = (type: SoundType) => {
       osc.frequency.exponentialRampToValueAtTime(120, now + 0.12);
       gain.gain.setValueAtTime(0.12, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.connect(gain); gain.connect(ctx.destination);
+      osc.connect(gain); gain.connect(bus as AudioNode);
       osc.start(now); osc.stop(now + 0.2);
       break;
     }
@@ -368,13 +661,14 @@ export const playSound = (type: SoundType) => {
       break;
     }
     case 'cardHover': {
+      const bus = getSfxBus() || ctx.destination;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(1200, now);
       gain.gain.setValueAtTime(0.035, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.connect(gain); gain.connect(ctx.destination);
+      osc.connect(gain); gain.connect(bus as AudioNode);
       addWarmth(ctx, gain, 0.02);
       osc.start(now); osc.stop(now + 0.12);
       break;
@@ -401,7 +695,6 @@ export const playSound = (type: SoundType) => {
       break;
     }
     case 'drumRoll': {
-      // Rapid timpani-style roll
       for (let i = 0; i < 16; i++) {
         const freq = 100 + Math.random() * 30;
         playTone(ctx, freq, now + i * 0.04, 0.06, 0.08 + i * 0.005, 'sine');
@@ -418,17 +711,15 @@ export const playSound = (type: SoundType) => {
       break;
     }
     case 'gateOpen': {
-      // Cinematic gate with low rumble + sweep + fanfare
+      const bus = getSfxBus() || ctx.destination;
       playWhoosh(ctx, now, 'up', 0.06);
-      // Low rumble
       const rumble = ctx.createOscillator();
       const rg = ctx.createGain();
       rumble.type = 'sine'; rumble.frequency.setValueAtTime(55, now);
       rg.gain.setValueAtTime(0.08, now);
       rg.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-      rumble.connect(rg); rg.connect(ctx.destination);
+      rumble.connect(rg); rg.connect(bus as AudioNode);
       rumble.start(now); rumble.stop(now + 0.85);
-      // Sweep
       const sweep = ctx.createOscillator();
       const sg = ctx.createGain();
       sweep.type = 'sine';
@@ -437,10 +728,9 @@ export const playSound = (type: SoundType) => {
       sg.gain.setValueAtTime(0.08, now);
       sg.gain.setValueAtTime(0.12, now + 0.25);
       sg.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-      sweep.connect(sg); sg.connect(ctx.destination);
+      sweep.connect(sg); sg.connect(bus as AudioNode);
       addWarmth(ctx, sg, 0.05);
       sweep.start(now); sweep.stop(now + 0.65);
-      // Fanfare chord
       warmNote(ctx, 523.25, now + 0.4, 0.5, 0.12);
       warmNote(ctx, 659.25, now + 0.45, 0.45, 0.1);
       warmNote(ctx, 783.99, now + 0.5, 0.4, 0.12);
@@ -473,6 +763,7 @@ export const playSound = (type: SoundType) => {
       break;
     }
     case 'cardFlip': {
+      const bus = getSfxBus() || ctx.destination;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
@@ -481,7 +772,7 @@ export const playSound = (type: SoundType) => {
       osc.frequency.exponentialRampToValueAtTime(600, now + 0.06);
       gain.gain.setValueAtTime(0.08, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-      osc.connect(gain); gain.connect(ctx.destination);
+      osc.connect(gain); gain.connect(bus as AudioNode);
       osc.start(now); osc.stop(now + 0.1);
       break;
     }
@@ -491,6 +782,7 @@ export const playSound = (type: SoundType) => {
       break;
     }
     case 'letterRemove': {
+      const bus = getSfxBus() || ctx.destination;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
@@ -498,7 +790,7 @@ export const playSound = (type: SoundType) => {
       osc.frequency.exponentialRampToValueAtTime(350, now + 0.06);
       gain.gain.setValueAtTime(0.06, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      osc.connect(gain); gain.connect(ctx.destination);
+      osc.connect(gain); gain.connect(bus as AudioNode);
       osc.start(now); osc.stop(now + 0.1);
       break;
     }
@@ -515,15 +807,6 @@ export const playSound = (type: SoundType) => {
       warmNote(ctx, 1174.66, now + 0.1, 0.12, 0.18);
       warmNote(ctx, 1567.98, now + 0.15, 0.25, 0.2);
       playSparkleTrail(ctx, now + 0.25, 8, 0.04);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(1568, now + 0.3);
-      osc.frequency.exponentialRampToValueAtTime(1568 * 4, now + 0.5);
-      gain.gain.setValueAtTime(0.06, now + 0.3);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-      osc.start(now + 0.3); osc.stop(now + 0.5);
       break;
     }
     case 'timerTick': {
@@ -531,7 +814,6 @@ export const playSound = (type: SoundType) => {
       break;
     }
     case 'victoryFanfare': {
-      // Epic orchestral fanfare
       playWhoosh(ctx, now, 'up', 0.05);
       const melody = [392, 440, 523, 523, 659, 659, 784, 880, 1047];
       melody.forEach((freq, i) => {
@@ -574,6 +856,87 @@ export const playSound = (type: SoundType) => {
       playTone(ctx, 1047, now + 0.16, 0.15, 0.12);
       playBoing(ctx, 1047, now + 0.2, 0.06);
       playSparkleTrail(ctx, now + 0.25, 3, 0.03);
+      break;
+    }
+    // ─── NEW SFX ───
+    case 'squeeze': {
+      // Juicy squelch sound
+      const bus = getSfxBus() || ctx.destination;
+      const noise = ctx.createBufferSource();
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+      noise.buffer = buf;
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.setValueAtTime(800, now);
+      f.frequency.exponentialRampToValueAtTime(200, now + 0.2);
+      f.Q.value = 5;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.15, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      noise.connect(f); f.connect(g); g.connect(bus as AudioNode);
+      noise.start(now); noise.stop(now + 0.3);
+      // Liquid drip
+      warmNote(ctx, 1200, now + 0.05, 0.1, 0.08);
+      warmNote(ctx, 800, now + 0.12, 0.08, 0.06);
+      break;
+    }
+    case 'sortDrop': {
+      // Thunk + slide
+      playKick(ctx, now, 0.08, getSfxBus() || ctx.destination);
+      warmNote(ctx, 250, now + 0.02, 0.08, 0.1);
+      warmNote(ctx, 500, now + 0.06, 0.06, 0.06);
+      break;
+    }
+    case 'puzzleSnap': {
+      // Satisfying snap-in
+      const bus = getSfxBus() || ctx.destination;
+      playNoiseBurst(ctx, now, 0.02, 0.12, 4000, bus as AudioNode);
+      warmNote(ctx, 800, now + 0.01, 0.08, 0.12);
+      warmNote(ctx, 1200, now + 0.03, 0.06, 0.08);
+      playBoing(ctx, 1600, now + 0.05, 0.05);
+      break;
+    }
+    case 'recipeAdd': {
+      // Bubbly plop
+      playBoing(ctx, 500, now, 0.1);
+      warmNote(ctx, 784, now + 0.08, 0.15, 0.1);
+      warmNote(ctx, 988, now + 0.14, 0.12, 0.08);
+      playSparkleTrail(ctx, now + 0.2, 3, 0.03);
+      break;
+    }
+    case 'bossDamage': {
+      // Impact hit
+      const bus = getSfxBus() || ctx.destination;
+      playKick(ctx, now, 0.12, bus as AudioNode);
+      playNoiseBurst(ctx, now, 0.08, 0.1, 2000, bus as AudioNode);
+      playTone(ctx, 150, now, 0.15, 0.12, 'sawtooth');
+      playTone(ctx, 100, now + 0.05, 0.1, 0.08, 'sine');
+      break;
+    }
+    case 'bossDefeat': {
+      // Explosion + victory sting
+      const bus = getSfxBus() || ctx.destination;
+      playKick(ctx, now, 0.15, bus as AudioNode);
+      playNoiseBurst(ctx, now, 0.3, 0.12, 1000, bus as AudioNode);
+      playWhoosh(ctx, now + 0.1, 'down', 0.1);
+      warmNote(ctx, 392, now + 0.4, 0.3, 0.15);
+      warmNote(ctx, 523, now + 0.5, 0.3, 0.18);
+      warmNote(ctx, 659, now + 0.6, 0.4, 0.2);
+      warmNote(ctx, 784, now + 0.7, 0.5, 0.22);
+      playMagicSparkle(ctx, now + 0.8);
+      break;
+    }
+    case 'countdownBeep': {
+      playTone(ctx, 880, now, 0.06, 0.12, 'square');
+      playTone(ctx, 880, now + 0.08, 0.06, 0.08, 'square');
+      break;
+    }
+    case 'pageFlip': {
+      const bus = getSfxBus() || ctx.destination;
+      playNoiseBurst(ctx, now, 0.06, 0.06, 3000, bus as AudioNode);
+      warmNote(ctx, 600, now + 0.02, 0.04, 0.04);
       break;
     }
   }
