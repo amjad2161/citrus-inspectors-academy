@@ -25,6 +25,7 @@ import OrchardGateOpening from '@/components/OrchardGateOpening';
 import OrchardChapterCard from '@/components/OrchardChapterCard';
 import OrchardParticleBurst from '@/components/OrchardParticleBurst';
 import GameNarrator from '@/components/GameNarrator';
+import ZoneHeader from '@/components/ZoneHeader';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Leaf, BookOpen } from 'lucide-react';
@@ -315,28 +316,8 @@ function GameContent() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.5 + zoneIdx * 0.15 }}
                           >
-                            {/* Zone header */}
-                            <div className="flex items-center gap-3 mb-4">
-                              <div
-                                className="h-px flex-1"
-                                style={{ background: `linear-gradient(90deg, hsl(${zone.hue} 50% 50% / 0.4), transparent)` }}
-                              />
-                              <h3
-                                className="font-display font-bold text-sm md:text-base px-4 py-1.5 rounded-full"
-                                style={{
-                                  background: `hsl(${zone.hue} 40% 25% / 0.5)`,
-                                  color: `hsl(${zone.hue} 60% 75%)`,
-                                  border: `1px solid hsl(${zone.hue} 50% 50% / 0.2)`,
-                                  backdropFilter: 'blur(8px)',
-                                }}
-                              >
-                                {zone.label[language] || zone.label.en}
-                              </h3>
-                              <div
-                                className="h-px flex-1"
-                                style={{ background: `linear-gradient(90deg, transparent, hsl(${zone.hue} 50% 50% / 0.4))` }}
-                              />
-                            </div>
+                            {/* Zone header with produce images */}
+                            <ZoneHeader zone={zone} language={language} zoneIdx={zoneIdx} />
 
                             {/* Zone games grid */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
