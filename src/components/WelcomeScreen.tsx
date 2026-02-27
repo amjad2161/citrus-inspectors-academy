@@ -3,6 +3,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
 import { Sparkles, TreePine, Leaf } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
+import StylizedHeader from './StylizedHeader';
 import farmerGuide from '@/assets/farmer-guide.png';
 import orchardWorld from '@/assets/orchard-world.jpg';
 import charOrange from '@/assets/char-orange.png';
@@ -102,7 +103,7 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
       {/* Content layer */}
       <div className="relative z-10 flex flex-col items-center justify-center min-h-screen p-4 md:p-6">
         
-        {/* Title with cinematic reveal */}
+        {/* Title with cinematic reveal — using StylizedHeader */}
         <motion.div
           className="text-center mb-6"
           style={{ y: smoothTitleY, x: mouseOffset.x * -0.3 }}
@@ -110,24 +111,14 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
           animate={{ opacity: 1 }}
           transition={{ duration: 1.2, delay: 0.3 }}
         >
-          <motion.div className="flex items-center justify-center gap-3 mb-2">
-            <Leaf className="w-8 h-8 text-green-300" />
-            <h1 
-              className="text-4xl md:text-6xl lg:text-7xl font-bold"
-              style={{
-                background: 'linear-gradient(135deg, #FFD700 0%, #FF8C00 40%, #FF6B00 70%, #FFD700 100%)',
-                backgroundSize: '200% 200%',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                filter: 'drop-shadow(0 3px 15px rgba(255,140,0,0.6))',
-              }}
-            >
-              {t('orchardTitle')}
-            </h1>
-            <TreePine className="w-8 h-8 text-green-300" />
-          </motion.div>
+          <StylizedHeader
+            titleKey="orchardTitle"
+            size="hero"
+            variant="golden"
+            animated={true}
+          />
           <motion.p 
-            className="text-white/90 text-lg md:text-xl font-medium"
+            className="text-white/90 text-lg md:text-xl font-medium mt-3"
             style={{ textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

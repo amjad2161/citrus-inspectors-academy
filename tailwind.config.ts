@@ -93,7 +93,7 @@ const config = {
       },
       fontFamily: {
         sans: ['Fredoka', 'sans-serif'],
-        display: ['Fredoka', 'Noto Sans Hebrew', 'sans-serif'],
+        display: ['Lilita One', 'Fredoka', 'Noto Sans Hebrew', 'sans-serif'],
         hebrew: ['Noto Sans Hebrew', 'Fredoka', 'sans-serif'],
         arabic: ['Noto Sans Arabic', 'Fredoka', 'sans-serif'],
       },
