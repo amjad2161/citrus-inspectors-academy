@@ -4,7 +4,7 @@ import { X, Sparkles, GripHorizontal } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { speak as speakFn } from '@/utils/speech';
 import farmerImg from '@/assets/farmer-guide.png';
-
+import { seamlessFarmerCutoutStyle } from '@/lib/imageCutouts';
 type MascotMood = 'idle' | 'happy' | 'sad' | 'thinking' | 'excited' | 'talking' | 'waving';
 
 const MOOD_ANIMATIONS: Record<MascotMood, { y?: number[]; rotate?: number[] }> = {
@@ -171,8 +171,9 @@ const FarmerMascot: React.FC<FarmerMascotProps> = ({
             alt="Amos the Farmer"
             className="drop-shadow-lg"
             style={{
+              ...seamlessFarmerCutoutStyle,
               width: imgSize, height: imgSize, objectFit: 'contain' as const,
-              filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.4))',
+              filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.4)) saturate(1.05)',
               mixBlendMode: 'multiply' as const,
             }}
           />
