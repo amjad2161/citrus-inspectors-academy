@@ -3,8 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sparkles, GripHorizontal } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { speak as speakFn } from '@/utils/speech';
-import farmerImg from '@/assets/farmer-guide.png';
-import { seamlessFarmerCutoutStyle } from '@/lib/imageCutouts';
+import { FarmerAvatar } from '@/components/FarmerAvatar';
 type MascotMood = 'idle' | 'happy' | 'sad' | 'thinking' | 'excited' | 'talking' | 'waving';
 
 const MOOD_ANIMATIONS: Record<MascotMood, { y?: number[]; rotate?: number[] }> = {
@@ -147,13 +146,9 @@ const FarmerMascot: React.FC<FarmerMascotProps> = ({
         </AnimatePresence>
 
         {/* Mascot Character */}
-        <motion.div
+        <div
           className="relative cursor-grab active:cursor-grabbing select-none group"
           onClick={handleClick}
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.95 }}
-          animate={MOOD_ANIMATIONS[mood]}
-          transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
           role="button"
           aria-label="Click Amos for a tip, drag to move"
         >
@@ -161,21 +156,10 @@ const FarmerMascot: React.FC<FarmerMascotProps> = ({
             <GripHorizontal className="w-4 h-4 text-muted-foreground" />
           </motion.div>
 
-          <div
-            className="absolute inset-0 rounded-full"
-            style={{ boxShadow: '0 0 0 6px hsl(var(--primary) / 0.06)' }}
-          />
-
-          <img
-            src={farmerImg}
-            alt="Amos the Farmer"
-            className="drop-shadow-lg"
-            style={{
-              ...seamlessFarmerCutoutStyle,
-              width: imgSize, height: imgSize, objectFit: 'contain' as const,
-              filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.4)) saturate(1.05)',
-              mixBlendMode: 'multiply' as const,
-            }}
+          <FarmerAvatar
+            size={size === 'sm' ? 'sm' : 'md'}
+            interactive
+            mood={mood === 'excited' ? 'excited' : mood === 'happy' ? 'happy' : 'idle'}
           />
 
           {/* Sparkles when excited */}
@@ -197,7 +181,7 @@ const FarmerMascot: React.FC<FarmerMascotProps> = ({
               </>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
       </motion.div>
     </>
   );

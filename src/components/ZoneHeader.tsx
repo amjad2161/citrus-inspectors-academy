@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ProduceImage } from '@/components/ProduceImage';
+import { ProduceAvatar } from '@/components/ProduceAvatar';
 import { Star } from 'lucide-react';
 
 const zoneProduceMap: Record<string, { id: string; emoji: string }[]> = {
@@ -93,7 +93,7 @@ const ZoneHeader: React.FC<ZoneHeaderProps> = ({ zone, language, zoneIdx, comple
                   transition: 'background 0.3s',
                 }}
               />
-              <ProduceImage id={p.id} emoji={p.emoji} size="sm" className="relative z-10 drop-shadow-lg" />
+              <ProduceAvatar id={p.id} emoji={p.emoji} size="sm" interactive animate glowHue={zone.hue} />
             </motion.div>
           ))}
         </div>
@@ -153,7 +153,7 @@ const ZoneHeader: React.FC<ZoneHeaderProps> = ({ zone, language, zoneIdx, comple
                   transition: 'background 0.3s',
                 }}
               />
-              <ProduceImage id={p.id} emoji={p.emoji} size="sm" className="relative z-10 drop-shadow-lg" />
+              <ProduceAvatar id={p.id} emoji={p.emoji} size="sm" interactive animate glowHue={zone.hue} />
             </motion.div>
           ))}
         </div>
