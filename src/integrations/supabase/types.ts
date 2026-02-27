@@ -14,7 +14,112 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      classrooms: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          name: string
+          teacher_name: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          name: string
+          teacher_name?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          name?: string
+          teacher_name?: string | null
+        }
+        Relationships: []
+      }
+      student_progress: {
+        Row: {
+          bosses_defeated: number
+          daily_xp: Json
+          discovered_produce: string[]
+          games_played: number
+          id: string
+          max_streak: number
+          perfect_games: number
+          student_id: string
+          total_score: number
+          unlocked_achievements: string[]
+          updated_at: string
+        }
+        Insert: {
+          bosses_defeated?: number
+          daily_xp?: Json
+          discovered_produce?: string[]
+          games_played?: number
+          id?: string
+          max_streak?: number
+          perfect_games?: number
+          student_id: string
+          total_score?: number
+          unlocked_achievements?: string[]
+          updated_at?: string
+        }
+        Update: {
+          bosses_defeated?: number
+          daily_xp?: Json
+          discovered_produce?: string[]
+          games_played?: number
+          id?: string
+          max_streak?: number
+          perfect_games?: number
+          student_id?: string
+          total_score?: number
+          unlocked_achievements?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_progress_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      students: {
+        Row: {
+          classroom_id: string | null
+          created_at: string
+          device_token: string
+          id: string
+          name: string
+        }
+        Insert: {
+          classroom_id?: string | null
+          created_at?: string
+          device_token?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          classroom_id?: string | null
+          created_at?: string
+          device_token?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
