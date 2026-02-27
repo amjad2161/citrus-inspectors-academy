@@ -6,8 +6,9 @@ import { LanguageSelector } from './LanguageSelector';
 import { TeacherPanel } from './TeacherPanel';
 import { ThemeToggle } from './ThemeToggle';
 import { XPBar } from './XPSystem';
-import { Home, Settings, Volume2, VolumeX, Trophy, BarChart3 } from 'lucide-react';
+import { Home, Settings, Trophy, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AudioSettingsPanel } from './AudioSettingsPanel';
 
 interface GameHeaderProps {
   onHomeClick: () => void;
@@ -17,7 +18,7 @@ interface GameHeaderProps {
 }
 
 export function GameHeader({ onHomeClick, showSettings = true, onAchievementsClick, onStatsClick }: GameHeaderProps) {
-  const { soundEnabled, toggleSound, currentGame, projectorMode, unlockedAchievements } = useGame();
+  const { currentGame, projectorMode, unlockedAchievements } = useGame();
   const { t } = useLanguage();
   const [showTeacherPanel, setShowTeacherPanel] = useState(false);
 
@@ -104,19 +105,8 @@ export function GameHeader({ onHomeClick, showSettings = true, onAchievementsCli
                   )}
                 </Button>
 
-                {/* Sound Toggle */}
-                <Button
-                  onClick={toggleSound}
-                  variant="outline"
-                  size={projectorMode ? 'lg' : 'icon'}
-                  className={`rounded-xl bg-card shadow-soft hover:shadow-card transition-all ${projectorMode ? 'px-6' : ''}`}
-                >
-                  {soundEnabled ? (
-                    <Volume2 className={projectorMode ? 'w-6 h-6' : 'w-5 h-5'} />
-                  ) : (
-                    <VolumeX className={projectorMode ? 'w-6 h-6' : 'w-5 h-5'} />
-                  )}
-                </Button>
+                {/* Audio Settings */}
+                <AudioSettingsPanel />
               </>
             )}
           </div>
