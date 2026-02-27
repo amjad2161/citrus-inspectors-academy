@@ -101,10 +101,10 @@ function GameContent() {
   const [aiFeedbackVariant, setAiFeedbackVariant] = useState<'celebration' | 'tip' | 'greeting' | 'discovery'>('celebration');
   const [cinematicActive, setCinematicActive] = useState(false);
   const [pendingScreen, setPendingScreen] = useState<Screen | null>(null);
-  const cinematicVariants: ('iris' | 'fade' | 'sweep' | 'radial')[] = ['iris', 'sweep', 'radial', 'fade'];
-  const [cinematicVariant, setCinematicVariant] = useState<'iris' | 'fade' | 'sweep' | 'radial'>('iris');
+  const cinematicVariants: ('iris' | 'fade' | 'sweep' | 'radial' | 'fadeBlack' | 'flip3D' | 'zoom' | 'shutter')[] = ['iris', 'sweep', 'radial', 'fadeBlack', 'flip3D', 'zoom', 'shutter'];
+  const [cinematicVariant, setCinematicVariant] = useState<'iris' | 'fade' | 'sweep' | 'radial' | 'fadeBlack' | 'flip3D' | 'zoom' | 'shutter'>('iris');
 
-  const transitionTo = useCallback((target: Screen, variant?: 'iris' | 'fade' | 'sweep' | 'radial') => {
+  const transitionTo = useCallback((target: Screen, variant?: typeof cinematicVariant) => {
     setCinematicVariant(variant || cinematicVariants[Math.floor(Math.random() * cinematicVariants.length)]);
     setCinematicActive(true);
     setPendingScreen(target);
@@ -112,7 +112,7 @@ function GameContent() {
       setScreen(target);
       setCinematicActive(false);
       setPendingScreen(null);
-    }, 600);
+    }, 700);
   }, []);
   const prevLevelRef = useRef(getLevel(0).level);
   const sessionGreetingSent = useRef(false);
@@ -160,15 +160,15 @@ function GameContent() {
   const handleAgeSelect = (group: AgeGroup) => {
     setAgeGroup(group);
     playSound('cardSelect');
-    transitionTo('select', 'radial');
+    transitionTo('select', 'zoom');
   };
   const handleSelectGame = (game: GameType) => { 
     setJourneyGame(game); setCurrentGame(game); setScreen('journey');
     startAmbientMusic(game as AmbientTheme);
   };
   const handleJourneyComplete = React.useCallback(() => { setScreen('playing'); setJourneyGame(null); }, []);
-  const handleHome = () => { resetGame(); transitionTo('select', 'iris'); startAmbientMusic('orchard'); };
-  const handleBackToWelcome = () => { resetGame(); transitionTo('welcome', 'fade'); setGateOpen(false); startAmbientMusic('welcome'); };
+  const handleHome = () => { resetGame(); transitionTo('select', 'shutter'); startAmbientMusic('orchard'); };
+  const handleBackToWelcome = () => { resetGame(); transitionTo('welcome', 'fadeBlack'); setGateOpen(false); startAmbientMusic('welcome'); };
 
   // Ambient music per screen
   React.useEffect(() => {
