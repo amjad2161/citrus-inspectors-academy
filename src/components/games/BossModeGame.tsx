@@ -6,12 +6,13 @@ import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { playSound, playComboSound, initAudio } from '@/utils/sounds';
 import { ProduceImage } from '@/components/ProduceImage';
-import { Heart, Zap, Shield, Crown, Sparkles, Star } from 'lucide-react';
+import { Heart, Zap, Shield, Crown, Sparkles, Star, Swords } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import citrusBoss from '@/assets/citrus-boss.png';
 import ComboBurst from '@/components/ComboBurst';
 import ScorePopup, { useScorePopups } from '@/components/ScorePopup';
 import StreakCounter from '@/components/StreakCounter';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface BossState {
   maxHealth: number;
@@ -21,24 +22,14 @@ interface BossState {
   phase: 1 | 2 | 3;
 }
 
-interface Segment {
-  id: number;
-  x: number;
-  y: number;
-  rotation: number;
-  color: string;
-}
-
 const translations = {
   bossTitle: { he: 'מלך ההדרים הרשע!', ar: 'ملك الحمضيات الشرير!', en: 'The Evil Citrus King!' },
   classVsBoss: { he: 'הכיתה נגד הבוס', ar: 'الفصل ضد البوس', en: 'Class vs. Boss' },
   bossHealth: { he: 'בריאות הבוס', ar: 'صحة البوس', en: 'Boss Health' },
   answerToAttack: { he: 'ענו נכון כדי לתקוף!', ar: 'أجب بشكل صحيح للهجوم!', en: 'Answer correctly to attack!' },
   bossDefeated: { he: 'ניצחתם את הבוס!', ar: 'هزمتم البوس!', en: 'You defeated the Boss!' },
-  bossWins: { he: 'הבוס ניצח...', ar: 'فاز البوس...', en: 'The Boss wins...' },
   playAgain: { he: 'שחקו שוב', ar: 'العب مرة أخرى', en: 'Play Again' },
   phase: { he: 'שלב', ar: 'مرحلة', en: 'Phase' },
-  damage: { he: 'נזק!', ar: 'ضرر!', en: 'Damage!' },
   criticalHit: { he: 'מכה קריטית!', ar: 'ضربة حاسمة!', en: 'Critical Hit!' },
 };
 
@@ -62,7 +53,6 @@ export function BossModeGame() {
   const [isCorrect, setIsCorrect] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [isAnswered, setIsAnswered] = useState(false);
-  const [segments, setSegments] = useState<Segment[]>([]);
   const [damageText, setDamageText] = useState<{ value: number; critical: boolean } | null>(null);
   const [shakeScreen, setShakeScreen] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -76,16 +66,6 @@ export function BossModeGame() {
   }, [shuffleArray]);
 
   useEffect(() => { generateQuestion(); initAudio(); }, []);
-
-  const createExplosion = (damage: number) => {
-    const colors = ['#FF8C00', '#FFE135', '#32CD32', '#FF6B6B', '#FFB347'];
-    const newSegments: Segment[] = [];
-    const segmentCount = damage >= 20 ? 12 : 8;
-    for (let i = 0; i < segmentCount; i++) {
-      newSegments.push({ id: Date.now() + i, x: 50 + (Math.random() - 0.5) * 60, y: 30 + (Math.random() - 0.5) * 40, rotation: Math.random() * 360, color: colors[Math.floor(Math.random() * colors.length)] });
-    }
-    setSegments(newSegments); setTimeout(() => setSegments([]), 1000);
-  };
 
   const handleSelect = (fruitId: string) => {
     if (isAnswered || boss.isDefeated) return;
@@ -112,7 +92,6 @@ export function BossModeGame() {
         const newPhase = newHealth <= 33 ? 3 : newHealth <= 66 ? 2 : 1;
         return { ...prev, currentHealth: newHealth, isHit: true, isDefeated: newHealth <= 0, phase: newPhase };
       });
-      createExplosion(damage);
       setTimeout(() => setBoss(prev => ({ ...prev, isHit: false })), 300);
       addScore(damage); incrementStreak();
       if (currentFruit) discoverProduce(currentFruit.id);
@@ -132,109 +111,231 @@ export function BossModeGame() {
     setShowConfetti(false); generateQuestion();
   };
 
-  const getOptionClass = (fruitId: string) => {
-    if (!isAnswered) return selectedOption === fruitId ? 'ring-4 ring-primary' : '';
-    if (fruitId === currentFruit?.id) return 'ring-4 ring-correct bg-correct/20';
-    if (fruitId === selectedOption && fruitId !== currentFruit?.id) return 'ring-4 ring-incorrect bg-incorrect/20';
-    return 'opacity-50';
+  const getOptionVariant = (fruitId: string) => {
+    if (!isAnswered) return 'idle';
+    if (fruitId === currentFruit?.id) return 'correct';
+    if (fruitId === selectedOption && fruitId !== currentFruit?.id) return 'incorrect';
+    return 'dimmed';
   };
 
   const healthPercentage = (boss.currentHealth / boss.maxHealth) * 100;
-  const healthColor = healthPercentage > 66 ? '#32CD32' : healthPercentage > 33 ? '#FFE135' : '#FF6B6B';
+  const healthColor = healthPercentage > 66 ? 'hsl(var(--correct))' : healthPercentage > 33 ? '#FFE135' : 'hsl(var(--incorrect))';
 
   return (
-    <div className={`flex flex-col items-center gap-6 p-4 md:p-8 ${shakeScreen ? 'animate-shake' : ''}`}>
+    <motion.div 
+      className="flex flex-col items-center gap-5 p-4 md:p-8"
+      animate={shakeScreen ? { x: [0, -8, 8, -5, 5, 0] } : {}}
+      transition={{ duration: 0.3 }}
+    >
       <ScorePopup popups={popups} />
       <ComboBurst combo={streak} show={showCombo} />
       <div className="flex items-center gap-4 flex-wrap justify-center">
         <StreakCounter streak={streak} bestStreak={maxStreak} />
       </div>
 
-      {/* Header */}
-      <div className="text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <Crown className="w-8 h-8 text-yellow-500" />
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground">{translations.bossTitle[language]}</h2>
-          <Crown className="w-8 h-8 text-yellow-500" />
+      {/* Cinematic header */}
+      <motion.div 
+        className="text-center"
+        initial={{ opacity: 0, y: -30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 200 }}
+      >
+        <div className="flex items-center justify-center gap-2 mb-1">
+          <motion.div animate={{ rotate: [0, -15, 15, 0] }} transition={{ duration: 3, repeat: Infinity }}>
+            <Crown className="w-7 h-7 text-yellow-500" />
+          </motion.div>
+          <h2 className="text-xl md:text-2xl font-display font-bold text-foreground">{translations.bossTitle[language]}</h2>
+          <motion.div animate={{ rotate: [0, 15, -15, 0] }} transition={{ duration: 3, repeat: Infinity }}>
+            <Crown className="w-7 h-7 text-yellow-500" />
+          </motion.div>
         </div>
-        <p className="text-muted-foreground flex items-center justify-center gap-2">
-          <Shield className="w-5 h-5" />{translations.classVsBoss[language]}<Shield className="w-5 h-5" />
+        <p className="text-muted-foreground text-sm flex items-center justify-center gap-2">
+          <Swords className="w-4 h-4" />{translations.classVsBoss[language]}
         </p>
-      </div>
+      </motion.div>
 
       {/* Boss Area */}
       <div className="relative w-full max-w-md">
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium flex items-center gap-1"><Heart className="w-4 h-4 text-red-500" fill="currentColor" />{translations.bossHealth[language]}</span>
-            <span className="text-sm font-bold" style={{ color: healthColor }}>{boss.currentHealth}/{boss.maxHealth}</span>
+        {/* Health bar */}
+        <motion.div className="mb-4" initial={{ opacity: 0, scaleX: 0 }} animate={{ opacity: 1, scaleX: 1 }} transition={{ delay: 0.3 }}>
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-sm font-medium flex items-center gap-1 text-foreground">
+              <Heart className="w-4 h-4" style={{ color: healthColor }} fill="currentColor" />
+              {translations.bossHealth[language]}
+            </span>
+            <motion.span 
+              className="text-sm font-bold"
+              style={{ color: healthColor }}
+              key={boss.currentHealth}
+              initial={{ scale: 1.5 }}
+              animate={{ scale: 1 }}
+            >
+              {boss.currentHealth}/{boss.maxHealth}
+            </motion.span>
           </div>
-          <div className="h-6 bg-muted rounded-full overflow-hidden shadow-inner relative">
-            <div className="h-full rounded-full transition-all duration-500 relative overflow-hidden"
-              style={{ width: `${healthPercentage}%`, background: `linear-gradient(90deg, ${healthColor} 0%, ${healthColor}CC 100%)`, boxShadow: `0 0 20px ${healthColor}50` }}>
+          <div className="h-5 bg-muted/50 rounded-full overflow-hidden relative border border-border/30">
+            <motion.div 
+              className="h-full rounded-full relative overflow-hidden"
+              style={{ background: `linear-gradient(90deg, ${healthColor} 0%, ${healthColor}CC 100%)` }}
+              animate={{ width: `${healthPercentage}%` }}
+              transition={{ type: 'spring', stiffness: 100, damping: 15 }}
+            >
               <div className="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent" />
-            </div>
-            <div className="absolute top-0 left-1/3 w-px h-full bg-black/20" />
-            <div className="absolute top-0 left-2/3 w-px h-full bg-black/20" />
+            </motion.div>
           </div>
           <div className="flex justify-between mt-1 text-xs text-muted-foreground">
-            <span>{translations.phase[language]} 3</span><span>{translations.phase[language]} 2</span><span>{translations.phase[language]} 1</span>
+            <span>{translations.phase[language]} 3</span>
+            <span>{translations.phase[language]} 2</span>
+            <span>{translations.phase[language]} 1</span>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="relative flex justify-center">
-          <div className={`relative w-48 h-48 md:w-64 md:h-64 flex items-center justify-center transition-all duration-300 ${boss.isHit ? 'scale-90 brightness-150' : 'scale-100'} ${boss.isDefeated ? 'grayscale opacity-50' : ''} ${boss.phase === 3 && !boss.isDefeated ? 'animate-pulse' : ''}`}>
-            <img src={citrusBoss} alt="Citrus Boss" className={`w-full h-full object-contain drop-shadow-2xl ${boss.isHit ? 'animate-shake' : ''}`}
-              style={{ filter: boss.phase === 3 ? 'hue-rotate(-20deg) saturate(1.3)' : boss.phase === 2 ? 'saturate(1.1)' : 'none' }} />
-            {boss.isHit && <div className="absolute inset-0 rounded-full animate-ping" style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 70%)' }} />}
-            {damageText && (
-              <div className={`absolute -top-8 left-1/2 -translate-x-1/2 text-3xl font-black animate-bounce-in ${damageText.critical ? 'text-red-500 scale-150' : 'text-yellow-500'}`} style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.3)' }}>
-                -{damageText.value}
-                {damageText.critical && <span className="block text-sm">{translations.criticalHit[language]}</span>}
-              </div>
-            )}
-          </div>
-          {segments.map(segment => (
-            <div key={segment.id} className="absolute w-8 h-8 animate-confetti" style={{ left: `${segment.x}%`, top: `${segment.y}%`, transform: `rotate(${segment.rotation}deg)` }}>
-              <svg viewBox="0 0 100 100" className="w-full h-full"><path d="M50 10 L60 50 L50 90 L40 50 Z" fill={segment.color} opacity="0.9" /></svg>
-            </div>
-          ))}
-        </div>
+        {/* Boss character */}
+        <motion.div 
+          className="relative flex justify-center"
+          initial={{ scale: 0, rotateY: -180 }}
+          animate={{ scale: 1, rotateY: 0 }}
+          transition={{ delay: 0.2, type: 'spring', stiffness: 150 }}
+        >
+          <motion.div
+            className="relative w-44 h-44 md:w-56 md:h-56 flex items-center justify-center"
+            animate={
+              boss.isHit 
+                ? { scale: [1, 0.85, 1.05, 1], filter: ['brightness(1)', 'brightness(2)', 'brightness(1.5)', 'brightness(1)'] }
+                : boss.phase === 3 && !boss.isDefeated 
+                ? { y: [0, -5, 0] }
+                : {}
+            }
+            transition={boss.isHit ? { duration: 0.3 } : { duration: 1.5, repeat: Infinity }}
+          >
+            <img 
+              src={citrusBoss} 
+              alt="Citrus Boss" 
+              className={`w-full h-full object-contain ${boss.isDefeated ? 'grayscale opacity-40' : ''}`}
+              style={{ 
+                filter: boss.phase === 3 ? 'hue-rotate(-20deg) saturate(1.3) drop-shadow(0 0 20px rgba(255,0,0,0.3))' 
+                  : boss.phase === 2 ? 'saturate(1.1) drop-shadow(0 0 15px rgba(255,165,0,0.3))' 
+                  : 'drop-shadow(0 10px 30px rgba(0,0,0,0.3))',
+              }} 
+            />
+            {/* Hit flash */}
+            <AnimatePresence>
+              {boss.isHit && (
+                <motion.div
+                  className="absolute inset-0 rounded-full"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: [0, 0.8, 0], scale: [0.8, 1.3, 1.5] }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.5 }}
+                  style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 70%)' }}
+                />
+              )}
+            </AnimatePresence>
+            {/* Damage number */}
+            <AnimatePresence>
+              {damageText && (
+                <motion.div
+                  className={`absolute -top-4 left-1/2 text-3xl font-black ${damageText.critical ? 'text-incorrect scale-125' : 'text-yellow-500'}`}
+                  initial={{ opacity: 0, y: 0, x: '-50%', scale: 0.5 }}
+                  animate={{ opacity: 1, y: -40, scale: 1.2 }}
+                  exit={{ opacity: 0, y: -60 }}
+                  style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.4)' }}
+                >
+                  -{damageText.value}
+                  {damageText.critical && <span className="block text-sm text-center">{translations.criticalHit[language]}</span>}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </motion.div>
       </div>
 
       {boss.isDefeated ? (
-        <div className="text-center animate-bounce-in">
+        <motion.div 
+          className="text-center"
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 200 }}
+        >
           <div className="flex items-center justify-center gap-2 mb-4">
             <Sparkles className="w-10 h-10 text-yellow-500" />
-            <h3 className="text-3xl font-bold text-correct">{translations.bossDefeated[language]}</h3>
+            <h3 className="text-3xl font-display font-bold text-correct">{translations.bossDefeated[language]}</h3>
             <Sparkles className="w-10 h-10 text-yellow-500" />
           </div>
-          <div className="flex gap-4 text-5xl mb-6">🎉🍊👑🍋🎉</div>
+          <motion.div 
+            className="flex gap-3 text-5xl mb-6 justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+          >
+            {['🎉', '🍊', '👑', '🍋', '🎉'].map((e, i) => (
+              <motion.span 
+                key={i}
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.4 + i * 0.1, type: 'spring' }}
+              >
+                {e}
+              </motion.span>
+            ))}
+          </motion.div>
           <Button onClick={handlePlayAgain} className="btn-citrus text-xl px-8 py-4">{translations.playAgain[language]} 🔄</Button>
-        </div>
+        </motion.div>
       ) : (
         <>
-          <div className="text-center">
-            <p className="text-muted-foreground mb-2 flex items-center justify-center gap-2">
-              <Zap className="w-5 h-5 text-yellow-500" />{translations.answerToAttack[language]}<Zap className="w-5 h-5 text-yellow-500" />
+          <motion.div 
+            className="text-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            <p className="text-muted-foreground mb-2 flex items-center justify-center gap-2 text-sm">
+              <Zap className="w-4 h-4 text-yellow-500" />{translations.answerToAttack[language]}<Zap className="w-4 h-4 text-yellow-500" />
             </p>
-            <h3 className="text-xl md:text-2xl font-bold">{t('whatFruitIsThis')}</h3>
-          </div>
+            <h3 className="text-lg md:text-xl font-bold text-foreground">{t('whatFruitIsThis')}</h3>
+          </motion.div>
           {currentFruit && (
-            <div className="w-28 h-28 rounded-full flex items-center justify-center shadow-xl"
-              style={{ background: `linear-gradient(135deg, ${currentFruit.color}40 0%, ${currentFruit.color}20 100%)`, boxShadow: `0 10px 40px -10px ${currentFruit.color}80` }}>
+            <motion.div 
+              className="w-24 h-24 md:w-32 md:h-32 rounded-full flex items-center justify-center"
+              style={{
+                background: `radial-gradient(circle at 35% 35%, ${currentFruit.color}50 0%, ${currentFruit.color}20 100%)`,
+                boxShadow: `0 10px 40px -10px ${currentFruit.color}60`,
+              }}
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 200 }}
+              key={currentFruit.id}
+            >
               <ProduceImage id={currentFruit.id} emoji={currentFruit.emoji} size="xl" />
-            </div>
+            </motion.div>
           )}
-          <div className="grid grid-cols-2 gap-4 w-full max-w-lg">
-            {options.map((option, index) => (
-              <button key={option.id} onClick={() => handleSelect(option.id)} disabled={isAnswered}
-                className={`relative p-4 rounded-2xl font-semibold text-lg transition-all duration-200 bg-white/80 backdrop-blur-sm shadow-lg border-2 border-transparent hover:scale-[1.02] hover:shadow-xl ${getOptionClass(option.id)}`}
-                style={{ animationDelay: `${index * 0.1}s` }}>
-                <ProduceImage id={option.id} emoji={option.emoji} size="sm" className="mr-2" />
-                {t(option.nameKey)}
-              </button>
-            ))}
+          <div className="grid grid-cols-2 gap-3 w-full max-w-lg">
+            {options.map((option, index) => {
+              const variant = getOptionVariant(option.id);
+              return (
+                <motion.button 
+                  key={option.id} 
+                  onClick={() => handleSelect(option.id)} 
+                  disabled={isAnswered}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 + index * 0.08, type: 'spring', stiffness: 200 }}
+                  whileHover={!isAnswered ? { scale: 1.04, y: -3 } : {}}
+                  whileTap={!isAnswered ? { scale: 0.96 } : {}}
+                  className={`
+                    relative p-4 rounded-2xl font-semibold text-base transition-all duration-200
+                    bg-card/80 backdrop-blur-sm border border-border/50
+                    flex items-center gap-2
+                    ${variant === 'correct' ? 'ring-3 ring-correct bg-correct/15 border-correct/30' : ''}
+                    ${variant === 'incorrect' ? 'ring-3 ring-incorrect bg-incorrect/15 border-incorrect/30' : ''}
+                    ${variant === 'dimmed' ? 'opacity-40' : ''}
+                  `}
+                >
+                  <ProduceImage id={option.id} emoji={option.emoji} size="sm" />
+                  <span className="text-foreground">{t(option.nameKey)}</span>
+                </motion.button>
+              );
+            })}
           </div>
         </>
       )}
@@ -243,6 +344,6 @@ export function BossModeGame() {
       <Confetti isActive={showConfetti} pieceCount={100} />
       <SuccessEffect show={showSuccess} />
       <WrongAnswerEffect show={showWrong} />
-    </div>
+    </motion.div>
   );
 }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useGame, Fruit, fruits } from '@/contexts/GameContext';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, Language } from '@/contexts/LanguageContext';
 import { translations as langTranslations } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
@@ -11,7 +11,8 @@ import ScorePopup, { useScorePopups } from '@/components/ScorePopup';
 import StreakCounter from '@/components/StreakCounter';
 import { ProduceImage } from '@/components/ProduceImage';
 import { Button } from '@/components/ui/button';
-import { Layers, Languages } from 'lucide-react';
+import { Layers, Languages, Brain } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 type MemoryMode = 'pairs' | 'triplets';
 
@@ -53,7 +54,6 @@ export function MemoryGame() {
 
   const totalPairs = mode === 'pairs' ? 6 : 4;
 
-  // Get fruit name from translations (supports all 20 items)
   const getFruitName = (nameKey: string, lang: 'he' | 'ar' | 'en'): string => {
     const entry = langTranslations[nameKey];
     if (entry) return entry[lang];
@@ -77,7 +77,6 @@ export function MemoryGame() {
         newCards.push({ id: `${fruit.id}-ar-${index}`, fruit, type: 'ar', content: getFruitName(fruit.nameKey, 'ar'), isFlipped: false, isMatched: false });
       });
     }
-
     setCards(shuffleArray(newCards));
     setFlippedCards([]);
     setMatchedPairs(0);
@@ -136,9 +135,9 @@ export function MemoryGame() {
 
   const getCardStyle = (card: MemoryCard) => {
     if (card.type === 'image') return { background: `linear-gradient(135deg, ${card.fruit.color}30 0%, ${card.fruit.color}10 100%)` };
-    if (card.type === 'he') return { background: 'linear-gradient(135deg, #3B82F620 0%, #3B82F610 100%)' };
-    if (card.type === 'ar') return { background: 'linear-gradient(135deg, #10B98120 0%, #10B98110 100%)' };
-    return { background: 'linear-gradient(135deg, #8B5CF620 0%, #8B5CF610 100%)' };
+    if (card.type === 'he') return { background: 'linear-gradient(135deg, hsl(var(--primary) / 0.12) 0%, hsl(var(--primary) / 0.04) 100%)' };
+    if (card.type === 'ar') return { background: 'linear-gradient(135deg, hsl(var(--correct) / 0.12) 0%, hsl(var(--correct) / 0.04) 100%)' };
+    return { background: 'linear-gradient(135deg, hsl(var(--accent) / 0.12) 0%, hsl(var(--accent) / 0.04) 100%)' };
   };
 
   const getTypeLabel = (type: string) => {
@@ -151,25 +150,44 @@ export function MemoryGame() {
 
   if (!mode) {
     return (
-      <div className="flex flex-col items-center gap-8 p-4 md:p-8 animate-slide-up">
-        <h2 className="text-2xl md:text-3xl font-bold text-center text-foreground">{modeTranslations.chooseMode[language]}</h2>
+      <div className="flex flex-col items-center gap-8 p-4 md:p-8">
+        <motion.div
+          className="flex items-center gap-3"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <Brain className="w-8 h-8 text-primary" />
+          <h2 className="text-2xl md:text-3xl font-display font-bold text-foreground">{modeTranslations.chooseMode[language]}</h2>
+        </motion.div>
         <div className="flex flex-col sm:flex-row gap-6">
-          <button onClick={() => setMode('pairs')} className="game-card flex flex-col items-center gap-4 p-8 min-w-[200px]">
-            <div className="w-20 h-20 rounded-2xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.15) 0%, hsl(var(--secondary) / 0.15) 100%)' }}>
-              <Layers className="w-10 h-10 text-primary" />
-            </div>
-            <h3 className="text-xl font-bold">{modeTranslations.pairs[language]}</h3>
-            <p className="text-sm text-muted-foreground text-center">{language === 'he' ? 'תמונה + מילה' : language === 'ar' ? 'صورة + كلمة' : 'Image + Word'}</p>
-            <div className="flex gap-2 text-2xl"><span>🍊</span><span>↔</span><span className="text-lg font-bold">תפוז</span></div>
-          </button>
-          <button onClick={() => setMode('triplets')} className="game-card flex flex-col items-center gap-4 p-8 min-w-[200px]">
-            <div className="w-20 h-20 rounded-2xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, hsl(var(--accent) / 0.15) 0%, hsl(var(--success) / 0.15) 100%)' }}>
-              <Languages className="w-10 h-10 text-accent" />
-            </div>
-            <h3 className="text-xl font-bold">{modeTranslations.triplets[language]}</h3>
-            <p className="text-sm text-muted-foreground text-center">{language === 'he' ? 'תמונה + עברית + ערבית' : language === 'ar' ? 'صورة + عبرية + عربية' : 'Image + Hebrew + Arabic'}</p>
-            <div className="flex gap-2 items-center"><span className="text-2xl">🥕</span><span>+</span><span className="text-sm font-bold">גזר</span><span>+</span><span className="text-sm font-bold" dir="rtl">جزر</span></div>
-          </button>
+          {(['pairs', 'triplets'] as const).map((m, i) => (
+            <motion.button 
+              key={m}
+              onClick={() => setMode(m)}
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.15, type: 'spring', stiffness: 200 }}
+              whileHover={{ scale: 1.05, y: -5 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex flex-col items-center gap-4 p-8 min-w-[200px] rounded-3xl bg-card/80 backdrop-blur-sm border border-border/50"
+              style={{ boxShadow: '0 8px 30px -10px hsl(var(--primary) / 0.15)' }}
+            >
+              <motion.div 
+                className="w-20 h-20 rounded-2xl flex items-center justify-center bg-primary/10"
+                animate={{ rotate: [0, 5, -5, 0] }}
+                transition={{ duration: 4, repeat: Infinity }}
+              >
+                {m === 'pairs' ? <Layers className="w-10 h-10 text-primary" /> : <Languages className="w-10 h-10 text-primary" />}
+              </motion.div>
+              <h3 className="text-xl font-bold text-foreground">{modeTranslations[m][language]}</h3>
+              <p className="text-sm text-muted-foreground text-center">
+                {m === 'pairs' 
+                  ? (language === 'he' ? 'תמונה + מילה' : language === 'ar' ? 'صورة + كلمة' : 'Image + Word')
+                  : (language === 'he' ? 'תמונה + עברית + ערבית' : language === 'ar' ? 'صورة + عبرية + عربية' : 'Image + Hebrew + Arabic')
+                }
+              </p>
+            </motion.button>
+          ))}
         </div>
       </div>
     );
@@ -178,37 +196,96 @@ export function MemoryGame() {
   const gridCols = mode === 'pairs' ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-3 sm:grid-cols-4';
 
   return (
-    <div className="flex flex-col items-center gap-6 p-4 md:p-8 animate-slide-up">
+    <div className="flex flex-col items-center gap-6 p-4 md:p-8">
       <ScorePopup popups={popups} />
       <ComboBurst combo={streak} show={showCombo} />
       <div className="flex items-center gap-4 flex-wrap justify-center">
         <StreakCounter streak={streak} bestStreak={maxStreak} />
       </div>
-      <div className="flex flex-col items-center gap-2">
-        <h2 className="text-2xl md:text-3xl font-bold text-center text-foreground">{t('memory')} - {modeTranslations[mode][language]}</h2>
-        <p className="text-muted-foreground text-center">{mode === 'pairs' ? modeTranslations.findPairs[language] : modeTranslations.findTriplets[language]}</p>
-      </div>
 
-      <div className="flex gap-6">
-        <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full shadow-soft"><span className="text-2xl">🎯</span><span className="font-bold">{matchedPairs}/{totalPairs}</span></div>
-        <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full shadow-soft"><span className="text-sm text-muted-foreground">{modeTranslations.moves[language]}:</span><span className="font-bold">{moves}</span></div>
-      </div>
+      <motion.div 
+        className="flex flex-col items-center gap-2"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <div className="flex items-center gap-2">
+          <Brain className="w-6 h-6 text-primary" />
+          <h2 className="text-2xl md:text-3xl font-display font-bold text-foreground">{t('memory')} - {modeTranslations[mode][language]}</h2>
+        </div>
+        <p className="text-muted-foreground text-center text-sm">
+          {mode === 'pairs' ? modeTranslations.findPairs[language] : modeTranslations.findTriplets[language]}
+        </p>
+      </motion.div>
 
-      <div className={`grid ${gridCols} gap-3 max-w-2xl w-full perspective-1000`}>
-        {cards.map((card) => (
-          <div key={card.id} onClick={() => handleCardClick(card.id)}
-            className={`relative aspect-square cursor-pointer preserve-3d transition-transform duration-500 ${card.isFlipped || card.isMatched ? 'rotate-y-180' : ''}`}
-            style={{ transformStyle: 'preserve-3d', transform: card.isFlipped || card.isMatched ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
-            <div className={`absolute inset-0 rounded-2xl flex items-center justify-center backface-hidden transition-all duration-300 ${!card.isFlipped && !card.isMatched ? 'hover:scale-105 hover:shadow-card' : ''}`}
-              style={{ background: 'var(--gradient-citrus)', boxShadow: 'var(--shadow-soft)', backfaceVisibility: 'hidden' }}>
-              <span className="text-4xl md:text-5xl">🍊</span>
-            </div>
-            <div className={`absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-2 ${card.isMatched ? 'ring-4 ring-correct' : ''}`}
-              style={{ ...getCardStyle(card), boxShadow: card.isMatched ? '0 0 20px hsl(140 70% 45% / 0.3)' : 'var(--shadow-soft)', backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
-              <span className="absolute top-1 right-1 text-xs">{getTypeLabel(card.type)}</span>
-              {card.type === 'image' ? <ProduceImage id={card.fruit.id} emoji={card.fruit.emoji} size="lg" /> : <span className="text-lg md:text-xl font-bold text-center" dir={card.type === 'ar' || card.type === 'he' ? 'rtl' : 'ltr'}>{card.content}</span>}
-            </div>
-          </div>
+      <motion.div 
+        className="flex gap-6"
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.2 }}
+      >
+        <div className="flex items-center gap-2 px-4 py-2 bg-card/80 backdrop-blur-sm rounded-full border border-border/50">
+          <span className="text-2xl">🎯</span>
+          <span className="font-bold text-foreground">{matchedPairs}/{totalPairs}</span>
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 bg-card/80 backdrop-blur-sm rounded-full border border-border/50">
+          <span className="text-sm text-muted-foreground">{modeTranslations.moves[language]}:</span>
+          <span className="font-bold text-foreground">{moves}</span>
+        </div>
+      </motion.div>
+
+      <div className={`grid ${gridCols} gap-3 max-w-2xl w-full`}>
+        {cards.map((card, i) => (
+          <motion.div 
+            key={card.id} 
+            onClick={() => handleCardClick(card.id)}
+            initial={{ opacity: 0, scale: 0, rotateY: 180 }}
+            animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+            transition={{ delay: 0.05 * i, type: 'spring', stiffness: 200 }}
+            whileHover={!card.isFlipped && !card.isMatched ? { scale: 1.06, y: -3 } : {}}
+            whileTap={!card.isFlipped && !card.isMatched ? { scale: 0.95 } : {}}
+            className="relative aspect-square cursor-pointer"
+            style={{ perspective: '800px' }}
+          >
+            <motion.div
+              className="absolute inset-0"
+              style={{ transformStyle: 'preserve-3d' }}
+              animate={{ rotateY: card.isFlipped || card.isMatched ? 180 : 0 }}
+              transition={{ duration: 0.5, type: 'spring', stiffness: 200, damping: 20 }}
+            >
+              {/* Card back */}
+              <div 
+                className="absolute inset-0 rounded-2xl flex items-center justify-center"
+                style={{ 
+                  backfaceVisibility: 'hidden',
+                  background: 'linear-gradient(135deg, hsl(var(--primary) / 0.2) 0%, hsl(var(--primary) / 0.1) 100%)',
+                  border: '2px solid hsl(var(--primary) / 0.15)',
+                  boxShadow: '0 4px 15px -5px hsl(var(--primary) / 0.2)',
+                }}
+              >
+                <span className="text-4xl md:text-5xl">🍊</span>
+              </div>
+              {/* Card front */}
+              <div 
+                className={`absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-2 ${card.isMatched ? 'ring-3 ring-correct' : ''}`}
+                style={{ 
+                  ...getCardStyle(card), 
+                  backfaceVisibility: 'hidden', 
+                  transform: 'rotateY(180deg)',
+                  boxShadow: card.isMatched ? '0 0 20px hsl(var(--correct) / 0.3)' : '0 4px 15px -5px rgba(0,0,0,0.1)',
+                  border: '2px solid ' + (card.isMatched ? 'hsl(var(--correct) / 0.4)' : 'transparent'),
+                }}
+              >
+                <span className="absolute top-1 right-1 text-xs">{getTypeLabel(card.type)}</span>
+                {card.type === 'image' ? (
+                  <ProduceImage id={card.fruit.id} emoji={card.fruit.emoji} size="lg" />
+                ) : (
+                  <span className="text-lg md:text-xl font-bold text-center text-foreground" dir={card.type === 'ar' || card.type === 'he' ? 'rtl' : 'ltr'}>
+                    {card.content}
+                  </span>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
         ))}
       </div>
 
