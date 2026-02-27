@@ -33,6 +33,7 @@ import StatsPanel from '@/components/StatsPanel';
 import StylizedHeader from '@/components/StylizedHeader';
 import AgeGroupSelector from '@/components/AgeGroupSelector';
 import { XPPopup, LevelUpCelebration, getLevel } from '@/components/XPSystem';
+import { getOrchardIntro, getNarrative, getCharacter } from '@/data/narratives';
 import { playSound } from '@/utils/sounds';
 import DailyChallenge from '@/components/DailyChallenge';
 import BreakReminder from '@/components/BreakReminder';
@@ -176,11 +177,9 @@ function GameContent() {
     }
   };
 
-  const introText = language === 'he' 
-    ? 'ברוכים הבאים לפרדס הקסום! כאן תלמדו על פירות, ירקות, הדרים וירוקים דרך משחקים מהנים. בחרו משחק והתחילו את ההרפתקה!' 
-    : language === 'ar' 
-    ? 'مرحباً بكم في البستان السحري! هنا ستتعلمون عن الفواكه والخضروات والحمضيات من خلال ألعاب ممتعة. اختاروا لعبة وابدأوا المغامرة!'
-    : 'Welcome to the Magic Orchard! Learn about fruits, vegetables, citrus and greens through fun games. Pick a game and start the adventure!';
+  const orchardIntro = getOrchardIntro(ageGroup);
+  const introText = orchardIntro[language] || orchardIntro.en;
+  const narratorCharacter = getCharacter(ageGroup);
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-background">
@@ -228,9 +227,16 @@ function GameContent() {
 
             <OrchardGateOpening isOpen={gateOpen} onOpen={() => setGateOpen(true)}>
               <div className="max-w-6xl mx-auto px-4 pb-10">
-                {/* Narrator */}
+                {/* Narrator with age-appropriate character */}
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mb-8">
-                  <GameNarrator text={introText} autoPlay delay={600} />
+                  <GameNarrator 
+                    text={introText} 
+                    autoPlay 
+                    delay={600} 
+                    characterName={narratorCharacter.name[language] || narratorCharacter.name.en}
+                    characterEmoji={narratorCharacter.emoji}
+                    characterRole={narratorCharacter.role[language] || narratorCharacter.role.en}
+                  />
                 </motion.div>
 
                 {/* Daily Challenge */}
@@ -274,7 +280,7 @@ function GameContent() {
         )}
 
         {screen === 'journey' && journeyGame && (
-          <OrchardJourney key="journey" game={journeyGame} onComplete={handleJourneyComplete} />
+          <OrchardJourney key="journey" game={journeyGame} onComplete={handleJourneyComplete} ageGroup={ageGroup} />
         )}
 
         {screen === 'playing' && (
@@ -291,6 +297,23 @@ function GameContent() {
               onStatsClick={() => setShowStats(true)}
             />
             <main className="max-w-5xl mx-auto">
+              {/* Game mission narrator */}
+              {currentGame && (
+                <motion.div 
+                  initial={{ opacity: 0, y: -10 }} 
+                  animate={{ opacity: 1, y: 0 }} 
+                  className="max-w-3xl mx-auto px-4 mb-4"
+                >
+                  <GameNarrator 
+                    text={getNarrative(ageGroup, currentGame).mission[language] || getNarrative(ageGroup, currentGame).mission.en}
+                    autoPlay={false}
+                    compact
+                    characterName={narratorCharacter.name[language] || narratorCharacter.name.en}
+                    characterEmoji={narratorCharacter.emoji}
+                    narratorKey={`mission-${currentGame}`}
+                  />
+                </motion.div>
+              )}
               {renderGame()}
             </main>
             <TeamScoreboard />

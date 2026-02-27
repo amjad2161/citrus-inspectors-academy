@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { playSound } from '@/utils/sounds';
-import { GameType } from '@/contexts/GameContext';
+import { GameType, AgeGroup } from '@/contexts/GameContext';
 import farmerImg from '@/assets/farmer-guide.png';
+import { getNarrative, getCharacter } from '@/data/narratives';
 
 const GAME_META: Record<GameType, { emoji: string; hue: number; zone: string }> = {
   visualId: { emoji: '🔍', hue: 28, zone: 'citrus' },
@@ -30,12 +31,15 @@ const gameName: Record<GameType, Record<string, string>> = {
 interface OrchardJourneyProps {
   game: GameType;
   onComplete: () => void;
+  ageGroup?: AgeGroup | null;
 }
 
-const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete }) => {
+const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete, ageGroup }) => {
   const { language } = useLanguage();
   const meta = GAME_META[game];
   const [phase, setPhase] = useState<'enter' | 'bloom' | 'reveal'>('enter');
+  const narrative = getNarrative(ageGroup || null, game);
+  const character = getCharacter(ageGroup || null);
 
   useEffect(() => {
     playSound('transition');
@@ -45,11 +49,14 @@ const OrchardJourney: React.FC<OrchardJourneyProps> = ({ game, onComplete }) => 
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [onComplete]);
 
+  const introText = narrative.intro[language] || narrative.intro.en;
+  const charName = character.name[language] || character.name.en;
+  
   const text = language === 'he'
-    ? phase === 'reveal' ? `🎉 הגענו ל${gameName[game].he}!` : `${gameName[game].he}...`
+    ? phase === 'reveal' ? `🎉 ${introText}` : `${charName}: ${gameName[game].he}...`
     : language === 'ar'
-    ? phase === 'reveal' ? `🎉 وصلنا إلى ${gameName[game].ar}!` : `${gameName[game].ar}...`
-    : phase === 'reveal' ? `🎉 Welcome to ${gameName[game].en}!` : `${gameName[game].en}...`;
+    ? phase === 'reveal' ? `🎉 ${introText}` : `${charName}: ${gameName[game].ar}...`
+    : phase === 'reveal' ? `🎉 ${introText}` : `${charName}: ${gameName[game].en}...`;
 
   // Generate organic petal/leaf shapes
   const petals = React.useMemo(() =>

@@ -12,6 +12,9 @@ interface GameNarratorProps {
   compact?: boolean;
   narratorKey?: string;
   className?: string;
+  characterName?: string;
+  characterEmoji?: string;
+  characterRole?: string;
 }
 
 const GameNarrator: React.FC<GameNarratorProps> = ({
@@ -21,6 +24,9 @@ const GameNarrator: React.FC<GameNarratorProps> = ({
   compact = true,
   narratorKey,
   className = '',
+  characterName,
+  characterEmoji,
+  characterRole,
 }) => {
   const { language } = useLanguage();
   const [expanded, setExpanded] = useState(!compact);
@@ -67,15 +73,33 @@ const GameNarrator: React.FC<GameNarratorProps> = ({
     >
       <div className="flex items-center gap-3 px-3 py-2">
         {/* Mascot avatar */}
-        <motion.img
-          src={farmerImg}
-          alt="Amos narrator"
-          className="w-10 h-10 flex-shrink-0 drop-shadow-md object-contain"
+        <motion.div
+          className="flex-shrink-0 relative"
           animate={{ y: [0, -3, 0] }}
           transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-        />
+        >
+          {characterEmoji ? (
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-xl">
+              {characterEmoji}
+            </div>
+          ) : (
+            <img
+              src={farmerImg}
+              alt="Narrator"
+              className="w-10 h-10 drop-shadow-md object-contain"
+            />
+          )}
+        </motion.div>
 
         <div className="flex-1 min-w-0">
+          {characterName && (
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <span className="font-display text-xs font-bold text-primary">{characterName}</span>
+              {characterRole && (
+                <span className="font-display text-[10px] text-muted-foreground">• {characterRole}</span>
+              )}
+            </div>
+          )}
           <AnimatePresence mode="wait">
             <motion.p
               key={narratorKey || text.slice(0, 20)}
