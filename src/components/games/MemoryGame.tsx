@@ -5,7 +5,10 @@ import { translations as langTranslations } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
-import { playSound, initAudio } from '@/utils/sounds';
+import { playSound, playComboSound, initAudio } from '@/utils/sounds';
+import ComboBurst from '@/components/ComboBurst';
+import ScorePopup, { useScorePopups } from '@/components/ScorePopup';
+import StreakCounter from '@/components/StreakCounter';
 import { ProduceImage } from '@/components/ProduceImage';
 import { Button } from '@/components/ui/button';
 import { Layers, Languages } from 'lucide-react';
@@ -31,7 +34,9 @@ const modeTranslations = {
 };
 
 export function MemoryGame() {
-  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled, discoverProduce } = useGame();
+  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled, discoverProduce, streak, maxStreak } = useGame();
+  const { popups, addPopup } = useScorePopups();
+  const [showCombo, setShowCombo] = useState(false);
   const { t, language } = useLanguage();
 
   const [mode, setMode] = useState<MemoryMode | null>(null);
@@ -100,7 +105,9 @@ export function MemoryGame() {
 
       setTimeout(() => {
         if (allSameFruit) {
-          if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 250); }
+          if (soundEnabled) { playSound('matchFound'); setTimeout(() => playSound('xpGain'), 250); }
+          const pts = mode === 'pairs' ? 15 : 25; addPopup(pts, '🧠');
+          const ns = streak + 1; if (ns >= 3 && soundEnabled) { playComboSound(ns); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
           setIsCorrect(true); setShowFeedback(true); setShowSuccess(true);
           setTimeout(() => setShowSuccess(false), 1500);
           setCards(prev => prev.map(c => newFlipped.includes(c.id) ? { ...c, isMatched: true } : c));
@@ -172,6 +179,11 @@ export function MemoryGame() {
 
   return (
     <div className="flex flex-col items-center gap-6 p-4 md:p-8 animate-slide-up">
+      <ScorePopup popups={popups} />
+      <ComboBurst combo={streak} show={showCombo} />
+      <div className="flex items-center gap-4 flex-wrap justify-center">
+        <StreakCounter streak={streak} bestStreak={maxStreak} />
+      </div>
       <div className="flex flex-col items-center gap-2">
         <h2 className="text-2xl md:text-3xl font-bold text-center text-foreground">{t('memory')} - {modeTranslations[mode][language]}</h2>
         <p className="text-muted-foreground text-center">{mode === 'pairs' ? modeTranslations.findPairs[language] : modeTranslations.findTriplets[language]}</p>

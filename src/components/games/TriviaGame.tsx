@@ -6,8 +6,11 @@ import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
 import { SuccessEffect, WrongAnswerEffect } from '@/components/ParticleEffects';
 import { SpeakButton } from '@/components/SpeakButton';
-import { playSound, playCategorySound, initAudio } from '@/utils/sounds';
+import { playSound, playCategorySound, playComboSound, initAudio } from '@/utils/sounds';
 import { motion, AnimatePresence } from 'framer-motion';
+import ComboBurst from '@/components/ComboBurst';
+import ScorePopup, { useScorePopups } from '@/components/ScorePopup';
+import StreakCounter from '@/components/StreakCounter';
 import { Lightbulb, Heart, Zap, Apple, History, Leaf, ChefHat } from 'lucide-react';
 
 interface TriviaQuestion {
@@ -68,7 +71,9 @@ const categoryEmojis: Record<string, string> = {
 };
 
 export function TriviaGame() {
-  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled, discoverProduce } = useGame();
+  const { addScore, incrementStreak, resetStreak, nextQuestion, currentQuestion, questionsPerRound, shuffleArray, soundEnabled, discoverProduce, streak, maxStreak } = useGame();
+  const { popups, addPopup } = useScorePopups();
+  const [showCombo, setShowCombo] = useState(false);
   const { t, language } = useLanguage();
 
   const [questions, setQuestions] = useState<TriviaQuestion[]>([]);
@@ -105,7 +110,9 @@ export function TriviaGame() {
     setShowFeedback(true);
     if (correct) {
       if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 300); }
-      addScore(15); incrementStreak();
+      addScore(15); incrementStreak(); addPopup(15, '🎯');
+      const newStreak = streak + 1;
+      if (newStreak >= 3 && soundEnabled) { playComboSound(newStreak); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
       setShowConfetti(true); setShowSuccess(true);
       setTimeout(() => { setShowConfetti(false); setShowSuccess(false); }, 2000);
     } else {
@@ -133,6 +140,12 @@ export function TriviaGame() {
 
   return (
     <div className="flex flex-col items-center gap-6 p-4 md:p-8 animate-slide-up">
+      <ScorePopup popups={popups} />
+      <ComboBurst combo={streak} show={showCombo} />
+      {/* Streak + Category */}
+      <div className="flex items-center gap-4 flex-wrap justify-center">
+        <StreakCounter streak={streak} bestStreak={maxStreak} />
+      </div>
       {/* Category Badge */}
       <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }}
         className="flex items-center gap-2 px-4 py-2 rounded-full text-white font-bold" style={{ backgroundColor: categoryColor }}>
