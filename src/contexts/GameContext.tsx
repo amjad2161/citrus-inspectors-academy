@@ -68,6 +68,15 @@ interface GameState {
   completedGameTypes: string[];
 }
 
+// Streak multiplier tiers
+export const getStreakMultiplier = (streak: number): number => {
+  if (streak >= 10) return 5;
+  if (streak >= 7) return 4;
+  if (streak >= 5) return 3;
+  if (streak >= 3) return 2;
+  return 1;
+};
+
 interface GameContextType extends GameState {
   setCurrentGame: (game: GameType | null) => void;
   setGameMode: (mode: GameMode) => void;
@@ -199,9 +208,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const addScore = useCallback((points: number) => {
     setState(prev => {
-      const streakBonus = prev.streak >= 3 ? Math.floor(prev.streak / 3) * 5 : 0;
-      const newScore = prev.score + points + streakBonus;
-      const newTotalScore = prev.totalScore + points + streakBonus;
+      const multiplier = getStreakMultiplier(prev.streak);
+      const multipliedPoints = points * multiplier;
+      const newScore = prev.score + multipliedPoints;
+      const newTotalScore = prev.totalScore + multipliedPoints;
       const newState = { ...prev, score: newScore, totalScore: newTotalScore };
       const newAchievement = checkAchievements(newState);
       if (newAchievement) {

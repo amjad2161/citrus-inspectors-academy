@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useGame } from '@/contexts/GameContext';
+import { useGame, getStreakMultiplier } from '@/contexts/GameContext';
 import { useLanguage, Language } from '@/contexts/LanguageContext';
 import { produceItems } from '@/data/produceData';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
@@ -110,7 +110,8 @@ export function TriviaGame() {
     setShowFeedback(true);
     if (correct) {
       if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 300); }
-      addScore(15); incrementStreak(); addPopup(15, '🎯');
+      const mult = getStreakMultiplier(streak);
+      addScore(15); incrementStreak(); addPopup(15 * mult, mult > 1 ? `×${mult} 🎯` : '🎯');
       const newStreak = streak + 1;
       if (newStreak >= 3 && soundEnabled) { playComboSound(newStreak); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
       setShowConfetti(true); setShowSuccess(true);

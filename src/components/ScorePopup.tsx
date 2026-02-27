@@ -53,7 +53,9 @@ const ScorePopup = ({ popups }: { popups: ScoreEvent[] }) => (
           style={{ left: `${p.x}%`, top: `${p.y}%` }}
         >
           <motion.span
-            className="font-display font-extrabold text-3xl text-primary drop-shadow-lg block text-center"
+            className={`font-display font-extrabold drop-shadow-lg block text-center ${
+              p.label?.includes('×') ? 'text-4xl text-gold' : 'text-3xl text-primary'
+            }`}
             initial={{ scale: 0, rotateZ: -15 }}
             animate={{ scale: [0, 1.4, 1], rotateZ: [15, -5, 0] }}
             transition={{ duration: 0.4, type: "spring", stiffness: 400 }}

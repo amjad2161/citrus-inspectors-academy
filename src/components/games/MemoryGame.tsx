@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useGame, Fruit, fruits } from '@/contexts/GameContext';
+import { useGame, Fruit, fruits, getStreakMultiplier } from '@/contexts/GameContext';
 import { useLanguage, Language } from '@/contexts/LanguageContext';
 import { translations as langTranslations } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
@@ -105,12 +105,14 @@ export function MemoryGame() {
       setTimeout(() => {
         if (allSameFruit) {
           if (soundEnabled) { playSound('matchFound'); setTimeout(() => playSound('xpGain'), 250); }
-          const pts = mode === 'pairs' ? 15 : 25; addPopup(pts, '🧠');
+          const basePts = mode === 'pairs' ? 15 : 25;
+          const mult = getStreakMultiplier(streak);
+          addPopup(basePts * mult, mult > 1 ? `×${mult} 🧠` : '🧠');
           const ns = streak + 1; if (ns >= 3 && soundEnabled) { playComboSound(ns); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
           setIsCorrect(true); setShowFeedback(true); setShowSuccess(true);
           setTimeout(() => setShowSuccess(false), 1500);
           setCards(prev => prev.map(c => newFlipped.includes(c.id) ? { ...c, isMatched: true } : c));
-          addScore(mode === 'pairs' ? 15 : 25);
+          addScore(basePts);
           incrementStreak();
           const matchedCard = cards.find(c => c.id === newFlipped[0]);
           if (matchedCard) discoverProduce(matchedCard.fruit.id);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useGame, Fruit, fruits } from '@/contexts/GameContext';
+import { useGame, Fruit, fruits, getStreakMultiplier } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
@@ -63,9 +63,11 @@ export function VisualIdGame() {
 
     if (correct) {
       if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 250); }
-      addScore(10);
+      const basePoints = 10;
+      const mult = getStreakMultiplier(streak);
+      addScore(basePoints);
       incrementStreak();
-      addPopup(10, '🔍');
+      addPopup(basePoints * mult, mult > 1 ? `×${mult} 🔍` : '🔍');
       const newStreak = streak + 1;
       if (newStreak >= 3 && soundEnabled) { playComboSound(newStreak); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
       if (currentFruit) discoverProduce(currentFruit.id);

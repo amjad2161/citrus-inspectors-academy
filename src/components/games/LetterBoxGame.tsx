@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useGame, Fruit, fruits } from '@/contexts/GameContext';
+import { useGame, Fruit, fruits, getStreakMultiplier } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
@@ -129,7 +129,8 @@ export function LetterBoxGame() {
 
     if (correct) {
       if (soundEnabled) { playSound('correct'); setTimeout(() => playSound('xpGain'), 250); }
-      addScore(20); addPopup(20, '🔤');
+      const mult = getStreakMultiplier(streak);
+      addScore(20); addPopup(20 * mult, mult > 1 ? `×${mult} 🔤` : '🔤');
       const ns = streak + 1; if (ns >= 3 && soundEnabled) { playComboSound(ns); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
       incrementStreak();
       if (currentFruit) discoverProduce(currentFruit.id);

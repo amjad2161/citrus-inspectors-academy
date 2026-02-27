@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useGame, Fruit, fruits } from '@/contexts/GameContext';
+import { useGame, Fruit, fruits, getStreakMultiplier } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
 import { Confetti } from '@/components/Confetti';
@@ -135,7 +135,8 @@ export function SortingGame() {
     if (isCorrectDrop) {
       if (soundEnabled) playSound('correct');
       setIsCorrect(true); setShowFeedback(true);
-      addScore(10); incrementStreak(); addPopup(10, '📦');
+      const mult = getStreakMultiplier(streak);
+      addScore(10); incrementStreak(); addPopup(10 * mult, mult > 1 ? `×${mult} 📦` : '📦');
       const ns = streak + 1;
       if (ns >= 3 && soundEnabled) { playComboSound(ns); setShowCombo(true); setTimeout(() => setShowCombo(false), 1500); }
       discoverProduce(fruit.id);
