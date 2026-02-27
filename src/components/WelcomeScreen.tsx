@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
 import { Sparkles, TreePine, Leaf } from 'lucide-react';
+import { playSound } from '@/utils/sounds';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
 import StylizedHeader from './StylizedHeader';
 import farmerGuide from '@/assets/farmer-guide.png';
@@ -47,6 +48,7 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
   }, []);
 
   useEffect(() => {
+    playSound('welcomeChime');
     const t1 = setTimeout(() => setPhase('farmer'), 2000);
     const t2 = setTimeout(() => setPhase('ready'), 4500);
     return () => { clearTimeout(t1); clearTimeout(t2); };
