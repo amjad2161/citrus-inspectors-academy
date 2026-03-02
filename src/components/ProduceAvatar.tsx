@@ -92,6 +92,7 @@ export function ProduceAvatar({
   const src = getProduceImage(id);
   const hue = glowHue ?? 28;
   const entry = entryVariants[id] || defaultEntry;
+  const typedEntry = entry as Record<string, unknown>;
   const entryTransition = getEntryTransition(id);
 
   const avatarContent = (
@@ -124,9 +125,9 @@ export function ProduceAvatar({
   return (
     <motion.div
       className="relative inline-flex"
-      initial={(entry as Record<string, unknown>).initial}
+      initial={typedEntry.initial}
       animate={{
-        ...((entry as Record<string, unknown>).animate as Record<string, unknown>),
+        ...(typedEntry.animate as Record<string, unknown>),
         ...(animate ? { y: [0, -3, 0] } : {}),
       }}
       whileHover={interactive ? { scale: 1.12, rotate: [0, -3, 3, 0] } : undefined}

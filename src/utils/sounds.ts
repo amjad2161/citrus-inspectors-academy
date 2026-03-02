@@ -11,7 +11,7 @@ let _sfxVolume = 0.7;
 
 const getCtx = (): AudioContext | null => {
   if (!audioContext && typeof window !== 'undefined') {
-    audioContext = new (window.AudioContext || (window as unknown as Record<string, typeof AudioContext>).webkitAudioContext)();
+    audioContext = new (window.AudioContext || (window as unknown as Record<string, new () => AudioContext>).webkitAudioContext)();
 
     // Master compressor/limiter for professional loudness
     masterCompressor = audioContext.createDynamicsCompressor();
