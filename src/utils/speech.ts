@@ -2,10 +2,21 @@
 
 type Language = 'he' | 'ar' | 'en';
 
-const languageVoiceMap: Record<Language, string[]> = {
-  he: ['he-IL', 'he'],
-  ar: ['ar-SA', 'ar-EG', 'ar'],
-  en: ['en-US', 'en-GB', 'en'],
+// Enable to log available voices and selection to the console.
+// Set VITE_TTS_DEBUG=true in your .env to enable.
+const TTS_DEBUG = import.meta.env.VITE_TTS_DEBUG === 'true';
+
+/**
+ * Voice quality markers used to score voices.
+ * Voices whose names contain these strings (case-insensitive) are preferred
+ * as they typically indicate higher-quality synthesis engines.
+ */
+const QUALITY_MARKERS = ['google', 'microsoft', 'natural', 'premium', 'enhanced'];
+
+const languageBCP47: Record<Language, string> = {
+  he: 'he-IL',
+  ar: 'ar-SA',
+  en: 'en-US',
 };
 
 let voices: SpeechSynthesisVoice[] = [];
@@ -20,21 +31,50 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
   window.speechSynthesis.onvoiceschanged = loadVoices;
 }
 
+/** Score a voice: higher = better. */
+const scoreVoice = (v: SpeechSynthesisVoice): number => {
+  let score = 0;
+  // Non-localService voices tend to be higher quality
+  if (!v.localService) score += 10;
+  const nameLower = v.name.toLowerCase();
+  for (const marker of QUALITY_MARKERS) {
+    if (nameLower.includes(marker)) { score += 5; break; }
+  }
+  return score;
+};
+
 const getBestVoice = (lang: Language): SpeechSynthesisVoice | null => {
   if (voices.length === 0) {
     voices = window.speechSynthesis.getVoices();
   }
-  
-  const langCodes = languageVoiceMap[lang];
-  
-  for (const code of langCodes) {
-    const voice = voices.find(v => v.lang.startsWith(code));
-    if (voice) return voice;
+
+  if (TTS_DEBUG) {
+    console.debug('[TTS] Available voices:', voices.map(v => `${v.name} (${v.lang}, local=${v.localService})`));
   }
-  
-  // Fallback to any voice with matching prefix
-  const fallback = voices.find(v => v.lang.startsWith(lang));
-  return fallback || null;
+
+  const bcp47 = languageBCP47[lang];
+
+  // 1. Exact BCP-47 match (e.g. he-IL), sorted by quality score descending
+  const exactMatches = voices
+    .filter(v => v.lang === bcp47)
+    .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+  if (exactMatches.length > 0) {
+    if (TTS_DEBUG) console.debug('[TTS] Selected (exact):', exactMatches[0].name);
+    return exactMatches[0];
+  }
+
+  // 2. Prefix match on the language subtag only (e.g. he-*)
+  const langPrefix = bcp47.split('-')[0];
+  const prefixMatches = voices
+    .filter(v => v.lang.startsWith(langPrefix + '-') || v.lang === langPrefix)
+    .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+  if (prefixMatches.length > 0) {
+    if (TTS_DEBUG) console.debug('[TTS] Selected (prefix):', prefixMatches[0].name);
+    return prefixMatches[0];
+  }
+
+  if (TTS_DEBUG) console.debug('[TTS] No voice found for', lang);
+  return null;
 };
 
 export const speak = (text: string, lang: Language): Promise<void> => {
@@ -55,7 +95,7 @@ export const speak = (text: string, lang: Language): Promise<void> => {
     }
     
     // Set language
-    utterance.lang = languageVoiceMap[lang][0];
+    utterance.lang = languageBCP47[lang];
     
     // Adjust rate for clarity (slightly slower for kids)
     utterance.rate = 0.9;
