@@ -185,7 +185,7 @@ const OrchardChapterCard: React.FC<OrchardChapterCardProps> = ({
         {/* Action buttons */}
         <div className="flex items-center justify-between">
           <button
-            onClick={(e) => { e.stopPropagation(); try { speak(storySnippet, language); } catch {} }}
+            onClick={(e) => { e.stopPropagation(); try { speak(storySnippet, language); } catch { /* expected to fail silently */ } }}
             className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-90"
             style={{ background: 'hsl(var(--primary) / 0.12)' }}
             aria-label="Read story aloud"

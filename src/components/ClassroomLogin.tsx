@@ -27,7 +27,7 @@ const t = {
 };
 
 interface Props {
-  onComplete: (stats: any | null) => void;
+  onComplete: (stats: Record<string, unknown> | null) => void;
   onSkip: () => void;
 }
 
@@ -49,9 +49,10 @@ export default function ClassroomLogin({ onComplete, onSkip }: Props) {
       if (stats) toast.success(t.savedProgress[language]);
       else toast.success(t.joined[language]);
       onComplete(stats);
-    } catch (e: any) {
-      if (e.message === 'CLASS_NOT_FOUND') toast.error(t.notFound[language]);
-      else toast.error(e.message);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg === 'CLASS_NOT_FOUND') toast.error(t.notFound[language]);
+      else toast.error(msg);
     } finally { setLoading(false); }
   };
 
@@ -62,7 +63,7 @@ export default function ClassroomLogin({ onComplete, onSkip }: Props) {
       const newCode = await createClassroom(className, teacherName);
       setCreatedCode(newCode);
       toast.success(`${t.created[language]} ${newCode}`);
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: unknown) { toast.error(e instanceof Error ? e.message : String(e)); }
     finally { setLoading(false); }
   };
 

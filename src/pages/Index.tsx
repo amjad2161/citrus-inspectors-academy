@@ -142,7 +142,7 @@ function GameContent() {
     }
   };
 
-  const handleCloudComplete = (stats: any) => {
+  const handleCloudComplete = (stats: Record<string, unknown> | null) => {
     if (stats) loadCloudStats(stats);
     setShowCloudLogin(false);
     if (ageGroup) {

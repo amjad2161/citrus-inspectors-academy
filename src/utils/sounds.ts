@@ -11,7 +11,7 @@ let _sfxVolume = 0.7;
 
 const getCtx = (): AudioContext | null => {
   if (!audioContext && typeof window !== 'undefined') {
-    audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    audioContext = new (window.AudioContext || (window as unknown as Record<string, typeof AudioContext>).webkitAudioContext)();
 
     // Master compressor/limiter for professional loudness
     masterCompressor = audioContext.createDynamicsCompressor();
@@ -109,7 +109,7 @@ const warmNote = (ctx: AudioContext, freq: number, time: number, duration: numbe
   gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
   osc.connect(gain);
   gain.connect(bus as AudioNode);
-  try { gain.connect(getReverb(ctx)); } catch {}
+  try { gain.connect(getReverb(ctx)); } catch { /* reverb may not be available */ }
   addWarmth(ctx, gain, vol * 0.3);
   osc.start(time);
   osc.stop(time + duration + 0.1);
@@ -210,7 +210,7 @@ const playMagicSparkle = (ctx: AudioContext, start: number) => {
     gain.gain.exponentialRampToValueAtTime(0.001, start + i * 0.06 + 0.15);
     osc.connect(gain);
     gain.connect(bus as AudioNode);
-    try { gain.connect(getReverb(ctx)); } catch {}
+    try { gain.connect(getReverb(ctx)); } catch { /* reverb may not be available */ }
     osc.start(start + i * 0.06);
     osc.stop(start + i * 0.06 + 0.2);
   });
@@ -528,7 +528,7 @@ export const startAmbientMusic = (theme: AmbientTheme) => {
     gain.gain.exponentialRampToValueAtTime(0.001, now + beatDur * 3);
     osc.connect(gain);
     gain.connect(musicBus as AudioNode);
-    try { gain.connect(getReverb(ctx)); } catch {}
+    try { gain.connect(getReverb(ctx)); } catch { /* reverb may not be available */ }
     osc.start(now);
     osc.stop(now + beatDur * 3.5);
 
@@ -562,7 +562,7 @@ export const startAmbientMusic = (theme: AmbientTheme) => {
   intervals.push(kickInterval);
 
   ambientIntervals = intervals;
-  currentAmbient = { sources: allSources as any, gainNode: padGainNode, intervals };
+  currentAmbient = { sources: allSources as AudioBufferSourceNode[], gainNode: padGainNode, intervals };
 };
 
 export const stopAmbientMusic = () => {
@@ -574,7 +574,7 @@ export const stopAmbientMusic = () => {
       const now = ctx.currentTime;
       currentAmbient.gainNode.gain.linearRampToValueAtTime(0, now + 1.2);
       const sources = currentAmbient.sources;
-      setTimeout(() => { sources.forEach(s => { try { s.stop(); } catch {} }); }, 1500);
+      setTimeout(() => { sources.forEach(s => { try { s.stop(); } catch { /* source may already be stopped */ } }); }, 1500);
     }
     currentAmbient = null;
   }

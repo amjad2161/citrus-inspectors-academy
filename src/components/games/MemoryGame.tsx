@@ -63,7 +63,7 @@ export function MemoryGame() {
   const generateCards = useCallback((gameMode: MemoryMode) => {
     initAudio();
     const selectedFruits = shuffleArray([...fruits]).slice(0, gameMode === 'pairs' ? 6 : 4);
-    let newCards: MemoryCard[] = [];
+    const newCards: MemoryCard[] = [];
 
     if (gameMode === 'pairs') {
       selectedFruits.forEach((fruit, index) => {

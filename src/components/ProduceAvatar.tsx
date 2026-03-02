@@ -41,7 +41,7 @@ const fallbackSize: Record<string, string> = {
 };
 
 // Unique entry animations per produce type
-const entryVariants: Record<string, object> = {
+const entryVariants: Record<string, Record<string, unknown>> = {
   // Citrus fruits - spin in like rolling
   orange: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
   lemon: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
@@ -124,9 +124,9 @@ export function ProduceAvatar({
   return (
     <motion.div
       className="relative inline-flex"
-      initial={(entry as any).initial}
+      initial={(entry as Record<string, unknown>).initial}
       animate={{
-        ...(entry as any).animate,
+        ...((entry as Record<string, unknown>).animate as Record<string, unknown>),
         ...(animate ? { y: [0, -3, 0] } : {}),
       }}
       whileHover={interactive ? { scale: 1.12, rotate: [0, -3, 3, 0] } : undefined}
