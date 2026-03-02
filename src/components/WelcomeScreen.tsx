@@ -1,28 +1,20 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
-import { Sparkles, TreePine, Leaf } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { playSound } from '@/utils/sounds';
-import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
 import StylizedHeader from './StylizedHeader';
 import farmerGuide from '@/assets/farmer-guide.png';
 import orchardWorld from '@/assets/orchard-world.jpg';
-import charOrange from '@/assets/char-orange.png';
-import charLemon from '@/assets/char-lemon.png';
-import charWatermelon from '@/assets/char-watermelon.png';
-import charGrape from '@/assets/char-grape.png';
+import CharacterSprite from './characters/CharacterSprite';
 
 interface WelcomeScreenProps {
   onStart: () => void;
 }
 
 export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
-  const seamlessCharacterCutoutStyle: React.CSSProperties = {
-    backgroundColor: 'transparent',
-    clipPath: 'ellipse(34% 46% at 50% 50%)',
-    WebkitClipPath: 'ellipse(34% 46% at 50% 50%)',
-    transform: 'translateZ(0)',
-  };
+  const shouldReduceMotion = useReducedMotion();
 
   const seamlessFarmerCutoutStyle: React.CSSProperties = {
     backgroundColor: 'transparent',
@@ -172,12 +164,12 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
             }}
           />
 
-          {/* Characters - seamlessly integrated into scene */}
+          {/* Characters - SVG components seamlessly integrated into scene */}
           {[
-            { src: charOrange, x: -140, size: 72, delay: 1.5, bobDelay: 0, tilt: 8, breathScale: 1.06 },
-            { src: charLemon, x: -75, size: 60, delay: 1.7, bobDelay: 0.6, tilt: -6, breathScale: 1.04 },
-            { src: charGrape, x: 75, size: 60, delay: 1.9, bobDelay: 1.2, tilt: 5, breathScale: 1.05 },
-            { src: charWatermelon, x: 140, size: 72, delay: 2.1, bobDelay: 1.8, tilt: -7, breathScale: 1.06 },
+            { character: 'orange' as const, x: -140, size: 72, delay: 1.5, bobDelay: 0 },
+            { character: 'lemon' as const, x: -75, size: 60, delay: 1.7, bobDelay: 0.6 },
+            { character: 'grape' as const, x: 75, size: 60, delay: 1.9, bobDelay: 1.2 },
+            { character: 'watermelon' as const, x: 140, size: 72, delay: 2.1, bobDelay: 1.8 },
           ].map((char, i) => (
             <motion.div
               key={i}
@@ -186,46 +178,23 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
                 left: `calc(50% + ${char.x}px)`,
                 bottom: 8,
                 transform: 'translateX(-50%)',
-                x: mouseOffset.x * (i < 2 ? -1.5 : 1.5) * (0.8 + i * 0.3),
-                y: mouseOffset.y * (0.5 + i * 0.2),
+                x: shouldReduceMotion ? 0 : mouseOffset.x * (i < 2 ? -1.5 : 1.5) * (0.8 + i * 0.3),
+                y: shouldReduceMotion ? 0 : mouseOffset.y * (0.5 + i * 0.2),
               }}
-              initial={{ scale: 0, opacity: 0, y: 60, rotate: char.tilt * 3 }}
-              animate={{ scale: 1, opacity: 1, y: 0, rotate: 0 }}
-              transition={{
-                scale: { delay: char.delay, type: 'spring', stiffness: 300, damping: 10 },
-                opacity: { delay: char.delay, duration: 0.3 },
-                y: { delay: char.delay, type: 'spring', stiffness: 300, damping: 10 },
-                rotate: { delay: char.delay, type: 'spring', stiffness: 200, damping: 8 },
-              }}
+              initial={shouldReduceMotion ? false : { scale: 0, opacity: 0, y: 60 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { delay: char.delay, type: 'spring', stiffness: 300, damping: 10 }
+              }
             >
-              {/* Soft ground shadow */}
-              <motion.div 
-                className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-[50%]"
-                style={{
-                  width: char.size * 0.6,
-                  height: char.size * 0.15,
-                  background: 'radial-gradient(ellipse, rgba(0,0,0,0.25) 0%, transparent 70%)',
-                }}
-                animate={{ scaleX: [1, 1.1, 1], opacity: [0.7, 0.5, 0.7] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: char.bobDelay }}
-              />
-              <motion.img
-                src={char.src}
-                alt=""
-                className="object-contain"
-                style={{
-                  ...seamlessCharacterCutoutStyle,
-                  width: char.size,
-                  height: char.size,
-                  filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.4))',
-                }}
-                animate={{
-                  y: [0, -7, 0],
-                  rotate: [0, char.tilt * 0.4, 0, char.tilt * -0.3, 0],
-                  scale: [1, char.breathScale, 1],
-                }}
-                transition={{ duration: 2.5 + i * 0.3, repeat: Infinity, ease: 'easeInOut', delay: char.bobDelay }}
-                whileHover={{ scale: 1.2, rotate: char.tilt, y: -12 }}
+              <CharacterSprite
+                character={char.character}
+                size={char.size}
+                mood="happy"
+                animate={!shouldReduceMotion}
+                delay={char.bobDelay}
               />
             </motion.div>
           ))}
