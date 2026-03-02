@@ -312,7 +312,7 @@ export const translations: Translations = {
     en: 'Fantastic!',
   },
   superStar: {
-    he: 'סופר סטאר!',
+    he: 'כוכב על!',
     ar: 'نجم خارق!',
     en: 'Super Star!',
   },
@@ -428,7 +428,7 @@ export const translations: Translations = {
     en: 'Expert',
   },
   master: {
-    he: 'מאסטר',
+    he: 'אלוף',
     ar: 'ماستر',
     en: 'Master',
   },
