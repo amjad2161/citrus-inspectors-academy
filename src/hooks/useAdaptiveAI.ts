@@ -40,6 +40,35 @@ const defaultProfile: GameProfile = {
 
 const allGames: GameType[] = ['visualId', 'matching', 'letterBox', 'sorting', 'memory', 'bossMode', 'juiceSqueeze', 'trivia', 'puzzle', 'creative'];
 
+const loadState = (): AdaptiveState | null => {
+  if (typeof window === 'undefined') return null;
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+
+    const parsed = JSON.parse(raw) as Partial<AdaptiveState> | null;
+    if (!parsed) return null;
+
+    const existingProfiles = (parsed as AdaptiveState).profiles ?? {};
+
+    const mergedProfiles = {} as Record<GameType, GameProfile>;
+    for (const game of allGames) {
+      const storedProfile = (existingProfiles as Record<string, Partial<GameProfile> | undefined>)[game];
+      mergedProfiles[game] = {
+        ...defaultProfile,
+        ...(storedProfile ?? {}),
+      };
+    }
+
+    return {
+      ...parsed,
+      profiles: mergedProfiles,
+    } as AdaptiveState;
+  } catch {
+    return null;
+  }
+};
 // Difficulty thresholds by age group
 const difficultyConfig: Record<AgeGroup, { promotionThreshold: number; demotionThreshold: number; optionsCount: Record<DifficultyLevel, number>; timeLimit: Record<DifficultyLevel, number> }> = {
   toddler: {
