@@ -95,12 +95,12 @@ export const translations: Translations = {
     en: 'Find matching pairs',
   },
   bossMode: {
-    he: 'בוס ההדרים',
+    he: 'אלוף ההדרים',
     ar: 'تحدي الحمضيات',
     en: 'Citrus Boss',
   },
   bossModeDesc: {
-    he: 'הכיתה נגד הבוס!',
+    he: 'הכיתה נגד האלוף!',
     ar: 'الصف ضد الحمضيات!',
     en: 'Class vs. the Boss!',
   },
@@ -312,7 +312,7 @@ export const translations: Translations = {
     en: 'Fantastic!',
   },
   superStar: {
-    he: 'סופר סטאר!',
+    he: 'כוכב על!',
     ar: 'نجم خارق!',
     en: 'Super Star!',
   },
@@ -489,7 +489,7 @@ export const translations: Translations = {
     en: 'Perfect Games',
   },
   bossesDefeated: {
-    he: 'בוסים שהובסו',
+    he: 'אלופים שהובסו',
     ar: 'رؤساء مهزومون',
     en: 'Bosses Defeated',
   },
@@ -596,22 +596,22 @@ export const translations: Translations = {
     en: '5 perfect rounds',
   },
   achievementBossSlayer: {
-    he: 'מכריע בוסים',
+    he: 'מכריע אלופים',
     ar: 'قاتل الرؤساء',
     en: 'Boss Slayer',
   },
   achievementBossSlayerDesc: {
-    he: 'הביסו את בוס ההדרים',
+    he: 'הביסו את אלוף ההדרים',
     ar: 'اهزم رئيس الحمضيات',
     en: 'Defeat the Citrus Boss',
   },
   achievementBossMaster: {
-    he: 'שליט הבוסים',
+    he: 'שליט האלופים',
     ar: 'سيد الرؤساء',
     en: 'Boss Master',
   },
   achievementBossMasterDesc: {
-    he: 'הביסו 5 בוסים',
+    he: 'הביסו 5 אלופים',
     ar: 'اهزم 5 رؤساء',
     en: 'Defeat 5 bosses',
   },
@@ -636,7 +636,7 @@ export const translations: Translations = {
     en: 'Play 20 games',
   },
   achievementCitrusMaster: {
-    he: 'מאסטר הדרים',
+    he: 'מומחה הדרים',
     ar: 'سيد الحمضيات',
     en: 'Citrus Master',
   },

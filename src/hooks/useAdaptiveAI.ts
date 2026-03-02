@@ -38,7 +38,7 @@ const defaultProfile: GameProfile = {
   streak: 0, lastPlayed: 0, difficulty: 'easy', masteryScore: 0,
 };
 
-const allGames: GameType[] = ['visualId', 'matching', 'letterBox', 'sorting', 'memory', 'bossMode', 'juiceSqueeze', 'trivia'];
+const allGames: GameType[] = ['visualId', 'matching', 'letterBox', 'sorting', 'memory', 'bossMode', 'juiceSqueeze', 'trivia', 'puzzle', 'creative'];
 
 // Difficulty thresholds by age group
 const difficultyConfig: Record<AgeGroup, { promotionThreshold: number; demotionThreshold: number; optionsCount: Record<DifficultyLevel, number>; timeLimit: Record<DifficultyLevel, number> }> = {
