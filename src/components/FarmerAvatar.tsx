@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import farmerImg from '@/assets/farmer-guide.png';
 
@@ -32,26 +32,36 @@ export function FarmerAvatar({
   mood = 'idle',
   glowHue = 35,
 }: FarmerAvatarProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.div
       className={`relative inline-flex ${className}`}
       initial={{ y: -60, opacity: 0, scale: 0.3, rotate: -15 }}
-      animate={{
-        ...moodAnimations[mood],
-        y: moodAnimations[mood].y,
-        opacity: 1,
-        scale: moodAnimations[mood].scale || [1, 1, 1],
-        rotate: moodAnimations[mood].rotate,
-      }}
-      transition={{
-        duration: mood === 'excited' ? 1.5 : 2.8,
-        repeat: Infinity,
-        ease: 'easeInOut',
-        opacity: { duration: 0.4, repeat: 0 },
-        scale: { type: 'spring', stiffness: 200, damping: 12, repeat: Infinity },
-      }}
-      whileHover={interactive ? { scale: 1.08, rotate: 2 } : undefined}
-      whileTap={interactive ? { scale: 0.95 } : undefined}
+      animate={
+        shouldReduceMotion
+          ? { opacity: 1, scale: 1, y: 0, rotate: 0 }
+          : {
+              ...moodAnimations[mood],
+              y: moodAnimations[mood].y,
+              opacity: 1,
+              scale: moodAnimations[mood].scale || [1, 1, 1],
+              rotate: moodAnimations[mood].rotate,
+            }
+      }
+      transition={
+        shouldReduceMotion
+          ? { duration: 0.3 }
+          : {
+              duration: mood === 'excited' ? 1.5 : 2.8,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              opacity: { duration: 0.4, repeat: 0 },
+              scale: { type: 'spring', stiffness: 200, damping: 12, repeat: Infinity },
+            }
+      }
+      whileHover={interactive && !shouldReduceMotion ? { scale: 1.08, rotate: 2 } : undefined}
+      whileTap={interactive && !shouldReduceMotion ? { scale: 0.95 } : undefined}
     >
       {/* Ground shadow */}
       <motion.div
@@ -62,10 +72,11 @@ export function FarmerAvatar({
           background: `radial-gradient(ellipse, hsl(0 0% 0% / 0.3) 0%, transparent 70%)`,
           filter: 'blur(4px)',
         }}
-        animate={{
-          scaleX: [1, 1.1, 1],
-          opacity: [0.3, 0.2, 0.3],
-        }}
+        animate={
+          shouldReduceMotion
+            ? {}
+            : { scaleX: [1, 1.1, 1], opacity: [0.3, 0.2, 0.3] }
+        }
         transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
       />
 
@@ -76,10 +87,11 @@ export function FarmerAvatar({
           background: `radial-gradient(circle, hsl(${glowHue} 60% 45% / 0.25) 0%, transparent 65%)`,
           filter: 'blur(12px)',
         }}
-        animate={{
-          opacity: [0.3, 0.5, 0.3],
-          scale: [1, 1.15, 1],
-        }}
+        animate={
+          shouldReduceMotion
+            ? {}
+            : { opacity: [0.3, 0.5, 0.3], scale: [1, 1.15, 1] }
+        }
         transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
       />
 
