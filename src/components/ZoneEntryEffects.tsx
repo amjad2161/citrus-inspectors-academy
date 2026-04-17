@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-type Zone = 'citrus' | 'tropical' | 'vegetables' | 'greens';
+export type Zone = 'citrus' | 'tropical' | 'vegetables' | 'greens';
 
 interface ZoneParticlesProps {
   zone: Zone;

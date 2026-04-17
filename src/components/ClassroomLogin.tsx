@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { joinClassroom, createClassroom } from '@/hooks/useCloudSync';
+import { joinClassroom, createClassroom, SyncableStats } from '@/hooks/useCloudSync';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Cloud, Users, Plus, LogIn, Loader2, X, Check, Copy } from 'lucide-react';
@@ -27,7 +27,7 @@ const t = {
 };
 
 interface Props {
-  onComplete: (stats: Record<string, unknown> | null) => void;
+  onComplete: (stats: SyncableStats | null) => void;
   onSkip: () => void;
 }
 

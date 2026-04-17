@@ -47,7 +47,7 @@ import CinematicTransition from '@/components/CinematicTransition';
 import DailyChallenge from '@/components/DailyChallenge';
 import BreakReminder from '@/components/BreakReminder';
 import ClassroomLogin from '@/components/ClassroomLogin';
-import { getCloudSession } from '@/hooks/useCloudSync';
+import { getCloudSession, SyncableStats } from '@/hooks/useCloudSync';
 import { useAIFeedback } from '@/hooks/useAIFeedback';
 import { AIFeedbackBubble } from '@/components/AIFeedbackBubble';
 type Screen = 'welcome' | 'ageSelect' | 'select' | 'journey' | 'playing' | 'certificate' | 'multiplayer';
@@ -142,7 +142,7 @@ function GameContent() {
     }
   };
 
-  const handleCloudComplete = (stats: Record<string, unknown> | null) => {
+  const handleCloudComplete = (stats: SyncableStats | null) => {
     if (stats) loadCloudStats(stats);
     setShowCloudLogin(false);
     if (ageGroup) {

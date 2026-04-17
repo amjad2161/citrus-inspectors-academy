@@ -3,7 +3,7 @@ let audioContext: AudioContext | null = null;
 let ambientGain: GainNode | null = null;
 let sfxGain: GainNode | null = null;
 let masterCompressor: DynamicsCompressorNode | null = null;
-let currentAmbient: { sources: AudioBufferSourceNode[]; gainNode: GainNode; intervals: ReturnType<typeof setInterval>[] } | null = null;
+let currentAmbient: { sources: AudioScheduledSourceNode[]; gainNode: GainNode; intervals: ReturnType<typeof setInterval>[] } | null = null;
 
 // Volume state
 let _musicVolume = 0.14;
@@ -562,7 +562,7 @@ export const startAmbientMusic = (theme: AmbientTheme) => {
   intervals.push(kickInterval);
 
   ambientIntervals = intervals;
-  currentAmbient = { sources: allSources as AudioBufferSourceNode[], gainNode: padGainNode, intervals };
+  currentAmbient = { sources: allSources, gainNode: padGainNode, intervals };
 };
 
 export const stopAmbientMusic = () => {
