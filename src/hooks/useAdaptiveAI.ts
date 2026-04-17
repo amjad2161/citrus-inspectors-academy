@@ -40,40 +40,9 @@ const defaultProfile: GameProfile = {
 
 const allGames: GameType[] = ['visualId', 'matching', 'letterBox', 'sorting', 'memory', 'bossMode', 'juiceSqueeze', 'trivia', 'puzzle', 'creative'];
 
-const loadState = (): AdaptiveState => {
-  let parsed: Partial<AdaptiveState> | null = null;
-
-  if (typeof window !== 'undefined') {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        parsed = JSON.parse(raw) as Partial<AdaptiveState>;
-      }
-    } catch {
-      // ignore parse errors
-    }
-  }
-
-  const existingProfiles = parsed?.profiles ?? {};
-  const mergedProfiles = {} as Record<GameType, GameProfile>;
-  for (const game of allGames) {
-    const storedProfile = (existingProfiles as Record<string, Partial<GameProfile> | undefined>)[game];
-    mergedProfiles[game] = {
-      ...defaultProfile,
-      ...(storedProfile ?? {}),
-    };
-  }
-
-  return {
-    profiles: mergedProfiles,
-    overallMastery: parsed?.overallMastery ?? 0,
-    suggestedNextGame: parsed?.suggestedNextGame ?? null,
-    sessionStruggleCount: 0,
-    sessionSuccessCount: 0,
-    learningPath: parsed?.learningPath ?? [],
-    encouragementNeeded: false,
-  };
-};
+// Cap on how many recent performance entries we keep in memory.
+// Prevents unbounded growth during long sessions.
+const MAX_RECENT_ENTRIES = 200;
 
 // Difficulty thresholds by age group
 const difficultyConfig: Record<AgeGroup, { promotionThreshold: number; demotionThreshold: number; optionsCount: Record<DifficultyLevel, number>; timeLimit: Record<DifficultyLevel, number> }> = {
@@ -103,6 +72,44 @@ const difficultyConfig: Record<AgeGroup, { promotionThreshold: number; demotionT
   },
 };
 
+const createDefaultState = (): AdaptiveState => {
+  const profiles = {} as Record<GameType, GameProfile>;
+  allGames.forEach(g => profiles[g] = { ...defaultProfile });
+  return {
+    profiles, overallMastery: 0, suggestedNextGame: null,
+    sessionStruggleCount: 0, sessionSuccessCount: 0,
+    learningPath: [], encouragementNeeded: false,
+  };
+};
+
+// Merge a partial/legacy stored state onto the default state so every
+// game in `allGames` has a fully-populated GameProfile. This prevents
+// `undefined` profile crashes when new games are added after persistence
+// or when stored data is from an older schema.
+const normalizeState = (parsed: Partial<AdaptiveState> | null | undefined): AdaptiveState => {
+  const base = createDefaultState();
+  if (!parsed || typeof parsed !== 'object') return base;
+  const storedProfiles = (parsed.profiles ?? {}) as Partial<Record<GameType, Partial<GameProfile>>>;
+  const profiles = {} as Record<GameType, GameProfile>;
+  allGames.forEach(g => {
+    profiles[g] = { ...defaultProfile, ...(storedProfiles[g] ?? {}) };
+  });
+  return {
+    ...base,
+    ...parsed,
+    profiles,
+  };
+};
+
+const loadState = (): AdaptiveState => {
+  if (typeof window === 'undefined') return createDefaultState();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) return normalizeState(JSON.parse(raw));
+  } catch { /* storage may be unavailable or contain invalid JSON */ }
+  return createDefaultState();
+};
+
 export function useAdaptiveAI(ageGroup: AgeGroup | null) {
   const [state, setState] = useState<AdaptiveState>(loadState);
   const recentEntries = useRef<PerformanceEntry[]>([]);
@@ -110,15 +117,26 @@ export function useAdaptiveAI(ageGroup: AgeGroup | null) {
 
   // Persist
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // storage may be unavailable or quota exceeded; fail silently
+    }
   }, [state]);
 
   // Record an answer
   const recordAnswer = useCallback((game: GameType, correct: boolean, responseTimeMs: number = 3000) => {
     recentEntries.current.push({ game, correct, responseTimeMs, timestamp: Date.now() });
+    // Keep only the most recent entries to bound memory usage over long sessions
+    if (recentEntries.current.length > MAX_RECENT_ENTRIES) {
+      recentEntries.current = recentEntries.current.slice(-MAX_RECENT_ENTRIES);
+    }
 
     setState(prev => {
-      const profile = { ...prev.profiles[game] };
+      // Defensive: if a game is missing from stored profiles (e.g. added after
+      // persistence), fall back to the default profile instead of spreading undefined.
+      const profile = { ...defaultProfile, ...(prev.profiles[game] ?? {}) };
       profile.totalAttempts++;
       if (correct) {
         profile.correctAttempts++;

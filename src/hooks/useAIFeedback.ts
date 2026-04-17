@@ -8,7 +8,7 @@ type FeedbackType = 'game_complete' | 'streak_milestone' | 'encouragement' | 'pr
 interface FeedbackRequest {
   type: FeedbackType;
   gameName?: string;
-  stats?: Record<string, any>;
+  stats?: Record<string, unknown>;
   produceItem?: string;
 }
 

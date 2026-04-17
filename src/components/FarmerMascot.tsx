@@ -63,7 +63,7 @@ const FarmerMascot: React.FC<FarmerMascotProps> = ({
     setSpeechBubble(text);
     setBubbleVisible(true);
     setMood(newMood);
-    try { speakFn(text, language); } catch {}
+    try { speakFn(text, language); } catch { /* expected to fail silently */ }
 
     hideTimerRef.current = window.setTimeout(() => {
       setBubbleVisible(false);

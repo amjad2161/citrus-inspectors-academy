@@ -1,7 +1,12 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, TargetAndTransition } from 'framer-motion';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { getProduceImage } from '@/data/produceImages';
+
+interface EntryVariant {
+  initial: TargetAndTransition;
+  animate: TargetAndTransition;
+}
 
 interface ProduceAvatarProps {
   id: string;
@@ -41,7 +46,7 @@ const fallbackSize: Record<string, string> = {
 };
 
 // Unique entry animations per produce type
-const entryVariants: Record<string, object> = {
+const entryVariants: Record<string, EntryVariant> = {
   // Citrus fruits - spin in like rolling
   orange: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
   lemon: { initial: { rotate: -360, scale: 0, opacity: 0 }, animate: { rotate: 0, scale: 1, opacity: 1 } },
@@ -67,7 +72,7 @@ const entryVariants: Record<string, object> = {
   avocado: { initial: { x: -40, rotate: -20, opacity: 0 }, animate: { x: 0, rotate: 0, opacity: 1 } },
 };
 
-const defaultEntry = {
+const defaultEntry: EntryVariant = {
   initial: { scale: 0, opacity: 0 },
   animate: { scale: 1, opacity: 1 },
 };
@@ -91,7 +96,7 @@ export function ProduceAvatar({
 }: ProduceAvatarProps) {
   const src = getProduceImage(id);
   const hue = glowHue ?? 28;
-  const entry = entryVariants[id] || defaultEntry;
+  const entry: EntryVariant = entryVariants[id] || defaultEntry;
   const entryTransition = getEntryTransition(id);
 
   const avatarContent = (
@@ -124,9 +129,9 @@ export function ProduceAvatar({
   return (
     <motion.div
       className="relative inline-flex"
-      initial={(entry as any).initial}
+      initial={entry.initial}
       animate={{
-        ...(entry as any).animate,
+        ...entry.animate,
         ...(animate ? { y: [0, -3, 0] } : {}),
       }}
       whileHover={interactive ? { scale: 1.12, rotate: [0, -3, 3, 0] } : undefined}
