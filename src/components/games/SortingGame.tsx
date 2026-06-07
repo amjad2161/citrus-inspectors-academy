@@ -299,7 +299,7 @@ export function SortingGame() {
             <motion.div 
               key={fruit.visibleId} 
               draggable 
-              onDragStart={(e: any) => handleDragStart(e, fruit.visibleId)} 
+              onDragStart={(e) => handleDragStart(e as unknown as React.DragEvent, fruit.visibleId)} 
               onDragEnd={handleDragEnd}
               onClick={() => handleFruitTap(fruit.visibleId)}
               initial={{ opacity: 0, scale: 0 }}

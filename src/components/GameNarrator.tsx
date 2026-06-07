@@ -54,14 +54,14 @@ const GameNarrator: React.FC<GameNarratorProps> = ({
   useEffect(() => {
     if (autoPlay && text) {
       const timer = setTimeout(() => {
-        try { speakFn(text, language); } catch {}
+        try { speakFn(text, language); } catch { /* speech unavailable */ }
       }, delay);
       return () => clearTimeout(timer);
     }
   }, [text, narratorKey, autoPlay, language, delay]);
 
   const handleSpeak = useCallback(() => {
-    try { speakFn(text, language); } catch {}
+    try { speakFn(text, language); } catch { /* speech unavailable */ }
   }, [text, language]);
 
   return (
