@@ -183,7 +183,9 @@ export function SortingGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (sortedCount >= draggableFruits.length && currentQuestion < questionsPerRound) {
+    // Advance once everything is sorted, including on the final question, so
+    // the round-completion effect in Index can fire.
+    if (sortedCount >= draggableFruits.length) {
       setTimeout(() => nextQuestion(), 300);
     }
   };

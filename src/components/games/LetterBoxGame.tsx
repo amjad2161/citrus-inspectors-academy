@@ -162,7 +162,9 @@ export function LetterBoxGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (isCorrect && currentQuestion < questionsPerRound) {
+    // Advance on every correct answer, including the last one, so the round
+    // can complete. Wrong answers stay on the same word for a retry.
+    if (isCorrect) {
       setTimeout(() => nextQuestion(), 300);
     }
   };

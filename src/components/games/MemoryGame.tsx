@@ -132,7 +132,9 @@ export function MemoryGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (matchedPairs >= totalPairs && currentQuestion < questionsPerRound) setTimeout(() => nextQuestion(), 300);
+    // Advance once every pair is matched, including on the final question, so
+    // the round can complete instead of getting stuck on the last board.
+    if (matchedPairs >= totalPairs) setTimeout(() => nextQuestion(), 300);
   };
 
   const getCardStyle = (card: MemoryCard) => {
