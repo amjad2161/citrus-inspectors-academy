@@ -146,6 +146,9 @@ export function MatchingGame() {
             <motion.button
               key={item.id}
               onClick={() => handleItemClick(item)}
+              aria-label={t(item.fruit.nameKey)}
+              aria-pressed={selectedItem?.id === item.id}
+              disabled={item.matched}
               initial={{ opacity: 0, x: -40 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 + i * 0.08, type: 'spring', stiffness: 200 }}
@@ -208,6 +211,9 @@ export function MatchingGame() {
             <motion.button
               key={item.id}
               onClick={() => handleItemClick(item)}
+              aria-label={t(item.fruit.nameKey)}
+              aria-pressed={selectedItem?.id === item.id}
+              disabled={item.matched}
               initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 + i * 0.08, type: 'spring', stiffness: 200 }}
