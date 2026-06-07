@@ -6,6 +6,7 @@ import { Ground, Label3D, SparkleRing, hsl } from './shared/primitives';
 import { academyStore } from '../state/store';
 import { audio } from '../audio/AudioManager';
 import { useT } from '../i18n/useT';
+import { Owl } from '../characters/Characters';
 
 const HUE = WORLDS.music.hue;
 const PADS = [
@@ -138,6 +139,9 @@ export function MusicStage() {
           🔊 {t('fx.listen')}
         </Label3D>
       </group>
+
+      {/* Cosmo conducts the melody */}
+      <Owl position={[-6, 0.2, 2]} scale={1} />
 
       <Label3D position={[0, 8, 0]} color={hsl(HUE, 80, 88)} size={18}>
         {def.emoji} {t(def.nameKey)}

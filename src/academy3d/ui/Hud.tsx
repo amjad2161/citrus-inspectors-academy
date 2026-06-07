@@ -1,8 +1,30 @@
+import { useEffect, useRef } from 'react';
 import { academyStore, useAcademy } from '../state/store';
-import { WORLD_LIST } from '../worlds/worldRegistry';
-import { LANGUAGES } from '../i18n/strings';
+import { WORLD_LIST, WORLDS } from '../worlds/worldRegistry';
+import { LANGUAGES, translate } from '../i18n/strings';
 import { useT } from '../i18n/useT';
 import { audio } from '../audio/AudioManager';
+import { narrator } from '../audio/Narrator';
+
+/** Narrates the active world whenever the child arrives somewhere new. */
+function NarrationController() {
+  const language = useAcademy((s) => s.language);
+  const currentWorld = useAcademy((s) => s.currentWorld);
+  const travelling = useAcademy((s) => s.travelling);
+  const last = useRef<string>('');
+
+  useEffect(() => {
+    if (travelling) return;
+    const key = currentWorld === 'hub' ? 'narrate.greeting' : WORLDS[currentWorld].promptKey;
+    const sig = `${currentWorld}:${language}`;
+    if (last.current === sig) return;
+    last.current = sig;
+    const id = window.setTimeout(() => narrator.speak(translate(key, language), language), 500);
+    return () => window.clearTimeout(id);
+  }, [currentWorld, travelling, language]);
+
+  return null;
+}
 
 const panel: React.CSSProperties = {
   pointerEvents: 'auto',
@@ -40,6 +62,7 @@ export function Hud() {
         zIndex: 10,
       }}
     >
+      <NarrationController />
       {/* Top bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ ...panel, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -78,8 +101,23 @@ export function Hud() {
             onClick={() => {
               audio.start();
               audio.click();
+              const key = currentWorld === 'hub' ? 'narrate.greeting' : current.promptKey;
+              narrator.speak(t(key), language);
+            }}
+            style={{ ...panel, pointerEvents: 'auto', cursor: 'pointer', padding: '8px 12px', fontWeight: 700, fontFamily: 'inherit' }}
+            aria-label={t('academy.replay')}
+            title={t('academy.replay')}
+          >
+            🗣️
+          </button>
+          <button
+            onClick={() => {
+              audio.start();
+              audio.click();
+              const next = !muted;
               academyStore.toggleMute();
-              audio.setMuted(!muted);
+              audio.setMuted(next);
+              if (next) narrator.stop();
             }}
             style={{ ...panel, pointerEvents: 'auto', cursor: 'pointer', padding: '8px 12px', fontWeight: 700, fontFamily: 'inherit' }}
             aria-label={muted ? t('academy.unmute') : t('academy.mute')}

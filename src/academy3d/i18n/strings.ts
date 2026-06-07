@@ -27,6 +27,18 @@ export const STRINGS: Record<string, Trio> = {
     ar: 'تعذّر تشغيل العالم ثلاثي الأبعاد على جهازك. لا يزال بإمكانك تجربة الألعاب الكلاسيكية.',
   },
   'academy.classicGames': { en: 'Open classic games', he: 'פתח משחקים קלאסיים', ar: 'افتح الألعاب الكلاسيكية' },
+  'academy.start': { en: 'Start the adventure', he: 'מתחילים בהרפתקה', ar: 'لنبدأ المغامرة' },
+  'academy.intro': {
+    en: 'Welcome to KidGenius Academy! Tap a glowing portal to explore ten magical worlds.',
+    he: 'ברוכים הבאים לאקדמיית הגאונים! הקישו על שער זוהר כדי לחקור עשרה עולמות קסומים.',
+    ar: 'أهلاً بك في أكاديمية النوابغ! انقر على بوابة متوهجة لاستكشاف عشرة عوالم سحرية.',
+  },
+  'academy.replay': { en: 'Hear again', he: 'להשמיע שוב', ar: 'استمع مجددًا' },
+  'narrate.greeting': {
+    en: 'Hello explorer! I am Cosmo. Choose a glowing portal and let the learning begin!',
+    he: 'שלום חוקר! אני קוסמו. בחרו שער זוהר ונתחיל ללמוד!',
+    ar: 'مرحبًا أيها المستكشف! أنا كوزمو. اختر بوابة متوهجة ولنبدأ التعلّم!',
+  },
 
   // World names
   'world.hub': { en: 'Academy Hub', he: 'מרכז האקדמיה', ar: 'ساحة الأكاديمية' },

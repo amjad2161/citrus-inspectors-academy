@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { SoftShadows, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 import { Sky } from './Sky';
 import { CameraDirector } from './CameraDirector';
@@ -25,6 +26,8 @@ function Lights() {
       />
       {/* warm fill toward the hub centre */}
       <pointLight position={[0, 18, 0]} intensity={0.6} color="#ffd9a0" distance={120} />
+      {/* cool rim light from behind for shape definition */}
+      <directionalLight position={[-20, 14, -18]} intensity={0.4} color="#9ec5ff" />
     </>
   );
 }
@@ -40,10 +43,13 @@ export function KidGeniusCanvas() {
         scene.fog = new THREE.Fog('#1a1740', 80, 320);
       }}
     >
+      <SoftShadows size={26} samples={8} focus={0.6} />
       <Lights />
       <Suspense fallback={null}>
         <Sky />
         <Worlds />
+        {/* drifting magic dust across the whole academy */}
+        <Sparkles count={120} scale={[260, 70, 260]} position={[0, 18, 0]} size={3} speed={0.25} opacity={0.5} color="#fff7d6" />
       </Suspense>
       <CameraDirector />
     </Canvas>

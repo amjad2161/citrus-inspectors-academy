@@ -6,6 +6,7 @@ import { Ground, Floaty, Label3D, SparkleRing, hsl } from './shared/primitives';
 import { academyStore } from '../state/store';
 import { audio } from '../audio/AudioManager';
 import { useT } from '../i18n/useT';
+import { Clementine } from '../characters/Characters';
 
 const HUE = WORLDS.citrus.hue;
 
@@ -147,6 +148,9 @@ export function CitrusMarket() {
           </group>
         );
       })}
+
+      {/* Hadar the clementine maths helper minds the stall */}
+      <Clementine position={[-5, 0.2, 4]} scale={1} />
 
       <Label3D position={[0, 8, 0]} color={hsl(HUE, 80, 85)} size={18}>
         {def.emoji} {t(def.nameKey)}

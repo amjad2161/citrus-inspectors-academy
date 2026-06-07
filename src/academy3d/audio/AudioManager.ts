@@ -88,6 +88,21 @@ class AudioManager {
     this.musicGain.gain.setTargetAtTime(this.musicBase, t + 0.35, 0.15);
   }
 
+  /** Lower the music and keep it down until duckRelease() — used by narration. */
+  duckHold() {
+    if (!this.ctx || !this.musicGain) return;
+    const t = this.ctx.currentTime;
+    this.musicGain.gain.cancelScheduledValues(t);
+    this.musicGain.gain.setTargetAtTime(this.musicBase * 0.3, t, 0.05);
+  }
+
+  duckRelease() {
+    if (!this.ctx || !this.musicGain) return;
+    const t = this.ctx.currentTime;
+    this.musicGain.gain.cancelScheduledValues(t);
+    this.musicGain.gain.setTargetAtTime(this.musicBase, t, 0.2);
+  }
+
   private blip(freq: number, dur: number, type: OscillatorType = 'triangle', when = 0) {
     const ctx = this.ensure();
     if (!ctx || !this.sfxGain) return;

@@ -6,6 +6,7 @@ import { Ground, Label3D, SparkleRing, hsl } from './shared/primitives';
 import { academyStore } from '../state/store';
 import { audio } from '../audio/AudioManager';
 import { useT } from '../i18n/useT';
+import { LionCub } from '../characters/Characters';
 
 const HUE = WORLDS.animals.hue;
 
@@ -161,6 +162,9 @@ export function AnimalsKingdom() {
           onTap={() => tapAnimal(a.id)}
         />
       ))}
+
+      {/* Leo the cub cheers the explorers on */}
+      <LionCub position={[7, 0.2, 4]} scale={1} />
 
       <Label3D position={[0, 8, 0]} color={hsl(HUE, 80, 85)} size={18}>
         {def.emoji} {t(def.nameKey)}

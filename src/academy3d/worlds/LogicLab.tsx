@@ -6,6 +6,7 @@ import { Ground, Label3D, SparkleRing, hsl } from './shared/primitives';
 import { academyStore } from '../state/store';
 import { audio } from '../audio/AudioManager';
 import { useT } from '../i18n/useT';
+import { Robot } from '../characters/Characters';
 
 const HUE = WORLDS.logic.hue;
 const GRID = 3;
@@ -114,15 +115,8 @@ export function LogicLab() {
       </mesh>
 
       {/* robot Pixel */}
-      <group ref={robot} position={[...cellToPos({ x: 0, y: 0 })]}>
-        <mesh castShadow>
-          <boxGeometry args={[0.9, 1, 0.9]} />
-          <meshStandardMaterial color="#eef2f7" metalness={0.3} roughness={0.3} />
-        </mesh>
-        <mesh position={[0, 0.2, 0.46]}>
-          <planeGeometry args={[0.7, 0.5]} />
-          <meshStandardMaterial color={hsl(HUE, 90, 45)} emissive={hsl(HUE, 90, 50)} emissiveIntensity={1} />
-        </mesh>
+      <group ref={robot} position={[cellToPos({ x: 0, y: 0 })[0], 0.15, cellToPos({ x: 0, y: 0 })[2]]}>
+        <Robot scale={0.55} />
       </group>
 
       {/* arrow controls */}

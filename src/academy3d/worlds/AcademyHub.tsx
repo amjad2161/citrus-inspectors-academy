@@ -6,6 +6,7 @@ import { WORLDS, WORLD_LIST } from './worldRegistry';
 import { Ground, Floaty, Label3D, hsl } from './shared/primitives';
 import { useT } from '../i18n/useT';
 import { audio } from '../audio/AudioManager';
+import { Owl, Kid } from '../characters/Characters';
 
 function Portal({ worldId }: { worldId: WorldId }) {
   const def = WORLDS[worldId];
@@ -120,6 +121,26 @@ export function AcademyHub() {
       {WORLD_LIST.filter((w) => w.id !== 'hub').map((w) => (
         <Portal key={w.id} worldId={w.id} />
       ))}
+
+      {/* greeters: Cosmo the owl, plus Adam and Sara */}
+      <Owl position={[0, 0.2, 6]} scale={1.1} />
+      <Kid
+        position={[-2.6, 0.2, 6.5]}
+        scale={0.9}
+        skin={hsl(28, 45, 66)}
+        hair={hsl(25, 55, 22)}
+        jacket={hsl(220, 65, 42)}
+        face="😃"
+      />
+      <Kid
+        position={[2.6, 0.2, 6.5]}
+        scale={0.9}
+        skin={hsl(28, 45, 72)}
+        hair={hsl(20, 30, 12)}
+        jacket={hsl(280, 45, 55)}
+        braids
+        face="😊"
+      />
     </group>
   );
 }
