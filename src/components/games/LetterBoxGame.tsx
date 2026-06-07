@@ -162,8 +162,12 @@ export function LetterBoxGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (isCorrect && currentQuestion < questionsPerRound) {
-      setTimeout(() => nextQuestion(), 300);
+    if (isCorrect) {
+      // Correct answer: advance immediately
+      if (currentQuestion < questionsPerRound) setTimeout(() => nextQuestion(), 300);
+    } else {
+      // Wrong answer: reset letters so the child can retry the same word
+      handleReset();
     }
   };
 

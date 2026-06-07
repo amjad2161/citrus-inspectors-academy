@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CheckCircle2, XCircle, Sparkles, Star } from 'lucide-react';
 
@@ -14,16 +14,22 @@ const incorrectMessages = ['almostThere', 'tryAgain'];
 export function FeedbackMessage({ isCorrect, isVisible, onHide }: FeedbackMessageProps) {
   const { t } = useLanguage();
   const [messageKey, setMessageKey] = useState('');
+  // Keep a stable ref so the timer always calls the latest onHide without
+  // causing the effect to re-run (and reset the timer) on every parent render.
+  const onHideRef = useRef(onHide);
+  useEffect(() => { onHideRef.current = onHide; });
 
   useEffect(() => {
     if (isVisible) {
       const messages = isCorrect ? correctMessages : incorrectMessages;
       setMessageKey(messages[Math.floor(Math.random() * messages.length)]);
       
-      const timer = setTimeout(onHide, 1500);
+      const timer = setTimeout(() => onHideRef.current(), 1500);
       return () => clearTimeout(timer);
     }
-  }, [isVisible, isCorrect, onHide]);
+  // Intentionally omit onHide — we track it via ref to keep the timer stable.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVisible, isCorrect]);
 
   if (!isVisible) return null;
 
