@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, type TargetAndTransition } from 'framer-motion';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { getProduceImage } from '@/data/produceImages';
 
@@ -124,9 +124,9 @@ export function ProduceAvatar({
   return (
     <motion.div
       className="relative inline-flex"
-      initial={(entry as any).initial}
+      initial={(entry as { initial?: TargetAndTransition; animate?: TargetAndTransition }).initial}
       animate={{
-        ...(entry as any).animate,
+        ...(entry as { initial?: TargetAndTransition; animate?: TargetAndTransition }).animate,
         ...(animate ? { y: [0, -3, 0] } : {}),
       }}
       whileHover={interactive ? { scale: 1.12, rotate: [0, -3, 3, 0] } : undefined}

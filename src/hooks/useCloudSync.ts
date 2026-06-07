@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
-interface SyncableStats {
+export interface SyncableStats {
   totalScore: number;
   gamesPlayed: number;
   perfectGames: number;

@@ -62,10 +62,10 @@ export function Certificate({ playerName = '', onClose }: CertificateProps) {
     const starTimers = Array.from({ length: config.stars }, (_, i) =>
       setTimeout(() => {
         setStarsRevealed(i + 1);
-        try { playSound('xpGain'); } catch {}
+        try { playSound('xpGain'); } catch { /* audio unavailable */ }
       }, 800 + i * 350)
     );
-    try { playSound('complete'); } catch {}
+    try { playSound('complete'); } catch { /* audio unavailable */ }
     return () => { clearTimeout(t1); starTimers.forEach(clearTimeout); };
   }, [config.stars]);
 

@@ -72,7 +72,7 @@ const loadState = (): AdaptiveState => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
-  } catch {}
+  } catch { /* ignore corrupted saved state */ }
   const profiles = {} as Record<GameType, GameProfile>;
   allGames.forEach(g => profiles[g] = { ...defaultProfile });
   return {
