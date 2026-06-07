@@ -109,7 +109,10 @@ export function JuiceSqueezeGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (currentQuestion < questionsPerRound) { nextQuestion(); setTimeout(() => generateQuestion(), 300); }
+    // Always advance so the final question can complete the round; only
+    // regenerate a fresh question when one is still coming.
+    nextQuestion();
+    if (currentQuestion < questionsPerRound) setTimeout(() => generateQuestion(), 300);
   };
 
   const getOptionVariant = (fruitId: string) => {

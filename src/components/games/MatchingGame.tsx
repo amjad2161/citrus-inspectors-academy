@@ -94,7 +94,9 @@ export function MatchingGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (matchedCount >= 4 && currentQuestion < questionsPerRound) {
+    // Advance once all pairs are matched, including on the final question, so
+    // the round-completion effect in Index can fire.
+    if (matchedCount >= 4) {
       setTimeout(() => nextQuestion(), 300);
     }
   };

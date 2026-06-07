@@ -125,7 +125,9 @@ export function TriviaGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (currentQuestion < questionsPerRound) setTimeout(() => nextQuestion(), 300);
+    // Always advance — even on the final question — so currentQuestion exceeds
+    // questionsPerRound and the round-completion effect in Index can fire.
+    setTimeout(() => nextQuestion(), 300);
   };
 
   const getOptionClass = (displayIndex: number, originalIndex: number) => {
