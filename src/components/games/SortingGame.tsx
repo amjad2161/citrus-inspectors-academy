@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useGame, Fruit, fruits, getStreakMultiplier } from '@/contexts/GameContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
@@ -95,6 +95,9 @@ export function SortingGame() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
   const [selectedFruit, setSelectedFruit] = useState<string | null>(null);
+  // Ref that tracks the authoritative sorted count at completion time so
+  // handleFeedbackHide doesn't rely on a potentially stale closure value.
+  const completedSortCountRef = useRef(0);
 
   const config = sortingConfigs[criteria];
 
@@ -113,6 +116,7 @@ export function SortingGame() {
     setDraggableFruits(shuffleArray(selectedFruits));
     setSortedCount(0);
     setSelectedFruit(null);
+    completedSortCountRef.current = 0;
   }, [currentQuestion, shuffleArray]);
 
   useEffect(() => { generateQuestion(); initAudio(); }, [currentQuestion]);
@@ -147,6 +151,8 @@ export function SortingGame() {
       if (newSortedCount >= draggableFruits.length) {
         if (soundEnabled) playSound('complete');
         setShowConfetti(true); setTimeout(() => setShowConfetti(false), 2500);
+        // Store completion count so handleFeedbackHide has the right value.
+        completedSortCountRef.current = newSortedCount;
       }
     } else {
       if (soundEnabled) playSound('incorrect');
@@ -183,7 +189,10 @@ export function SortingGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (sortedCount >= draggableFruits.length && currentQuestion < questionsPerRound) {
+    // Use the ref value which is set synchronously at completion time,
+    // avoiding the stale-closure pitfall with sortedCount state.
+    if (completedSortCountRef.current >= draggableFruits.length && currentQuestion < questionsPerRound) {
+      completedSortCountRef.current = 0;
       setTimeout(() => nextQuestion(), 300);
     }
   };

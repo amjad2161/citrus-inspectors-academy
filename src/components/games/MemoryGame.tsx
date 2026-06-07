@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useGame, Fruit, fruits, getStreakMultiplier } from '@/contexts/GameContext';
 import { useLanguage, Language } from '@/contexts/LanguageContext';
 import { translations as langTranslations } from '@/contexts/LanguageContext';
@@ -51,6 +51,8 @@ export function MemoryGame() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
+  // Ref to track matched pairs without stale-closure issues in handleFeedbackHide.
+  const matchedPairsRef = useRef(0);
 
   const totalPairs = mode === 'pairs' ? 6 : 4;
 
@@ -80,6 +82,7 @@ export function MemoryGame() {
     setCards(shuffleArray(newCards));
     setFlippedCards([]);
     setMatchedPairs(0);
+    matchedPairsRef.current = 0;
     setMoves(0);
   }, [shuffleArray, language, t]);
 
@@ -116,7 +119,8 @@ export function MemoryGame() {
           incrementStreak();
           const matchedCard = cards.find(c => c.id === newFlipped[0]);
           if (matchedCard) discoverProduce(matchedCard.fruit.id);
-          const newMatchedPairs = matchedPairs + 1;
+          const newMatchedPairs = matchedPairsRef.current + 1;
+          matchedPairsRef.current = newMatchedPairs;
           setMatchedPairs(newMatchedPairs);
           if (newMatchedPairs >= totalPairs) { if (soundEnabled) playSound('complete'); setShowConfetti(true); setTimeout(() => setShowConfetti(false), 2500); }
         } else {
@@ -132,7 +136,10 @@ export function MemoryGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (matchedPairs >= totalPairs && currentQuestion < questionsPerRound) setTimeout(() => nextQuestion(), 300);
+    if (matchedPairsRef.current >= totalPairs && currentQuestion < questionsPerRound) {
+      matchedPairsRef.current = 0;
+      setTimeout(() => nextQuestion(), 300);
+    }
   };
 
   const getCardStyle = (card: MemoryCard) => {

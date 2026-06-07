@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useGame, Fruit, fruits } from '@/contexts/GameContext';
 import { useLanguage, Language, translations } from '@/contexts/LanguageContext';
 import { FeedbackMessage } from '@/components/FeedbackMessage';
@@ -33,6 +33,9 @@ export function MatchingGame() {
   const [showWrong, setShowWrong] = useState(false);
   const [matchFlash, setMatchFlash] = useState<string | null>(null);
   const [questionKey, setQuestionKey] = useState(0);
+  // Ref so handleFeedbackHide always reads the authoritative count without
+  // being affected by stale closure over matchedCount state.
+  const matchedCountRef = useRef(0);
 
   const generateQuestion = useCallback(() => {
     const selectedFruits = shuffleArray([...fruits]).slice(0, 4);
@@ -45,6 +48,7 @@ export function MatchingGame() {
     setItems([...shuffleArray(wordItems), ...shuffleArray(imageItems)]);
     setSelectedItem(null);
     setMatchedCount(0);
+    matchedCountRef.current = 0;
     setQuestionKey(prev => prev + 1);
   }, [shuffleArray]);
 
@@ -74,10 +78,12 @@ export function MatchingGame() {
         ));
         addScore(15); incrementStreak();
         discoverProduce(selectedItem.fruit.id);
-        setMatchedCount(prev => prev + 1);
+        const newMatchedCount = matchedCountRef.current + 1;
+        matchedCountRef.current = newMatchedCount;
+        setMatchedCount(newMatchedCount);
         setShowSuccess(true);
         setTimeout(() => setShowSuccess(false), 1500);
-        if (matchedCount + 1 >= 4) {
+        if (newMatchedCount >= 4) {
           if (soundEnabled) playSound('complete');
           setShowConfetti(true);
           setTimeout(() => setShowConfetti(false), 2000);
@@ -94,7 +100,8 @@ export function MatchingGame() {
 
   const handleFeedbackHide = () => {
     setShowFeedback(false);
-    if (matchedCount >= 4 && currentQuestion < questionsPerRound) {
+    if (matchedCountRef.current >= 4 && currentQuestion < questionsPerRound) {
+      matchedCountRef.current = 0;
       setTimeout(() => nextQuestion(), 300);
     }
   };
